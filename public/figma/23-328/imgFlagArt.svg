@@ -1,0 +1,19 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="22" height="15" viewBox="0 0 22 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Flag art" clip-path="url(#clip0_0_19)">
+<path id="Vector" d="M22 0H0V15H22V0Z" fill="#00A3DD"/>
+<path id="Vector_2" d="M0 0H22L0 15V0Z" fill="#1EB53A"/>
+<g id="Vector_3">
+<path d="M-1 16L23 -1Z" fill="black"/>
+<path d="M-1 16L23 -1" stroke-width="5.2" stroke="#FCD116"/>
+</g>
+<g id="Vector_4">
+<path d="M-1 16L23 -1Z" fill="black"/>
+<path d="M-1 16L23 -1" stroke-width="3.2" stroke="black"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_19">
+<rect width="22" height="15" fill="white"/>
+</clipPath>
+</defs>
+</svg>

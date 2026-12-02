@@ -1,0 +1,152 @@
+import Link from "next/link";
+import { InquiryForm } from "@/components/inquiry-form";
+import { Hero, SiteMain } from "@/components/shell";
+import { Action, Photo } from "@/components/ui";
+import { BreadcrumbSchema, seo } from "@/lib/seo";
+import {
+  address,
+  asset,
+  email,
+  maps,
+  mobile,
+  office,
+  tato,
+  trips,
+  whatsapp,
+} from "@/lib/site";
+import { lodgeTypes, tripTypes, type Prefill } from "@/lib/inquiry";
+
+export const metadata = seo(
+  "Plan Your Tanzania Trip",
+  "Request a tailor-made Tanzania safari, Kilimanjaro trek or Zanzibar holiday quote from the local AAA Express Adventure team. Contact us in Arusha.",
+  "/inquiry",
+  asset("93:938", "imgHeroImage"),
+);
+
+const nextSteps = [
+  [
+    "We read your request",
+    "A local planner in Arusha reviews your dates, group and budget.",
+  ],
+  [
+    "You get a free quote",
+    "We put together an itinerary around your dates and interests.",
+  ],
+  [
+    "We fine-tune it together",
+    "Adjust parks, lodges and days with your planner.",
+  ],
+  [
+    "Pack your bags",
+    "Your planner coordinates the parks, permits, lodges and transfers in your itinerary.",
+  ],
+];
+export default async function InquiryPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const query = await searchParams;
+  const get = (key: string) =>
+    typeof query[key] === "string" ? (query[key] as string) : "";
+  const number = (key: string, max: number) => {
+    const n = Number(get(key));
+    return Number.isInteger(n) && n > 0 && n <= max ? n : undefined;
+  };
+  const trip = trips.find((t) => t.slug === get("trip"));
+  const queryType = tripTypes.find((t) => t === get("type"));
+  const tripType =
+    trip?.type === "Kilimanjaro"
+      ? "Kilimanjaro trek"
+      : trip?.type === "Day trips"
+        ? "Day trip"
+        : trip?.type === "Cultural"
+          ? "Cultural tour"
+          : trip
+            ? "Wildlife safari"
+            : undefined;
+  const initial: Prefill = {
+    type: queryType || tripType,
+    days: number("days", 60) || trip?.days,
+    adults: number("adults", 30),
+    lodge: lodgeTypes.find((t) => t === get("lodge")),
+    message: [
+      trip && "Trip: " + trip.title,
+      get("parks") && "Destinations: " + get("parks").slice(0, 180),
+      /^\d{4}-\d{2}$/.test(get("month")) && "Travel month: " + get("month"),
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  };
+  return (
+    <SiteMain>
+      <BreadcrumbSchema items={[["Plan your trip", "/inquiry"]]} />
+      <Hero
+        node="93:938"
+        title="Let’s plan your"
+        emphasis="Tanzania trip."
+        description="Tell us a little about your dream trip. Our Arusha team replies with a free, tailor-made quote within 24 hours."
+        crumb="Plan your trip"
+      />
+      <section className="section inquiry-section" data-section="inquiry">
+        <div className="wrap inquiry-layout">
+          <InquiryForm
+            initial={initial}
+            today={new Date().toISOString().slice(0, 10)}
+          />
+          <aside className="inquiry-aside">
+            <div>
+              <h3>Prefer to chat?</h3>
+              <p>Message our Arusha team</p>
+              <Action href={whatsapp()}>WhatsApp {mobile}</Action>
+            </div>
+            <div>
+              <h3>Visit or call us</h3>
+              <dl>
+                <dt>Office</dt>
+                <dd>
+                  <a href="tel:+255272545823">{office}</a>
+                </dd>
+                <dt>Address</dt>
+                <dd>
+                  <Link href={maps}>{address}</Link>
+                </dd>
+                <dt>Email</dt>
+                <dd>
+                  <a href={"mailto:" + email}>{email}</a>
+                </dd>
+                <dt>Member</dt>
+                <dd>
+                  <Link href={tato}>
+                    Tanzania Association of Tour Operators
+                  </Link>
+                </dd>
+              </dl>
+            </div>
+            <figure className="photo-box">
+              <Photo
+                src={asset("93:1025", "imgPhoto")}
+                alt="AAA Express Adventure safari guides in Arusha"
+              />
+              <figcaption>Your guides are waiting in Arusha</figcaption>
+            </figure>
+          </aside>
+        </div>
+      </section>
+      <section className="section next-steps" data-section="what-happens-next">
+        <div className="wrap">
+          <h2>What happens next</h2>
+          <div className="cards-four">
+            {nextSteps.map(([title, text], i) => (
+              <article className="fact-card" key={title}>
+                <span className="step-number">{i + 1}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </SiteMain>
+  );
+}

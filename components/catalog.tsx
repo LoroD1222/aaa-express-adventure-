@@ -1,0 +1,645 @@
+"use client";
+
+import { useRef, useState } from "react";
+import Link from "next/link";
+import { Action, Arrow, Eyebrow, Photo, TripCard } from "./ui";
+import {
+  asset,
+  catalogTrips,
+  circuits,
+  destinations,
+  destinationImage,
+  featured,
+  stories,
+  storyPhotos,
+  tripadvisor,
+  tripadvisorLogo,
+  trips,
+  type Destination,
+  type Trip,
+} from "@/lib/site";
+import Image from "next/image";
+
+export function DestinationTile({
+  destination: d,
+  image,
+  featured: feature = false,
+  home = false,
+}: {
+  destination: Destination;
+  image?: string;
+  featured?: boolean;
+  home?: boolean;
+}) {
+  return (
+    <Link
+      prefetch={false}
+      href={"/destinations/" + d.slug}
+      className={"tile " + (feature ? "tile-feature" : "")}
+    >
+      <Photo
+        src={image || destinationImage(d)}
+        alt=""
+        sizes={
+          feature
+            ? "(max-width: 660px) 100vw, 50vw"
+            : "(max-width: 660px) 100vw, 34vw"
+        }
+      />
+      <div className="tile-top">
+        <span className="pill">{d.circuit}</span>
+        <span className="circle">
+          <Arrow diagonal />
+        </span>
+      </div>
+      <div>
+        {feature && home && (
+          <div className="tile-facts">
+            <span>☀ Best: Jun – Oct</span>
+            <span>~7h drive or 1h flight from Arusha</span>
+          </div>
+        )}
+        <h3>{home ? d.short : d.name}</h3>
+        <p>{d.description}</p>
+      </div>
+    </Link>
+  );
+}
+const homeParks = [
+  [0, "imgDestinationSerengeti"],
+  [1, "imgDestinationNgorongoroCrater"],
+  [5, "imgDestinationMountKilimanjaro"],
+  [6, "imgDestinationZanzibar"],
+  [8, "imgDestinationNyerereMikumi"],
+] as const;
+export function DestinationGrid({ home = false }: { home?: boolean }) {
+  const [filter, setFilter] = useState("All");
+  const list = (
+    home
+      ? homeParks.map(([i, name]) => ({
+          destination:
+            i === 8
+              ? {
+                  ...destinations[i],
+                  short: "Nyerere & Mikumi",
+                  description: "Mikumi flying safaris and the wild south.",
+                }
+              : destinations[i],
+          image: asset("18:212", name),
+        }))
+      : destinations.map((destination) => ({ destination, image: undefined }))
+  ).filter(({ destination: d }) => filter === "All" || filter === d.circuit);
+  return (
+    <section
+      className={
+        home ? "section home-destinations" : "section destination-list"
+      }
+      data-section="destinations"
+      id={home ? "destinations" : undefined}
+    >
+      <div className="wrap">
+        {!home && <h2 className="sr-only">Explore destinations by region</h2>}
+        <div className="catalog-heading">
+          {home && (
+            <div className="stack">
+              <Eyebrow>Destinations</Eyebrow>
+              <h2>Where we’ll take you</h2>
+            </div>
+          )}
+          <div className="filters" aria-label="Filter destinations">
+            {["All", ...circuits].map((c) => (
+              <button
+                type="button"
+                className="pill-button"
+                aria-pressed={filter === c}
+                key={c}
+                onClick={() => setFilter(c)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+          {!home && (
+            <p role="status" className="muted">
+              {list.length} {list.length === 1 ? "destination" : "destinations"}
+            </p>
+          )}
+        </div>
+        <div
+          className={
+            filter === "All"
+              ? home
+                ? "bento home-bento"
+                : "bento destination-bento"
+              : "cards-three"
+          }
+        >
+          {list.map(({ destination, image }, i) => (
+            <DestinationTile
+              key={destination.slug}
+              destination={destination}
+              image={image}
+              home={home}
+              featured={filter === "All" && i === 0}
+            />
+          ))}
+        </div>
+        {home && (
+          <div className="inline-promo">
+            <p>
+              <strong>Can’t pick just one?</strong> Pair a safari with a
+              Kilimanjaro trek or a Zanzibar beach stay.
+            </p>
+            <Action href="/inquiry" variant="secondary">
+              Build a custom trip
+            </Action>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+type TripSlide = Trip & { photo?: string };
+export function TripCarousel({
+  items = featured,
+  title = "Tanzania’s wild wonders, on our favourite trips",
+  eyebrow = "Safari highlights",
+  footer = true,
+}: {
+  items?: TripSlide[];
+  title?: string;
+  eyebrow?: string;
+  footer?: boolean;
+}) {
+  const rail = useRef<HTMLDivElement>(null);
+  const slides: TripSlide[] =
+    items.length === 3 && footer ? [...items, trips[11], trips[7]] : items;
+  function move(direction: number) {
+    const element = rail.current;
+    if (!element) return;
+    const distance =
+      (element.firstElementChild?.getBoundingClientRect().width || 320) + 32;
+    const end = element.scrollWidth - element.clientWidth;
+    element.scrollTo({
+      left:
+        direction > 0 && element.scrollLeft >= end - 5
+          ? 0
+          : direction < 0 && element.scrollLeft <= 4
+            ? end
+            : element.scrollLeft + distance * direction,
+      behavior: "auto",
+    });
+  }
+  return (
+    <section
+      className={
+        "section carousel-section " + (footer ? "home-highlights" : "")
+      }
+      data-section="trips"
+    >
+      <div className="wrap">
+        <div className="catalog-heading">
+          <div className="stack">
+            <Eyebrow>{eyebrow}</Eyebrow>
+            <h2>{title}</h2>
+          </div>
+          <div className="slider-side">
+            {footer && (
+              <p>
+                Private or group trips, adjusted to your interests, time and
+                budget.
+              </p>
+            )}
+            <div className="slider-controls">
+              <button
+                type="button"
+                className="circle"
+                aria-label="Previous trip"
+                onClick={() => move(-1)}
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                className="circle primary"
+                aria-label="Next trip"
+                onClick={() => move(1)}
+              >
+                →
+              </button>
+            </div>
+          </div>
+        </div>
+        <div
+          className="trip-rail"
+          ref={rail}
+          tabIndex={0}
+          aria-label="Featured trips"
+          role="region"
+        >
+          {slides.map((t) => (
+            <TripCard trip={t} photo={t.photo} key={t.slug} />
+          ))}
+        </div>
+        {footer && (
+          <div className="center rail-cta">
+            <Action href="/safaris" variant="secondary">
+              View all safaris
+            </Action>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function HomeStories() {
+  const rail = useRef<HTMLDivElement>(null);
+  function move(by: number) {
+    const el = rail.current;
+    if (!el) return;
+    const end = el.scrollWidth - el.clientWidth;
+    el.scrollTo({
+      left:
+        by > 0 && el.scrollLeft >= end - 4
+          ? 0
+          : by < 0 && el.scrollLeft <= 4
+            ? end
+            : el.scrollLeft + by * 250,
+      behavior: "auto",
+    });
+  }
+  return (
+    <section className="section home-stories" data-section="guest-stories">
+      <div className="wrap">
+        <div className="section-heading center">
+          <Eyebrow>Guest stories</Eyebrow>
+          <h2>
+            Unforgettable <span className="muted">moments,</span>
+            <br /> shared by our guests
+          </h2>
+          <div className="review-chip">
+            <Image src={tripadvisorLogo} alt="" width={34} height={34} />
+            <span>
+              Traveller reviews<small>On Tripadvisor</small>
+            </span>
+            <Action href="/reviews">Read reviews</Action>
+          </div>
+        </div>
+      </div>
+      <div
+        className="story-rail"
+        ref={rail}
+        tabIndex={0}
+        role="region"
+        aria-label="Tanzania guest stories"
+      >
+        {storyPhotos.map((photo, i) => (
+          <article key={photo} className="story">
+            <div className="story-photo">
+              <Photo
+                src={photo}
+                alt="From the Tanzania photo gallery"
+                sizes="240px"
+              />
+            </div>
+            {stories[i] ? (
+              <>
+                <h3>{stories[i].title}</h3>
+                <p>{stories[i].author} · Tripadvisor</p>
+              </>
+            ) : (
+              <>
+                <h3>
+                  {i === 5
+                    ? "On safari in Tanzania"
+                    : "A journey with local guides"}
+                </h3>
+                <p>Tanzania photo gallery</p>
+              </>
+            )}
+          </article>
+        ))}
+      </div>
+      <div className="slider-controls story-controls">
+        <button
+          type="button"
+          className="circle"
+          aria-label="Previous guest story"
+          onClick={() => move(-1)}
+        >
+          ←
+        </button>
+        <span />
+        <button
+          type="button"
+          className="circle primary"
+          aria-label="Next guest story"
+          onClick={() => move(1)}
+        >
+          →
+        </button>
+      </div>
+    </section>
+  );
+}
+
+const types = [
+  "All trips",
+  "Northern circuit",
+  "Luxury lodge",
+  "Budget camping",
+  "Cultural",
+  "Kilimanjaro",
+  "Day trips",
+  "Southern circuit",
+  "Trekking",
+];
+const durations = ["Any length", "1–3 days", "4–6 days", "7+ days"];
+const budgets = ["Any budget", "Budget camping", "Mid-range", "Luxury lodge"];
+export function Catalog({
+  initialType,
+  allowed = catalogTrips,
+  compact = false,
+}: {
+  initialType?: string;
+  allowed?: Trip[];
+  compact?: boolean;
+}) {
+  const [active, setActive] = useState(
+    types.includes(initialType || "") ? initialType! : "All trips",
+  );
+  const [length, setLength] = useState("Any length");
+  const [budget, setBudget] = useState("Any budget");
+  const [sort, setSort] = useState("Recommended");
+  const [page, setPage] = useState(1);
+  const filtered = allowed.filter(
+    (t) =>
+      (active === "All trips" || t.type === active || t.budget === active) &&
+      (budget === "Any budget" || t.budget === budget) &&
+      (length === "Any length" ||
+        (length === "1–3 days" && t.days <= 3) ||
+        (length === "4–6 days" && t.days >= 4 && t.days <= 6) ||
+        (length === "7+ days" && t.days >= 7)),
+  );
+  if (sort !== "Recommended")
+    filtered.sort((a, b) =>
+      sort === "Shortest first" ? a.days - b.days : b.days - a.days,
+    );
+  const pageSize = 11;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const current = Math.min(page, totalPages);
+  const displayed = filtered.slice(
+    (current - 1) * pageSize,
+    current * pageSize,
+  );
+  function goToPage(next: number) {
+    setPage(next);
+    document
+      .getElementById("results-heading")
+      ?.scrollIntoView({ block: "start" });
+  }
+  return (
+    <section
+      className="catalog section"
+      data-section="trip-catalog"
+      id="trip-results"
+    >
+      <div className="wrap">
+        {!compact && (
+          <div className="catalog-selectors" aria-label="Trip filters">
+            <label>
+              Trip type
+              <select
+                aria-label="Trip type"
+                value={active}
+                onChange={(e) => {
+                  setActive(e.target.value);
+                  setPage(1);
+                }}
+              >
+                {types.map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Duration
+              <select
+                aria-label="Duration"
+                value={length}
+                onChange={(e) => {
+                  setLength(e.target.value);
+                  setPage(1);
+                }}
+              >
+                {durations.map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Budget
+              <select
+                aria-label="Budget"
+                value={budget}
+                onChange={(e) => {
+                  setBudget(e.target.value);
+                  setPage(1);
+                }}
+              >
+                {budgets.map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+            </label>
+            <a className="action primary" href="#results-heading">
+              Find trips <Arrow />
+            </a>
+          </div>
+        )}
+        {!compact && (
+          <div className="filters category-filter">
+            {types.map((t) => (
+              <button
+                type="button"
+                key={t}
+                className="pill-button"
+                aria-pressed={t === active}
+                onClick={() => {
+                  setActive(t);
+                  setPage(1);
+                }}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="catalog-heading catalog-results" id="results-heading">
+          <h2 aria-live="polite">
+            {filtered.length} {filtered.length === 1 ? "trip" : "trips"}{" "}
+            <small>across Tanzania</small>
+          </h2>
+          <label>
+            Sort{" "}
+            <select
+              aria-label="Sort"
+              value={sort}
+              onChange={(e) => {
+                setSort(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option>Recommended</option>
+              <option>Shortest first</option>
+              <option>Longest first</option>
+            </select>
+          </label>
+        </div>
+        <div className="trip-grid">
+          {displayed.map((t) => (
+            <TripCard key={t.slug} trip={t} />
+          ))}
+          <article className="catalog-custom">
+            <Eyebrow>Tailor-made</Eyebrow>
+            <h3>Can’t find your trip?</h3>
+            <p>
+              Mix parks, Kilimanjaro, culture and Zanzibar beaches. Tell us your
+              dates and budget and we’ll design it for you.
+            </p>
+            <Action href="/inquiry">Build a custom trip</Action>
+          </article>
+        </div>
+        {totalPages > 1 && (
+          <nav className="catalog-pagination" aria-label="Trip results pages">
+            <button
+              type="button"
+              className="circle"
+              aria-label="Previous results page"
+              disabled={current === 1}
+              onClick={() => goToPage(current - 1)}
+            >
+              ←
+            </button>
+            {Array.from({ length: totalPages }, (_, i) => (
+              <button
+                key={i}
+                type="button"
+                className={"circle " + (current === i + 1 ? "primary" : "")}
+                aria-label={"Results page " + (i + 1)}
+                aria-current={current === i + 1 ? "page" : undefined}
+                onClick={() => goToPage(i + 1)}
+              >
+                {i + 1}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="circle primary"
+              aria-label="Next results page"
+              disabled={current === totalPages}
+              onClick={() => goToPage(current + 1)}
+            >
+              →
+            </button>
+          </nav>
+        )}
+      </div>
+    </section>
+  );
+}
+
+const reviewImages = [
+  "imgGuestPhoto3",
+  "imgGuestPhoto4",
+  "imgGuestPhoto",
+  "imgGuestPhoto5",
+  "imgGuestPhoto1",
+];
+export function ReviewList({
+  limit,
+  node = "95:1160",
+}: {
+  limit?: number;
+  node?: string;
+}) {
+  const [filter, setFilter] = useState("All reviews");
+  const [shown, setShown] = useState(limit ?? 4);
+  const filtered = stories.filter(
+    (s) => filter === "All reviews" || s.type === filter,
+  );
+  return (
+    <section className="section review-list" data-section="reviews">
+      <div className="wrap">
+        {limit ? (
+          <div className="section-heading">
+            <Eyebrow>Guest stories</Eyebrow>
+            <h2>What our customers say</h2>
+            <p>
+              Read how travellers experienced safaris and treks with AAA Express
+              Adventure.
+            </p>
+          </div>
+        ) : (
+          <div className="filters">
+            {["All reviews", "Wildlife safari", "Kilimanjaro", "Cultural"].map(
+              (f) => (
+                <button
+                  type="button"
+                  className="pill-button"
+                  key={f}
+                  aria-pressed={f === filter}
+                  onClick={() => {
+                    setFilter(f);
+                    setShown(4);
+                  }}
+                >
+                  {f}
+                </button>
+              ),
+            )}
+          </div>
+        )}
+        <div className={limit ? "cards-four" : "review-grid"}>
+          {filtered.slice(0, shown).map((s, i) => (
+            <article key={s.title} className="review-card">
+              <div className="review-photo">
+                <Photo
+                  src={
+                    node === "78:335"
+                      ? asset(node, "imgGuestPhoto" + (i || ""))
+                      : asset(node, reviewImages[stories.indexOf(s)])
+                  }
+                  alt="From the Tanzania photo gallery"
+                  sizes="(max-width: 660px) 100vw, 32vw"
+                />
+              </div>
+              <div className="review-copy">
+                <span className="pill">{s.type}</span>
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+                <p className="muted">{s.author}</p>
+                <Link prefetch={false} href={tripadvisor}>
+                  Read on Tripadvisor <Arrow diagonal />
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+        {!limit && shown < filtered.length && (
+          <div className="center rail-cta">
+            <button
+              type="button"
+              className="action secondary"
+              onClick={() => setShown(shown + 4)}
+            >
+              Load more reviews <Arrow />
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

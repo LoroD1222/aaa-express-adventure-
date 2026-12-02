@@ -1,0 +1,227 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Navigation } from "@/components/navigation";
+import { SiteMain } from "@/components/shell";
+import { Action, Eyebrow, Icon, Photo, Promo } from "@/components/ui";
+import {
+  DestinationGrid,
+  HomeStories,
+  TripCarousel,
+} from "@/components/catalog";
+import { GuideGrid } from "@/components/guides";
+import { Planner } from "@/components/planner";
+import {
+  asset,
+  planningFaq,
+  tato,
+  tripadvisor,
+  tripadvisorLogo,
+} from "@/lib/site";
+import { seo } from "@/lib/seo";
+
+export const metadata = seo(
+  "Tanzania Safari Tours | AAA Express Adventure",
+  "Explore Tanzania wildlife safaris, Kilimanjaro treks and Zanzibar holidays with a local tour operator in Arusha. Plan a private or group trip with AAA Express Adventure.",
+  "/",
+);
+export const revalidate = 86400;
+
+function Migration() {
+  const monthNumber = new Date().getUTCMonth();
+  const month = new Intl.DateTimeFormat("en", {
+    month: "long",
+    timeZone: "UTC",
+  }).format(new Date());
+  const season =
+    monthNumber === 11 || monthNumber < 3 ? 0 : monthNumber < 6 ? 1 : 2;
+  const stages = [
+    ["Calving · South", "Dec – Mar", "Southern Serengeti"],
+    ["Trek west", "Apr – Jun", "Western Serengeti"],
+    ["Crossings · North", "Jul – Nov", "Northern Serengeti"],
+  ];
+  return (
+    <Link
+      prefetch={false}
+      className="migration"
+      href="/destinations/serengeti#migration"
+    >
+      <div className="migration-top">
+        <span>
+          <i />
+          Great migration
+        </span>
+        <b>{month}</b>
+      </div>
+      <p>
+        Typical herd location<strong>{stages[season][2]}</strong>
+      </p>
+      <div className="migration-seasons">
+        {stages.map(([name, dates], i) => (
+          <span className={i === season ? "active" : ""} key={name}>
+            {name}
+            <small>{dates}</small>
+          </span>
+        ))}
+      </div>
+    </Link>
+  );
+}
+export default function Home() {
+  const month = new Date().toISOString().slice(0, 7);
+  return (
+    <SiteMain>
+      <section className="home-hero" data-section="hero">
+        <div className="hero-frame">
+          <Photo
+            src={asset("9:69", "imgHeroImage")}
+            alt="Wildebeest grazing on green Tanzania plains"
+            sizes="100vw"
+            eager
+          />
+          <div className="shade" />
+          <Navigation />
+          <div className="home-hero-copy">
+            <span className="eyebrow">
+              <Icon node="9:69" name="imgIconPin" size={16} />
+              Tanzania safari specialists · Arusha
+            </span>
+            <h1>
+              Tanzania, <em>the wild way.</em>
+            </h1>
+            <p>
+              Wildlife safaris, Kilimanjaro treks, walking safaris, cultural
+              experiences and Zanzibar beach holidays, from an indigenous tour
+              operator in Arusha.
+            </p>
+            <div className="actions">
+              <Action href="/inquiry">Plan my Tanzania trip</Action>
+              <Action href="/safaris" variant="secondary">
+                Explore safaris
+              </Action>
+            </div>
+          </div>
+          <Link prefetch={false} className="hero-proof" href="/reviews">
+            <Image src={tripadvisorLogo} width={24} height={24} alt="" />{" "}
+            Traveller reviews on Tripadvisor · TATO member
+          </Link>
+          <Migration />
+        </div>
+        <a
+          className="circle primary scroll-down"
+          href="#planner"
+          aria-label="Scroll to trip planner"
+        >
+          <Icon node="9:69" name="imgIconArrowDown" size={26} />
+        </a>
+      </section>
+      <section className="section" id="planner" data-section="trip-planner">
+        <div className="wrap split planner-layout">
+          <div className="copy">
+            <Eyebrow>Plan your trip</Eyebrow>
+            <h2>Plan your whole safari in one place</h2>
+            <p>
+              Private or group safaris to the Serengeti, Ngorongoro, Tarangire
+              and beyond, adjusted to your interests, time and budget.
+            </p>
+            <div className="planner-features">
+              <div className="feature">
+                <span aria-hidden="true">◫</span>
+                <div>
+                  <h3>Choose your adventure</h3>
+                  <p>
+                    Wildlife safaris, Kilimanjaro, Mount Meru and Oldonyo Lengai
+                    treks, walking safaris, cultural visits and Zanzibar
+                    beaches.
+                  </p>
+                </div>
+              </div>
+              <div className="feature">
+                <span aria-hidden="true">◎</span>
+                <div>
+                  <h3>Go beyond the guidebook</h3>
+                  <p>
+                    Remote routes, walking safaris and village visits with local
+                    hosts. Travel deep, experience more.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <Planner initialMonth={month} />
+        </div>
+      </section>
+      <section className="section tone home-about" data-section="about">
+        <div className="wrap">
+          <div className="split home-about-row">
+            <div className="photo-box">
+              <Photo
+                src={asset("9:677", "imgPhotoOurGuides")}
+                alt="AAA Express Adventure guides with a safari vehicle"
+                sizes="(max-width: 660px) 89vw, (max-width: 1440px) 37vw, 520px"
+              />
+            </div>
+            <div className="copy">
+              <Eyebrow>Who we are</Eyebrow>
+              <h2 className="story-statement">
+                We’re an indigenous tour operator from Arusha, crafting journeys
+                across mainland Tanzania.{" "}
+                <span className="muted">
+                  From mountain climbs and wildlife safaris to Zanzibar and
+                  Mafia beach escapes, we love the remote, off-the-beaten-path
+                  routes. Travel deep. Experience more.
+                </span>
+              </h2>
+              <Action href="/about" variant="secondary">
+                More about us
+              </Action>
+            </div>
+          </div>
+          <div className="facts-grid">
+            <Link prefetch={false} href={tripadvisor}>
+              <strong>130+</strong>
+              <span>Reviews on Tripadvisor</span>
+            </Link>
+            <Link prefetch={false} href="/destinations">
+              <strong>9</strong>
+              <span>Destinations to explore</span>
+            </Link>
+            <Link prefetch={false} href={tato}>
+              <strong>TATO</strong>
+              <span>Tanzania Association of Tour Operators</span>
+            </Link>
+            <Link prefetch={false} href="/inquiry">
+              <strong>24h</strong>
+              <span>Free quote, no payment needed</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+      <DestinationGrid home />
+      <TripCarousel />
+      <GuideGrid />
+      <HomeStories />
+      <Promo
+        node="23:328"
+        text="Tell us your dates, group and budget. You’ll get a free quote within 24 hours. No payment needed now."
+      >
+        <section
+          className="home-faq wrap"
+          data-section="quick-questions"
+          aria-label="Quick safari planning questions"
+        >
+          {planningFaq.map(([q, a], i) => (
+            <details key={q} open>
+              <summary>
+                <span aria-hidden="true">
+                  <Icon node="23:328" name={"imgGroup" + (i + 1)} size={23} />
+                </span>
+                {q}
+              </summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </section>
+      </Promo>
+    </SiteMain>
+  );
+}

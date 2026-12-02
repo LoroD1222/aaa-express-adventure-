@@ -1,0 +1,329 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import {
+  inquirySchema,
+  lodgeTypes,
+  tripTypes,
+  type Prefill,
+} from "@/lib/inquiry";
+import { email, whatsapp } from "@/lib/site";
+import { Arrow } from "./ui";
+
+type FieldErrors = Record<string, string[] | undefined>;
+type Feedback = { kind: "error" | "success"; text: string };
+export function InquiryForm({
+  initial,
+  today,
+}: {
+  initial: Prefill;
+  today: string;
+}) {
+  const [type, setType] = useState<string>(initial.type || "Wildlife safari");
+  const [lodge, setLodge] = useState<string>(initial.lodge || "Mid-range");
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback>();
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [submission, setSubmission] = useState({ hash: "", id: "" });
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const data = new FormData(event.currentTarget);
+    const str = (name: string) => String(data.get(name) || "");
+    const values = {
+      name: str("name"),
+      email: str("email"),
+      phone: str("phone"),
+      country: str("country"),
+      arrival: str("arrival"),
+      type,
+      lodge,
+      days: Number(str("days")),
+      adults: Number(str("adults")),
+      children: Number(str("children")),
+      message: str("message"),
+      consent: data.has("consent"),
+      website: str("website"),
+    };
+    const hash = JSON.stringify(values);
+    const submissionId =
+      hash === submission.hash ? submission.id : crypto.randomUUID();
+    const parsed = inquirySchema.safeParse({ ...values, submissionId });
+    setFeedback(undefined);
+    if (!parsed.success) {
+      setErrors(parsed.error.flatten().fieldErrors);
+      setFeedback({
+        kind: "error",
+        text: "Check the marked fields and try again.",
+      });
+      return;
+    }
+    setErrors({});
+    setSubmission({ hash, id: submissionId });
+    setBusy(true);
+    try {
+      const response = await fetch("/api/inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsed.data),
+        signal: AbortSignal.timeout(20_000),
+      });
+      const result = await response.json();
+      if (response.status === 201 && result.sent === true)
+        setFeedback({
+          kind: "success",
+          text: "Your inquiry was sent. The Arusha team will reply by email.",
+        });
+      else {
+        setErrors(result.fields || {});
+        setFeedback({
+          kind: "error",
+          text:
+            result.message ||
+            "Your inquiry could not be sent. Please try again.",
+        });
+      }
+    } catch {
+      setFeedback({
+        kind: "error",
+        text: "Your inquiry could not be sent. Check your connection and try again.",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const fieldError = (name: string) =>
+    errors[name]?.[0] ? (
+      <span className="field-error" id={"error-" + name}>
+        {errors[name]?.[0]}
+      </span>
+    ) : null;
+  const attributes = (name: string) => ({
+    "aria-invalid": Boolean(errors[name]?.length),
+    "aria-describedby": errors[name]?.length ? "error-" + name : undefined,
+  });
+
+  return (
+    <form
+      className="inquiry-card"
+      onSubmit={onSubmit}
+      aria-labelledby="form-title"
+    >
+      <div>
+        <h2 id="form-title">Book your Tanzania trip</h2>
+        <p className="muted">
+          Free quote within 24 hours. No payment needed now.
+        </p>
+      </div>
+      <fieldset>
+        <legend>1 · Your details</legend>
+        <div className="fields-two">
+          <label>
+            Full name <span aria-hidden="true">*</span>
+            <input
+              name="name"
+              autoComplete="name"
+              required
+              minLength={2}
+              maxLength={100}
+              placeholder="e.g. Anna Müller"
+              {...attributes("name")}
+            />
+            {fieldError("name")}
+          </label>
+          <label>
+            Email <span aria-hidden="true">*</span>
+            <input
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              maxLength={254}
+              placeholder="you@email.com"
+              {...attributes("email")}
+            />
+            {fieldError("email")}
+          </label>
+          <label>
+            Phone / WhatsApp
+            <input
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              maxLength={35}
+              placeholder="+255 …"
+              {...attributes("phone")}
+            />
+            {fieldError("phone")}
+          </label>
+          <label>
+            Country <span aria-hidden="true">*</span>
+            <input
+              name="country"
+              autoComplete="country-name"
+              required
+              minLength={2}
+              maxLength={85}
+              placeholder="Your country"
+              {...attributes("country")}
+            />
+            {fieldError("country")}
+          </label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>2 · Your trip</legend>
+        <div className="field-label">Trip type</div>
+        <div className="filters" role="group" aria-label="Trip type">
+          {tripTypes.map((t) => (
+            <button
+              key={t}
+              className="pill-button"
+              type="button"
+              aria-pressed={type === t}
+              onClick={() => setType(t)}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        {fieldError("type")}
+        <div className="fields-two">
+          <label>
+            Arrival date
+            <input
+              name="arrival"
+              type="date"
+              min={today}
+              {...attributes("arrival")}
+            />
+            {fieldError("arrival")}
+          </label>
+          <label>
+            Number of days
+            <input
+              name="days"
+              type="number"
+              min="1"
+              max="60"
+              required
+              defaultValue={initial.days || 4}
+              {...attributes("days")}
+            />
+            {fieldError("days")}
+          </label>
+          <label>
+            Adults
+            <input
+              name="adults"
+              type="number"
+              min="1"
+              max="30"
+              required
+              defaultValue={initial.adults || 2}
+              {...attributes("adults")}
+            />
+            {fieldError("adults")}
+          </label>
+          <label>
+            Children
+            <input
+              name="children"
+              type="number"
+              min="0"
+              max="30"
+              required
+              defaultValue="0"
+              {...attributes("children")}
+            />
+            {fieldError("children")}
+          </label>
+        </div>
+        <div className="field-label">Accommodation budget</div>
+        <div
+          className="lodge-pills inquiry-lodges"
+          role="group"
+          aria-label="Accommodation budget"
+        >
+          {lodgeTypes.map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={lodge === t}
+              onClick={() => setLodge(t)}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        {fieldError("lodge")}
+      </fieldset>
+      <fieldset>
+        <legend>3 · Anything else?</legend>
+        <label>
+          <span className="sr-only">Trip notes</span>
+          <textarea
+            name="message"
+            rows={5}
+            maxLength={2500}
+            placeholder="Tell us what you’d love to see, special occasions, dietary needs…"
+            defaultValue={initial.message}
+            {...attributes("message")}
+          />
+          {fieldError("message")}
+        </label>
+      </fieldset>
+      <div className="inquiry-trap" aria-hidden="true">
+        <label>
+          Leave this empty
+          <input name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
+      <label className="consent">
+        <input
+          name="consent"
+          type="checkbox"
+          required
+          {...attributes("consent")}
+        />
+        <span>
+          I agree to be contacted about my trip by AAA Express Adventure.{" "}
+          <Link href="/privacy">Privacy notice</Link>
+        </span>
+      </label>
+      {fieldError("consent")}
+      {feedback && (
+        <div
+          className={"form-feedback " + feedback.kind}
+          role={feedback.kind === "error" ? "alert" : "status"}
+        >
+          {feedback.text}
+          {feedback.kind === "error" && (
+            <p>
+              <a href={"mailto:" + email}>Email us</a> or{" "}
+              <Link href={whatsapp()}>message on WhatsApp</Link>.
+            </p>
+          )}
+        </div>
+      )}
+      <div className="form-actions">
+        <button
+          className="action primary"
+          type="submit"
+          disabled={busy || feedback?.kind === "success"}
+        >
+          {busy
+            ? "Sending…"
+            : feedback?.kind === "success"
+              ? "Inquiry sent"
+              : "Send my inquiry"}{" "}
+          <Arrow diagonal />
+        </button>
+        <small className="muted">We reply within 24 hours</small>
+      </div>
+    </form>
+  );
+}
