@@ -1,4 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
+import { todayInArusha } from "../../lib/booking-date";
+import { advanceInquiry, openInquiryDates } from "./inquiry-steps";
 
 const data = {
   submissionId: "5c584183-f8e0-40ab-b96b-27aa73e3225d",
@@ -17,10 +19,15 @@ const data = {
   consent: true,
 };
 async function fill(page: Page) {
+  await advanceInquiry(page, 7);
+  await page.getByRole("textbox", { name: "Trip notes", exact: true }).fill(data.message);
+  await advanceInquiry(page, 8);
+  await fillContact(page);
+}
+async function fillContact(page: Page) {
   await page.getByLabel(/^Full name/).fill(data.name);
   await page.getByLabel(/^Email/).fill(data.email);
   await page.getByLabel(/^Country/).fill(data.country);
-  await page.getByLabel("Trip notes").fill(data.message);
   await page.getByRole("checkbox").check();
 }
 async function capture(page: Page, state: string) {
@@ -30,10 +37,11 @@ async function capture(page: Page, state: string) {
 }
 test("form blocks required and invalid email values", async ({ page }) => {
   await page.goto("/inquiry");
+  await advanceInquiry(page, 8);
   const send = page.getByRole("button", { name: "Send my inquiry" });
   await send.click();
   await expect(page.locator("input[name=name]")).toBeFocused();
-  await fill(page);
+  await fillContact(page);
   const email = page.getByLabel(/^Email/);
   await email.fill("invalid");
   await send.click();
@@ -71,7 +79,7 @@ test("form waits for delivery confirmation and preserves the details on failure"
     "Email delivery unavailable",
   );
   await capture(page, "inquiry-delivery-error");
-  await expect(page.getByLabel("Trip notes")).toHaveValue(data.message);
+  await expect(page.locator(".inquiry-review")).toContainText(data.message);
   await page.getByRole("button", { name: "Send my inquiry" }).click();
   await expect(page.locator("form").getByRole("status")).toContainText(
     "Your inquiry was sent",
@@ -98,6 +106,17 @@ test("server validates requests and rejects the honeypot", async ({
     data,
   });
   expect(crossOrigin.status()).toBe(403);
+  const localDay = todayInArusha();
+  const dayAfter = new Date(Date.parse(localDay + "T00:00:00Z") + 86_400_000).toISOString().slice(0, 10);
+  const backwards = await request.post("/api/inquiry", {
+    data: {
+      ...data,
+      arrival: dayAfter,
+      planning: { experiences: ["Wildlife safari"], timing: "Specific dates", departure: localDay, durations: [], contact: "Email" },
+    },
+  });
+  expect(backwards.status()).toBe(422);
+  expect((await backwards.json()).fields.departure).toBeTruthy();
 });
 
 test("inquiry validates phone and date and shows a single in-flight submission", async ({
@@ -115,19 +134,21 @@ test("inquiry validates phone and date and shows a single in-flight submission",
     await route.fulfill({ status: 201, json: { sent: true } });
   });
   await page.goto("/inquiry");
-  await fill(page);
-  const phone = page.getByLabel("Phone / WhatsApp");
-  const arrival = page.getByLabel("Arrival date");
-  const send = page.getByRole("button", { name: "Send my inquiry" });
+  await advanceInquiry(page, 2);
   await expect(page.getByRole("button", { name: "Decrease children" })).toBeDisabled();
   await page.getByRole("button", { name: "Increase adults" }).click();
   await page.getByRole("button", { name: "Increase children" }).click();
   await expect(page.getByLabel("Adults", { exact: true })).toHaveValue("3");
   await expect(page.getByLabel("Children", { exact: true })).toHaveValue("1");
+  await openInquiryDates(page);
+  const arrival = page.getByLabel("Arrival date", { exact: true });
   await arrival.fill("2000-01-01");
-  await send.click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(arrival).toBeFocused();
-  await arrival.fill("");
+  await page.getByRole("button", { name: "Flexible", exact: true }).click();
+  await fill(page);
+  const phone = page.getByLabel("Phone / WhatsApp");
+  const send = page.getByRole("button", { name: "Send my inquiry" });
   await phone.fill("invalid");
   await send.click();
   await expect(phone).toHaveAttribute("aria-invalid", "true");
@@ -145,4 +166,77 @@ test("inquiry validates phone and date and shows a single in-flight submission",
   await expect(
     page.getByRole("button", { name: "Inquiry sent" }),
   ).toBeDisabled();
+});
+
+test("the eight-step inquiry retains answers, supports review edits and submits a combined journey", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/inquiry");
+  const form = page.getByRole("form", { name: "Book your Tanzania trip" });
+  await expect(page.getByRole("progressbar")).toHaveAttribute("value", "1");
+  const safari = form.getByRole("button", { name: "Wildlife safari", exact: true });
+  await safari.click();
+  await form.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(form.getByText(/Choose at least one experience/)).toBeVisible();
+  await safari.click();
+  await form.getByRole("button", { name: "Kilimanjaro trek", exact: true }).click();
+  await advanceInquiry(page, 2);
+  await expect(form.getByRole("heading", { name: "Travelers", exact: true })).toBeFocused();
+  await form.getByRole("button", { name: "Solo", exact: true }).click();
+  await expect(form.getByRole("spinbutton", { name: "Adults", exact: true })).toHaveValue("1");
+  await form.getByRole("button", { name: "Couple", exact: true }).click();
+  await expect(form.getByRole("spinbutton", { name: "Adults", exact: true })).toHaveValue("2");
+  await form.getByRole("button", { name: "Family", exact: true }).click();
+  await form.getByRole("button", { name: "Increase children", exact: true }).click();
+  await form.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(form.getByRole("button", { name: "Kilimanjaro trek", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await openInquiryDates(page);
+  const arrival = form.getByLabel("Arrival date", { exact: true });
+  const earliest = new Date((await arrival.getAttribute("min")) + "T00:00:00Z");
+  const date = (days: number) => new Date(earliest.getTime() + days * 86_400_000).toISOString().slice(0, 10);
+  await arrival.fill(date(20));
+  const departure = form.getByLabel("Departure date (optional)", { exact: true });
+  await departure.fill(date(19));
+  await form.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(departure).toBeFocused();
+  await departure.fill(date(30));
+  await form.getByLabel("Date flexibility").selectOption("3");
+  await advanceInquiry(page, 4);
+  await form.getByLabel("Number of days").fill("11");
+  await form.getByLabel("Wildlife safari duration").selectOption("4–6 days");
+  await form.getByLabel("Kilimanjaro trek duration").selectOption("6 days");
+  await advanceInquiry(page, 5);
+  await form.getByRole("button", { name: "Private climb", exact: true }).click();
+  await advanceInquiry(page, 6);
+  await form.getByLabel("Budget per person in USD (optional)").fill("1800");
+  await advanceInquiry(page, 7);
+  await form.getByRole("textbox", { name: "Trip notes", exact: true }).fill("Celebrate a birthday on safari.");
+  await advanceInquiry(page, 8);
+  await expect(page.getByRole("progressbar")).toHaveAttribute("value", "8");
+  await expect(form.locator(".inquiry-review")).toContainText("Wildlife safari, Kilimanjaro trek");
+  await form.getByLabel(/^Full name/).fill(data.name);
+  await form.getByRole("button", { name: "Edit budget", exact: true }).click();
+  await form.getByLabel("Budget per person in USD (optional)").fill("2100");
+  await form.getByRole("button", { name: "Review answers", exact: true }).click();
+  await expect(form.locator(".inquiry-review")).toContainText(/2,100/);
+  await expect(form.getByLabel(/^Full name/)).toHaveValue(data.name);
+  await form.getByLabel(/^Email/).fill(data.email);
+  await form.getByLabel(/^Country/).fill(data.country);
+  await form.getByRole("button", { name: "WhatsApp", exact: true }).click();
+  await form.getByRole("checkbox").check();
+  await form.getByRole("button", { name: "Send my inquiry" }).click();
+  await expect(form.getByLabel("Phone / WhatsApp")).toBeFocused();
+  await form.getByLabel("Phone / WhatsApp").fill("+12025550123");
+  await capture(page, "wizard-review");
+  await page.route("**/api/inquiry", (route) => route.fulfill({ status: 201, json: { sent: true } }));
+  const response = page.waitForResponse("**/api/inquiry");
+  await form.getByRole("button", { name: "Send my inquiry" }).click();
+  expect((await response).request().postDataJSON()).toMatchObject({
+    arrival: date(20), days: 11, adults: 2, children: 1, message: "Celebrate a birthday on safari.",
+    planning: {
+      experiences: ["Wildlife safari", "Kilimanjaro trek"], party: "Family", departure: date(30),
+      flexibility: 3, climb: "Private climb", budget: 2100, contact: "WhatsApp",
+      durations: [{ experience: "Wildlife safari", days: "4–6 days" }, { experience: "Kilimanjaro trek", days: "6 days" }],
+    },
+  });
+  await expect(form.getByRole("status")).toContainText("Your inquiry was sent");
 });

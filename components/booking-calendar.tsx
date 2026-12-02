@@ -36,10 +36,14 @@ type Props = {
   preferredMonth?: string;
   invalid?: boolean;
   describedBy?: string;
+  required?: boolean;
+  triggerLabel?: string;
+  dialogLabel?: string;
 };
 
 export function BookingCalendar({
   label, mode, name, minimum, preferredMonth, value, onChange, onBlur, invalid, describedBy,
+  required, triggerLabel, dialogLabel,
 }: Props) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -161,6 +165,7 @@ export function BookingCalendar({
           value={value}
           min={minimum}
           max={monthOnly ? lastDay.slice(0, 7) : lastDay}
+          required={required}
           aria-describedby={describedBy}
           aria-invalid={invalid}
           onChange={(event) => onChange(event.target.value)}
@@ -178,7 +183,7 @@ export function BookingCalendar({
         <button
           type="button"
           className="booking-date-trigger"
-          aria-label={monthOnly ? "Open month picker" : "Open calendar"}
+          aria-label={triggerLabel ?? (monthOnly ? "Open month picker" : "Open calendar")}
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-controls={id + "-dialog"}
@@ -202,7 +207,7 @@ export function BookingCalendar({
       >
         <div className="booking-calendar-panel">
           <div className="booking-calendar-heading">
-            <h3 id={id + "-title"}>{monthOnly ? "Select your travel month" : "Select your arrival day"}</h3>
+            <h3 id={id + "-title"}>{dialogLabel ?? (monthOnly ? "Select your travel month" : "Select your arrival day")}</h3>
             <button type="button" className="booking-calendar-control" aria-label="Close calendar" onClick={dismiss}>×</button>
           </div>
           <div className="booking-calendar-nav">

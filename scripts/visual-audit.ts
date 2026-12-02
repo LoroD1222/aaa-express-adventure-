@@ -710,12 +710,29 @@ async function inspect(
           'button[aria-label="Open photo gallery"]',
           ".lightbox[open]",
         );
-      if (path === "/inquiry" && [390, 1440].includes(viewport.width)) {
+      const wizard = page.locator("form[data-inquiry-step]");
+      const inquiryWizard = path === "/inquiry" && await wizard.count() > 0;
+      const advanceInquiry = async (destination: number) => {
+        const current = Number(await wizard.getAttribute("data-inquiry-step"));
+        for (let step = current; step < destination; step++) {
+          await wizard.getByRole("button", { name: "Next", exact: true }).click();
+          await wizard.and(page.locator('[data-inquiry-step="' + (step + 1) + '"]')).waitFor();
+        }
+      };
+      if (path === "/inquiry" && [390, 1440].includes(viewport.width) &&
+          (!inquiryWizard || fullAudit || [10, 15].includes(round))) {
         await page.route("**/api/inquiry", (request) => request.abort());
+        if (inquiryWizard) await advanceInquiry(8);
         await capture("required-fields", 'button[type="submit"]');
       }
       if (interactionProfile && ([6, 7, 8, 9, 13].includes(round) || (round === 15 && viewport.width === 1440))) {
         if (path === "/inquiry") {
+          if (inquiryWizard) {
+            const edit = wizard.getByRole("button", { name: "Edit travel dates", exact: true });
+            if (await edit.isVisible()) await edit.click();
+            else await advanceInquiry(3);
+            await wizard.getByRole("button", { name: "Specific dates", exact: true }).click();
+          }
           await capture("arrival-calendar", '.booking-date-trigger', ".booking-calendar[open]", false);
           if (round === 7) {
             await capture("arrival-next-month", '.booking-calendar button[aria-label="Next month"]', ".booking-calendar[open]", false);
@@ -725,7 +742,7 @@ async function inspect(
             await capture("arrival-selected", ".booking-calendar [aria-current=date]");
           }
           await page.keyboard.press("Escape");
-          if (await page.locator(".booking-calendar").isVisible()) errors.push("Arrival calendar remained open");
+          if (await page.locator(".booking-calendar[open]").count()) errors.push("Arrival calendar remained open");
         }
         if (path === "/") {
           await capture("travel-month-picker", '.booking-date-trigger', ".booking-calendar[open]");
@@ -737,6 +754,10 @@ async function inspect(
           ".faq-list details:not([open]) summary",
           ".faq-list details:nth-child(2)[open]",
         );
+      if (inquiryWizard && round === 15 && viewport.width === 1440) {
+        await page.reload();
+        await ready(page);
+      }
     }
     if (interactionProfile && round === 15 && viewport.width === 1440) {
       const observed = await inspectControlStates(page, links.map((link) => link.domIndex));

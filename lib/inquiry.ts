@@ -10,6 +10,9 @@ export const tripTypes = [
   "Not sure yet",
 ] as const;
 export const lodgeTypes = ["Budget", "Mid-range", "Luxury"] as const;
+export const partyTypes = ["Solo", "Couple", "Family", "Group"] as const;
+export const contactMethods = ["Email", "WhatsApp", "Phone"] as const;
+export const climbStyles = ["Group climb", "Private climb", "Not sure yet"] as const;
 const optionalDate = z.string().check(
   z.refine(
     (value) => !value || (Boolean(parseBookingDay(value)) && value >= todayInArusha()),
@@ -53,6 +56,27 @@ export const inquirySchema = z.object({
     error: "Agree to be contacted about this inquiry.",
   }),
   website: z.string().max(200),
+  planning: z.object({
+    experiences: z.array(z.enum(tripTypes)).min(1).max(tripTypes.length),
+    party: z.enum(partyTypes).optional(),
+    timing: z.string().trim().max(50),
+    departure: optionalDate,
+    flexibility: z.number().int().min(0).max(7).optional(),
+    durations: z.array(z.object({
+      experience: z.enum(tripTypes),
+      days: z.string().trim().min(1).max(20),
+    })).max(tripTypes.length),
+    climb: z.enum(climbStyles).optional(),
+    budget: z.number().positive().optional(),
+    contact: z.enum(contactMethods),
+  }).optional(),
+}).superRefine((input, context) => {
+  if (input.planning?.departure && input.arrival && input.planning.departure < input.arrival) {
+    context.addIssue({ code: "custom", path: ["departure"], message: "Choose a departure date on or after arrival." });
+  }
+  if (input.planning && input.planning.contact !== "Email" && !input.phone) {
+    context.addIssue({ code: "custom", path: ["phone"], message: "Enter a phone number for your preferred contact method." });
+  }
 });
 export type Inquiry = z.infer<typeof inquirySchema>;
 export type Prefill = Partial<
@@ -60,6 +84,18 @@ export type Prefill = Partial<
 >;
 
 export function inquiryText(input: Inquiry) {
+  const planning = input.planning;
+  const details = planning ? [
+    "Experiences: " + planning.experiences.join(", "),
+    planning.party && "Travel group: " + planning.party,
+    planning.timing && "Travel timing: " + planning.timing,
+    planning.departure && "Departure date: " + planning.departure,
+    planning.flexibility !== undefined && "Date flexibility: " + (planning.flexibility ? "±" + planning.flexibility + " days" : "Exact dates"),
+    planning.durations.length > 0 && "Days by experience: " + planning.durations.map(({ experience, days }) => experience + " " + days).join(", "),
+    planning.climb && "Kilimanjaro climb: " + planning.climb,
+    planning.budget !== undefined && "Budget per person: USD " + planning.budget,
+    "Preferred contact: " + planning.contact,
+  ].filter(Boolean) : [];
   return [
     "A trip inquiry from the AAA Express Adventure website.",
     "",
@@ -73,6 +109,7 @@ export function inquiryText(input: Inquiry) {
     "Adults: " + input.adults,
     "Children: " + input.children,
     "Accommodation: " + input.lodge,
+    ...details,
     "",
     "Message:",
     input.message || "No additional details.",

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { parseBookingDay, todayInArusha } from "../../lib/booking-date";
+import { advanceInquiry, openInquiryDates } from "./inquiry-steps";
 
 const widths = [320, 360, 375, 390, 414, 430];
 const iso = (date: Date) => date.toISOString().slice(0, 10);
@@ -31,6 +32,7 @@ async function fillInquiry(page: Page) {
 
 test("opens from the date field or icon, closes outside or with Escape, and restores focus", async ({ page }) => {
   await page.goto("/inquiry");
+  await openInquiryDates(page);
   const field = page.getByLabel("Arrival date", { exact: true });
   const icon = page.getByRole("button", { name: "Open calendar", exact: true });
   const dialog = page.getByRole("dialog", { name: "Select your arrival day" });
@@ -55,6 +57,7 @@ test("opens from the date field or icon, closes outside or with Escape, and rest
 
 test("enforces the Arusha minimum and sends the selected ISO day through the inquiry", async ({ page }) => {
   await page.goto("/inquiry");
+  await openInquiryDates(page);
   const field = page.getByLabel("Arrival date", { exact: true });
   const minimum = (await field.getAttribute("min"))!;
   const current = new Date(minimum + "T00:00:00Z");
@@ -74,9 +77,8 @@ test("enforces the Arusha minimum and sends the selected ISO day through the inq
   await expect(calendar).toBeHidden();
   await expect(field).toHaveValue(minimum);
 
-  await fillInquiry(page);
   await field.fill(iso(yesterday));
-  await page.getByRole("button", { name: "Send my inquiry" }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(field).toBeFocused();
   expect(await field.evaluate((element) => (element as HTMLInputElement).validity.rangeUnderflow)).toBe(true);
   const future = new Date(Date.UTC(current.getUTCFullYear(), current.getUTCMonth() + 1, 15));
@@ -88,6 +90,8 @@ test("enforces the Arusha minimum and sends the selected ISO day through the inq
   await calendar.getByRole("button", { name: "Next month" }).click();
   await button(page, future).click();
   await expect(field).toHaveValue(iso(future));
+  await advanceInquiry(page, 8);
+  await fillInquiry(page);
   await page.route("**/api/inquiry", (route) => route.fulfill({ status: 201, json: { sent: true } }));
   const response = page.waitForResponse("**/api/inquiry");
   await page.getByRole("button", { name: "Send my inquiry" }).click();
@@ -99,6 +103,7 @@ test("enforces the Arusha minimum and sends the selected ISO day through the inq
 
 test("moves between December and January, and selects leap day with the keyboard", async ({ page }) => {
   await page.goto("/inquiry");
+  await openInquiryDates(page);
   const field = page.getByLabel("Arrival date", { exact: true });
   const minimum = (await field.getAttribute("min"))!;
   const firstYear = Number(minimum.slice(0, 4));
@@ -156,8 +161,9 @@ test("passes the planner's selected month to the inquiry and keeps the arrival d
   await expect(month).toHaveValue((startingYear + 1) + "-02");
   await quote.click();
   await expect(page).toHaveURL(new RegExp("month=" + (startingYear + 1) + "-02"));
+  await openInquiryDates(page);
   await expect(page.getByLabel("Arrival date", { exact: true })).toHaveValue("");
-  await expect(page.getByLabel("Trip notes")).toHaveValue(new RegExp("Travel month: " + (startingYear + 1) + "-02"));
+  await expect(page.locator('textarea[name="message"]')).toHaveValue(new RegExp("Travel month: " + (startingYear + 1) + "-02"));
   await page.getByRole("button", { name: "Open calendar" }).click();
   await expect(page.getByRole("grid")).toHaveAccessibleName("February " + (startingYear + 1));
 });
@@ -168,6 +174,7 @@ for (const width of widths) {
     const page = await context.newPage();
     try {
       await page.goto("/inquiry");
+      await openInquiryDates(page);
       const icon = page.getByRole("button", { name: "Open calendar" });
       const field = page.getByLabel("Arrival date", { exact: true });
       const value = (await field.getAttribute("min"))!;
@@ -215,6 +222,7 @@ test("rejects invalid calendar dates and permits the full four-digit range", asy
   expect(parseBookingDay("02/03/2028")).toBeNull();
   expect(parseBookingDay("10000-01-01")).toBeNull();
   await page.goto("/inquiry");
+  await openInquiryDates(page);
   const field = page.getByLabel("Arrival date", { exact: true });
   await field.fill("9999-12-31");
   await expect(field).toHaveValue("9999-12-31");
