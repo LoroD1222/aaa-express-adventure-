@@ -54,7 +54,7 @@ test("trip planner updates route, trip size, budget and inquiry prefill", async 
   await planner.getByRole("button", { name: "Luxury", exact: true }).click();
   await planner.getByRole("link", { name: "Get free quote" }).click();
   await expect(page.getByLabel("Number of days")).toHaveValue("5");
-  await expect(page.getByLabel("Adults")).toHaveValue("3");
+  await expect(page.getByRole("spinbutton", { name: "Adults", exact: true })).toHaveValue("3");
   await expect(page.getByLabel("Trip notes")).toHaveValue(/Tarangire/);
   await expect(
     page.getByRole("button", { name: "Luxury", exact: true }),

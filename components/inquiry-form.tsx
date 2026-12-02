@@ -9,19 +9,72 @@ import {
   type Prefill,
 } from "@/lib/inquiry";
 import { email, whatsapp } from "@/lib/site";
+import { BookingCalendar } from "./booking-calendar";
 import { Arrow } from "./ui";
 
 type FieldErrors = Record<string, string[] | undefined>;
 type Feedback = { kind: "error" | "success"; text: string };
+
+function TravellerCount({
+  name, label, minimum, initial, invalid, describedBy,
+}: {
+  name: "adults" | "children";
+  label: string;
+  minimum: number;
+  initial: number;
+  invalid: boolean;
+  describedBy?: string;
+}) {
+  const id = "inquiry-" + name;
+  const input = useRef<HTMLInputElement>(null);
+  const [value, setValue] = useState(String(initial));
+  function step(direction: "up" | "down") {
+    const field = input.current;
+    if (!field) return;
+    if (direction === "up") field.stepUp();
+    else field.stepDown();
+    setValue(field.value);
+  }
+  return (
+    <div>
+      <label htmlFor={id}>{label}</label>
+      <div className="stepper inquiry-stepper">
+        <button type="button" aria-label={"Decrease " + name} disabled={value !== "" && Number(value) <= minimum} onClick={() => step("down")}>
+          −
+        </button>
+        <input
+          ref={input}
+          id={id}
+          name={name}
+          type="number"
+          min={minimum}
+          max={30}
+          required
+          value={value}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
+          onChange={(event) => setValue(event.currentTarget.value)}
+        />
+        <button type="button" aria-label={"Increase " + name} disabled={value !== "" && Number(value) >= 30} onClick={() => step("up")}>
+          +
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function InquiryForm({
   initial,
   today,
+  preferredMonth,
 }: {
   initial: Prefill;
   today: string;
+  preferredMonth?: string;
 }) {
   const [type, setType] = useState<string>(initial.type || "Wildlife safari");
   const [lodge, setLodge] = useState<string>(initial.lodge || "Mid-range");
+  const [arrival, setArrival] = useState("");
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const [feedback, setFeedback] = useState<Feedback>();
@@ -196,16 +249,23 @@ export function InquiryForm({
         </div>
         {fieldError("type")}
         <div className="fields-two">
-          <label>
-            Arrival date
-            <input
+          <div className="arrival-field">
+            <BookingCalendar
+              label="Arrival date"
+              mode="date"
               name="arrival"
-              type="date"
-              min={today}
-              {...attributes("arrival")}
+              minimum={today}
+              value={arrival}
+              preferredMonth={preferredMonth}
+              invalid={attributes("arrival")["aria-invalid"]}
+              describedBy={attributes("arrival")["aria-describedby"]}
+              onChange={(value) => {
+                setArrival(value);
+                if (errors.arrival) setErrors((previous) => ({ ...previous, arrival: undefined }));
+              }}
             />
             {fieldError("arrival")}
-          </label>
+          </div>
           <label>
             Number of days
             <input
@@ -219,32 +279,28 @@ export function InquiryForm({
             />
             {fieldError("days")}
           </label>
-          <label>
-            Adults
-            <input
+          <div>
+            <TravellerCount
               name="adults"
-              type="number"
-              min="1"
-              max="30"
-              required
-              defaultValue={initial.adults || 2}
-              {...attributes("adults")}
+              label="Adults"
+              minimum={1}
+              initial={initial.adults || 2}
+              invalid={attributes("adults")["aria-invalid"]}
+              describedBy={attributes("adults")["aria-describedby"]}
             />
             {fieldError("adults")}
-          </label>
-          <label>
-            Children
-            <input
+          </div>
+          <div>
+            <TravellerCount
               name="children"
-              type="number"
-              min="0"
-              max="30"
-              required
-              defaultValue="0"
-              {...attributes("children")}
+              label="Children"
+              minimum={0}
+              initial={0}
+              invalid={attributes("children")["aria-invalid"]}
+              describedBy={attributes("children")["aria-describedby"]}
             />
             {fieldError("children")}
-          </label>
+          </div>
         </div>
         <div className="field-label">Accommodation budget</div>
         <div

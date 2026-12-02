@@ -1,0 +1,133 @@
+import { expect, test, type Locator } from "@playwright/test";
+
+async function capture(control: Locator, state: string) {
+  if (process.env.AUDIT_INTERACTION_SHOTS) {
+    await control.screenshot({ path: test.info().outputPath(state + ".png"), animations: "disabled" });
+  }
+}
+
+const background = (control: Locator) =>
+  control.evaluate((element) => getComputedStyle(element).backgroundColor);
+
+const dimensions = (control: Locator) =>
+  control.evaluate((element) => [(element as HTMLElement).offsetWidth, (element as HTMLElement).offsetHeight]);
+
+test("primary and planner buttons keep their size and give mouse and keyboard feedback", async ({ page }) => {
+  await page.goto("/");
+  const planner = page.locator(".planner");
+  const quote = planner.getByRole("link", { name: "Get free quote" });
+  await quote.scrollIntoViewIfNeeded();
+  const size = await dimensions(quote);
+  const initial = await background(quote);
+  await capture(quote, "quote-default");
+  await quote.hover();
+  expect(await background(quote)).not.toBe(initial);
+  expect(await dimensions(quote)).toEqual(size);
+  await capture(quote, "quote-hover");
+  const next = planner.getByRole("button", { name: "Increase days" });
+  const before = await background(next);
+  await next.hover();
+  expect(await background(next)).not.toBe(before);
+  await page.mouse.down();
+  expect(await next.evaluate((el) => el.matches(":active"))).toBe(true);
+  await capture(next, "stepper-pressed");
+  await page.mouse.up();
+  await expect(planner.getByLabel("Days", { exact: true })).toHaveText("5");
+  await planner.getByRole("button", { name: "Decrease days" }).click();
+  await page.keyboard.press("Tab");
+  await expect(next).toBeFocused();
+  await expect(next).toHaveCSS("outline-style", "solid");
+  await capture(next, "stepper-focus");
+  for (let i = 0; i < 3; i++) {
+    await planner.getByRole("button", { name: "Decrease days" }).click();
+  }
+  const decrease = planner.getByRole("button", { name: "Decrease days" });
+  await expect(decrease).toBeDisabled();
+  await capture(decrease, "stepper-disabled");
+});
+
+test("desktop navigation option and footer links show feedback and lead to their destinations", async ({ page }) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  const toggle = nav.getByRole("button", { name: "Destinations menu" });
+  await capture(toggle, "nav-closed");
+  await toggle.click();
+  const option = nav.getByRole("link", { name: "Serengeti", exact: true });
+  const initial = await background(option);
+  await option.hover();
+  expect(await background(option)).not.toBe(initial);
+  await capture(option, "navigation-option-hover");
+  await option.click();
+  await expect(page).toHaveURL(/\/destinations\/serengeti$/);
+  const footer = page.getByRole("contentinfo");
+  const footerLink = footer.getByRole("link", { name: "Northern circuit", exact: true });
+  await footerLink.scrollIntoViewIfNeeded();
+  await capture(footerLink, "footer-link-default");
+  await footerLink.hover();
+  await expect(footerLink).toHaveCSS("text-decoration-line", "underline");
+  await capture(footerLink, "footer-link-hover");
+  await footerLink.click();
+  await expect(page).toHaveURL(/type=Northern/);
+  await expect(page.getByRole("button", { name: "Northern circuit", exact: true })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("destination and safari card hover keeps dimensions stable before opening the correct route", async ({ page }) => {
+  await page.goto("/destinations");
+  const tile = page.locator(".tile").first();
+  const size = await dimensions(tile);
+  const circle = tile.locator(".circle");
+  await tile.scrollIntoViewIfNeeded();
+  const initial = await background(circle);
+  await capture(tile, "destination-default");
+  await tile.hover();
+  expect(await background(circle)).not.toBe(initial);
+  expect(await dimensions(tile)).toEqual(size);
+  await capture(tile, "destination-hover");
+  await tile.click();
+  await expect(page).toHaveURL(/\/destinations\/serengeti$/);
+  await page.goto("/safaris");
+  const photo = page.locator(".trip-photo").first();
+  const path = (await photo.getAttribute("href"))!;
+  await photo.scrollIntoViewIfNeeded();
+  await capture(photo, "safari-default");
+  await photo.hover();
+  await expect(photo.locator(":scope > img")).toHaveCSS("filter", "brightness(0.96)");
+  await capture(photo, "safari-hover");
+  await photo.click();
+  await expect(page).toHaveURL(path);
+});
+
+test("catalog resets incompatible filters and follows filter links on the same route", async ({ page }) => {
+  await page.goto("/safaris?type=Northern%20circuit");
+  await expect(page.getByRole("button", { name: "Northern circuit", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Southern circuit", exact: true }).click();
+  await expect(page).toHaveURL(/type=Southern/);
+  await expect(page.getByRole("button", { name: "Southern circuit", exact: true })).toHaveAttribute("aria-pressed", "true");
+  const type = page.getByLabel("Trip type", { exact: true });
+  await capture(type, "filter-default");
+  await type.selectOption("Kilimanjaro");
+  await page.getByLabel("Duration", { exact: true }).selectOption("1–3 days");
+  await capture(type, "filter-selected");
+  await expect(page.getByText("No trips match these filters.")).toBeVisible();
+  const clear = page.getByRole("button", { name: "Clear filters" });
+  await capture(clear, "filter-reset");
+  await clear.click();
+  await expect(type).toHaveValue("All trips");
+  await expect(page.locator(".trip-card")).not.toHaveCount(0);
+});
+
+test("guest story arrows are disabled when the whole rail already fits", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/");
+  const rail = page.locator(".story-rail");
+  const next = page.getByRole("button", { name: "Next guest story", exact: true });
+  const fits = () => rail.evaluate((element) => element.scrollWidth - element.clientWidth <= 2);
+  expect(await fits()).toBe(true);
+  await expect(next).toBeDisabled();
+  await capture(next, "rail-disabled");
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await fits()).toBe(false);
+  await expect(next).toBeEnabled();
+  await next.click();
+  await expect.poll(() => rail.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+});

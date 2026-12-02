@@ -229,26 +229,15 @@ img {
   color: #fff;
   border-color: var(--forest);
 }
-.primary:hover {
-  background: var(--forest-hover);
-}
 .secondary {
   background: #fff;
   border-color: var(--border);
   color: var(--ink);
 }
-.secondary:hover,
-.pill-button:hover {
-  border-color: var(--forest);
-  background: var(--cream);
-}
 .glass {
   background: #17211a70;
   color: #fff;
   border-color: #ffffff70;
-}
-.glass:hover {
-  background: #17211aa0;
 }
 .whatsapp {
   background: #e2f6e8;
@@ -283,8 +272,9 @@ img {
   background: var(--forest);
   border-color: var(--forest);
 }
-.circle:hover {
-  border-color: var(--forest);
+.circle:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 .pill,
 .pill-button {
@@ -1829,19 +1819,184 @@ summary::-webkit-details-marker {
 }
 .month-field {
   display: grid;
-  gap: 3px;
-  padding: 7px 10px;
+  gap: 1px;
+  padding: 8px 12px;
   border: 1px solid #fff;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #ffffff80;
+}
+.month-field label {
+  padding-left: 24px;
+  color: var(--muted);
+  font-size: 11px;
 }
 .month-field input {
   min-width: 0;
   border: 0;
+  width: 100%;
+  padding: 0 24px;
   background: transparent;
   color: var(--ink);
   font-size: 13px;
-  min-height: 25px;
+  min-height: 24px;
+}
+.booking-date-field {
+  min-width: 0;
+}
+.booking-date-input {
+  position: relative;
+}
+.inquiry-card .booking-date-input input {
+  min-height: 52px;
+  padding-left: 42px;
+  border-radius: 14px;
+}
+.booking-date-input input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+.booking-date-input[data-empty="true"] input:not(:focus) {
+  color: transparent;
+}
+.booking-date-placeholder {
+  position: absolute;
+  left: 42px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 15px;
+  pointer-events: none;
+}
+.booking-date-input:focus-within input:focus + .booking-date-placeholder {
+  visibility: hidden;
+}
+.booking-date-trigger {
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--forest);
+}
+.month-field .booking-date-trigger {
+  inset: -10px auto 0 -6px;
+  width: 30px;
+}
+.booking-date-chevron {
+  position: absolute;
+  right: 0;
+  top: 35%;
+  pointer-events: none;
+}
+.booking-calendar {
+  width: min(390px, calc(100% - 20px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.booking-calendar::backdrop {
+  background: #16201a65;
+}
+body:has(.booking-calendar[open]) {
+  overflow: hidden;
+}
+.booking-calendar-panel {
+  padding: clamp(10px, 3.75vw, 18px);
+}
+.booking-calendar-heading,
+.booking-calendar-nav,
+.booking-calendar-nav > div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.booking-calendar-heading {
+  justify-content: space-between;
+  padding-bottom: 9px;
+}
+.booking-calendar-heading h3 {
+  font-size: 21px;
+}
+.booking-calendar-nav {
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.booking-calendar-nav p {
+  color: var(--forest);
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+.booking-calendar-control {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--forest);
+  font-size: 21px;
+  line-height: 1;
+}
+.booking-calendar table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 2px;
+  text-align: center;
+}
+.booking-calendar th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.booking-calendar td {
+  padding: 0;
+}
+.booking-calendar td button {
+  width: 100%;
+  min-height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 14px;
+}
+.booking-calendar .booking-month-grid button {
+  min-height: 44px;
+}
+.booking-calendar td[data-outside="true"] button {
+  color: var(--muted);
+}
+.booking-calendar button[aria-current="date"] {
+  border-color: var(--sage);
+}
+.booking-calendar td[aria-selected="true"] button {
+  border-color: var(--forest);
+  background: var(--forest);
+  color: var(--white);
+}
+.booking-calendar button:disabled {
+  opacity: 0.44;
+  cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+  .booking-date-trigger:hover,
+  .booking-calendar-control:not(:disabled):hover,
+  .booking-calendar td:not([aria-selected="true"]) button:not(:disabled):hover {
+    background: var(--cream);
+  }
 }
 .home-about-row {
   grid-template-columns: minmax(0, 520fr) minmax(0, 680fr);
@@ -2438,11 +2593,43 @@ summary::-webkit-details-marker {
   display: block;
   margin-top: 6px;
   padding: 12px 13px;
-  border: 1px solid #d8d2c5;
-  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
   min-width: 0;
   width: 100%;
   background: #fff;
+}
+.inquiry-card .fields-two input {
+  min-height: 52px;
+}
+.inquiry-stepper {
+  margin-top: 6px;
+  min-height: 50px;
+  padding: 6px 8px;
+  border-color: var(--border);
+  border-radius: 14px;
+  background: var(--white);
+}
+.inquiry-stepper button {
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 10px;
+  background: var(--cream);
+}
+.inquiry-card .inquiry-stepper input[type="number"] {
+  min-height: 30px;
+  margin: 0;
+  padding: 0 4px;
+  border-color: transparent;
+  text-align: center;
+  appearance: textfield;
+}
+.inquiry-stepper input::-webkit-inner-spin-button,
+.inquiry-stepper input::-webkit-outer-spin-button {
+  appearance: none;
+}
+.inquiry-stepper:has(input[aria-invalid="true"]) {
+  border-color: #a12828;
 }
 .inquiry-card textarea {
   resize: vertical;
@@ -2452,8 +2639,8 @@ summary::-webkit-details-marker {
   border-color: #a12828;
 }
 .inquiry-lodges {
-  max-width: 390px;
   border: 1px solid var(--border);
+  border-radius: 14px;
   background: white;
 }
 .inquiry-lodges button {
@@ -3833,6 +4020,14 @@ body:has(.mobile-menu[open], .lightbox[open]) {
 .catalog-results-bar {
   display: flow-root;
 }
+.catalog-filter-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+  color: var(--muted);
+}
 .guides-feature .guide-photo {
   aspect-ratio: 212 / 290;
 }
@@ -4201,6 +4396,73 @@ body:has(.mobile-menu[open], .lightbox[open]) {
   .trip-photo:hover > img {
     transform: scale(1.035);
   }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.primary, .circle.primary):not(:disabled):hover {
+    background: var(--forest-hover);
+    border-color: var(--forest-hover);
+  }
+  :is(.action.secondary, .circle:not(.primary), .pill-button):not(:disabled):not([aria-pressed="true"]):hover {
+    background: var(--cream);
+    border-color: var(--forest);
+  }
+  .action.glass:hover {
+    background: #17211aa0;
+  }
+  .whatsapp:hover {
+    border-color: var(--forest);
+  }
+  :is(.planner-pills, .lodge-pills, .season-months, .stepper) button:not(:disabled):not([aria-pressed="true"]):hover {
+    background: var(--sand);
+    color: var(--forest);
+  }
+  .nav-toggle:hover,
+  .mobile-toggle:hover {
+    background: #ffffff27;
+  }
+  :is(.faq-list, .itinerary-list, .home-faq) summary:hover,
+  .gallery-thumbs button:not([aria-pressed="true"]):hover,
+  :is(.catalog-selectors, .catalog-results) select:hover,
+  .inquiry-card :is(input, textarea):not([type="checkbox"]):not([aria-invalid="true"]):hover {
+    border-color: var(--forest);
+  }
+  :is(.faq-list, .itinerary-list, .home-faq) summary:hover {
+    background: var(--cream);
+  }
+  :is(.brand, .inline-promo a, .itinerary-aside a, .inquiry-aside a:not(.action), .privacy-copy a):hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .gallery-open:hover {
+    cursor: zoom-in;
+  }
+  .trip-photo:hover > img {
+    filter: brightness(0.96);
+  }
+  :is(.inquiry-card input[type="checkbox"], .footer-top):hover {
+    outline: 2px solid var(--forest);
+    outline-offset: 2px;
+  }
+}
+
+:is(.planner-pills, .lodge-pills, .season-months, .stepper) button:not(:disabled):not([aria-pressed="true"]):active,
+.booking-calendar button:not(:disabled):not([aria-selected="true"] button):active,
+:is(.faq-list, .itinerary-list, .home-faq) summary:active,
+.pill-button:not([aria-pressed="true"]):active,
+.circle:not(.primary):not(:disabled):active {
+  background: var(--sand);
+  color: var(--forest);
+}
+.primary:not(:disabled):active {
+  background: var(--forest-hover);
+}
+:is(.nav-toggle, .mobile-toggle, .action.glass):active {
+  background: #ffffff27;
+}
+:is(.faq-list, .itinerary-list, .home-faq) summary:focus-visible,
+.gallery-open:focus-visible {
+  outline-offset: -4px;
 }
 
 .home-hero-art {

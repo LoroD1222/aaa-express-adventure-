@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type CSSProperties } from "react";
+import { useState, useSyncExternalStore, type CSSProperties } from "react";
 import { asset } from "@/lib/site";
+import { isBookingMonth, todayInArusha } from "@/lib/booking-date";
 import { Action } from "./ui";
+import { BookingCalendar } from "./booking-calendar";
 
 const parks = ["Serengeti", "Ngorongoro", "Tarangire", "Zanzibar"];
 const mapStops = [
@@ -14,6 +16,8 @@ const mapStops = [
   { name: "Zanzibar", x: 91.6, y: 48 },
 ];
 const accommodation = ["Budget", "Mid-range", "Luxury"];
+const currentMonth = () => todayInArusha().slice(0, 7);
+const subscribe = () => () => {};
 
 function Stepper({
   name,
@@ -53,11 +57,14 @@ function Stepper({
 }
 
 export function Planner({ initialMonth }: { initialMonth: string }) {
+  const minimumMonth = useSyncExternalStore(subscribe, currentMonth, () => initialMonth);
   const [chosen, setChosen] = useState(["Serengeti", "Ngorongoro"]);
   const [days, setDays] = useState(4);
   const [travellers, setTravellers] = useState(2);
   const [lodge, setLodge] = useState("Mid-range");
-  const [month, setMonth] = useState(initialMonth);
+  const [chosenMonth, setMonth] = useState("");
+  const [monthDraft, setMonthDraft] = useState<string>();
+  const month = chosenMonth >= minimumMonth ? chosenMonth : minimumMonth;
   const active = mapStops.filter(
     (p) => p.name === "Arusha" || chosen.includes(p.name),
   );
@@ -65,7 +72,7 @@ export function Planner({ initialMonth }: { initialMonth: string }) {
     days: String(days),
     adults: String(travellers),
     lodge,
-    month: month && month >= initialMonth ? month : initialMonth,
+    month,
     parks: chosen.join(", "),
     type: "Wildlife safari",
   });
@@ -187,20 +194,17 @@ export function Planner({ initialMonth }: { initialMonth: string }) {
             ))}
           </div>
         </fieldset>
-        <label className="month-field">
-          Travel month
-          <input
-            aria-label="Travel month"
-            type="month"
-            min={initialMonth}
-            value={month}
-            onChange={(e) => setMonth(e.target.value)}
-            onBlur={(e) => {
-              if (!e.target.value || !e.target.validity.valid)
-                setMonth(initialMonth);
-            }}
-          />
-        </label>
+        <BookingCalendar
+          label="Travel month"
+          mode="month"
+          minimum={minimumMonth}
+          value={monthDraft ?? month}
+          onChange={(value) => {
+            setMonthDraft(value);
+            if (isBookingMonth(value) && value >= minimumMonth) setMonth(value);
+          }}
+          onBlur={() => setMonthDraft(undefined)}
+        />
         <Action href={"/inquiry?" + quote.toString()}>Get free quote</Action>
       </div>
     </div>

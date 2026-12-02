@@ -177,7 +177,7 @@ export function TripCarousel({
   eyebrow?: string;
   footer?: boolean;
 }) {
-  const { rail, move, onKeyDown } = useRail();
+  const { rail, move, onKeyDown, canScroll } = useRail();
   const slides: TripSlide[] =
     items.length === 3 && footer ? [...items, trips[11], trips[7]] : items;
   return (
@@ -205,6 +205,7 @@ export function TripCarousel({
                 type="button"
                 className="circle"
                 aria-label="Previous trip"
+                disabled={!canScroll}
                 onClick={() => move(-1)}
               >
                 ←
@@ -213,6 +214,7 @@ export function TripCarousel({
                 type="button"
                 className="circle primary"
                 aria-label="Next trip"
+                disabled={!canScroll}
                 onClick={() => move(1)}
               >
                 →
@@ -243,7 +245,7 @@ export function TripCarousel({
 }
 
 export function HomeStories() {
-  const { rail, progress, move, onKeyDown, onScroll } = useRail();
+  const { rail, progress, move, onKeyDown, onScroll, canScroll } = useRail();
   return (
     <section className="section home-stories" data-section="guest-stories">
       <div className="wrap">
@@ -303,6 +305,7 @@ export function HomeStories() {
           type="button"
           className="circle"
           aria-label="Previous guest story"
+          disabled={!canScroll}
           onClick={() => move(-1)}
         >
           ←
@@ -312,6 +315,7 @@ export function HomeStories() {
           type="button"
           className="circle primary"
           aria-label="Next guest story"
+          disabled={!canScroll}
           onClick={() => move(1)}
         >
           →
@@ -370,6 +374,8 @@ export function Catalog({
     (current - 1) * pageSize,
     current * pageSize,
   );
+  const hasFilters =
+    active !== "All trips" || length !== "Any length" || budget !== "Any budget";
   function goToPage(next: number) {
     setPage(next);
     document
@@ -476,6 +482,23 @@ export function Catalog({
             </label>
           </div>
         </div>
+        {hasFilters && (
+          <div className="catalog-filter-actions">
+            {filtered.length === 0 && <p>No trips match these filters.</p>}
+            <button
+              type="button"
+              className="pill-button"
+              onClick={() => {
+                setActive("All trips");
+                setLength("Any length");
+                setBudget("Any budget");
+                setPage(1);
+              }}
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
         <div data-section="trip-grid" className="catalog-grid-region">
           <div className="trip-grid">
             {displayed.map((t) => (

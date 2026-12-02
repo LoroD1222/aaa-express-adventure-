@@ -1,5 +1,6 @@
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
+import { todayInArusha } from "@/lib/booking-date";
 import { Navigation } from "@/components/navigation";
 import { SiteMain } from "@/components/shell";
 import { Action, Eyebrow, Icon, Photo, Promo } from "@/components/ui";
@@ -97,7 +98,7 @@ function HomeHeroPhoto() {
 }
 
 export default function Home() {
-  const month = new Date().toISOString().slice(0, 7);
+  const month = todayInArusha().slice(0, 7);
   return (
     <SiteMain>
       <section className="home-hero" data-section="hero">

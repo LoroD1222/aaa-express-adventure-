@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { join, relative } from "node:path";
 import { chromium, type BrowserContext, type Page } from "@playwright/test";
 import { scanAccessibility } from "./axe.ts";
+import { controlSelector, inspectControlStates } from "./control-states.ts";
 import { PNG } from "pngjs";
 import pixelmatch from "pixelmatch";
 import sharp from "sharp";
@@ -118,6 +119,24 @@ const arg = (name: string) =>
 const rounds = Number(arg("rounds") ?? 1);
 const startRound = Number(arg("start-round") ?? 1);
 const footerProfile = arg("profile") === "footer";
+const interactionProfile = arg("profile") === "interactions";
+const interactionPhases = [
+  "Global visual comparison",
+  "Header hover and navigation",
+  "Button hover and activation",
+  "Card hover and navigation",
+  "Text links, social links and footer",
+  "Calendar opening, closing and positioning",
+  "Calendar month and year navigation",
+  "Calendar selection and validation",
+  "Trip planner journey",
+  "Form validation and submission",
+  "Galleries, carousels and lightboxes",
+  "Filters, dropdowns, accordions and tabs",
+  "Mobile interaction",
+  "Tablet and desktop interaction",
+  "Full visual and functional regression",
+];
 const footerPhases = [
   ...phases.slice(0, 9),
   "Footer layout and functionality",
@@ -150,7 +169,7 @@ const runName = arg("run") || "latest";
 if (!/^[a-z0-9-]+$/i.test(runName))
   throw Error("Run names use letters, numbers and hyphens.");
 const scopes = process.argv.includes("--sections-only");
-const fullAudit = !checkpoint && rounds === 1 && startRound === 1;
+const fullAudit = !interactionProfile && !checkpoint && rounds === 1 && startRound === 1;
 const fileRoot = join(
   cwd,
   output ? output + "/implementation" : "artifacts/screenshots",
@@ -175,6 +194,7 @@ type VisualDiff = {
   actualHeight: number;
 };
 type LinkCheck = {
+  domIndex: number;
   tag: string;
   type: string;
   text: string;
@@ -306,7 +326,7 @@ const requestStatus = (url: string) => {
 };
 async function inventory(page: Page): Promise<LinkCheck[]> {
   return await page
-    .locator("a,button,input,textarea,select,summary")
+    .locator(controlSelector)
     .evaluateAll((elements) =>
       elements
         .filter((el) => {
@@ -337,6 +357,7 @@ async function inventory(page: Page): Promise<LinkCheck[]> {
             "page";
           const onRail = Boolean(el.closest(".trip-rail,.story-rail"));
           return {
+            domIndex: elements.indexOf(el),
             tag,
             section,
             expectedBehavior: href
@@ -385,6 +406,8 @@ async function inspect(
     diffs: VisualDiff[] = [],
     states: string[] = [];
   let axe: { id: string; targets: string[] }[] = [];
+  type ControlState = Awaited<ReturnType<typeof inspectControlStates>>[number] & { scope: string };
+  const controlStates: ControlState[] = [];
   const roundDir = "round-" + String(round).padStart(2, "0");
   const dir = join(fileRoot, roundDir, slug(path));
   const compareDir = join(comparisonRoot, roundDir, slug(path));
@@ -614,7 +637,8 @@ async function inspect(
         targets: v.nodes.map((n) => n.target.join(" ")),
       }));
     }
-    if ([2, 8, 9, 15].includes(round) || fullAudit) {
+    const openStateRounds = interactionProfile ? [2, 6, 7, 8, 9, 10, 11, 12, 13, 15] : [2, 8, 9, 15];
+    if (openStateRounds.includes(round) || fullAudit) {
       const capture = async (
         name: string,
         selector: string,
@@ -642,6 +666,10 @@ async function inspect(
             link.actionStatus += " · " + name;
           }
           stateInventory.push(...newlyVisible);
+          if (interactionProfile && round === 15 && viewport.width === 1440 && newlyVisible.length) {
+            const observed = await inspectControlStates(page, newlyVisible.map((link) => link.domIndex));
+            controlStates.push(...observed.map((state) => ({ ...state, scope: name })));
+          }
         }
         const file = join(dir, stem + "-" + name + ".png");
         await page.screenshot({ path: file, animations: "disabled" });
@@ -686,12 +714,35 @@ async function inspect(
         await page.route("**/api/inquiry", (request) => request.abort());
         await capture("required-fields", 'button[type="submit"]');
       }
+      if (interactionProfile && ([6, 7, 8, 9, 13].includes(round) || (round === 15 && viewport.width === 1440))) {
+        if (path === "/inquiry") {
+          await capture("arrival-calendar", '.booking-date-trigger', ".booking-calendar[open]", false);
+          if (round === 7) {
+            await capture("arrival-next-month", '.booking-calendar button[aria-label="Next month"]', ".booking-calendar[open]", false);
+            await capture("arrival-next-year", '.booking-calendar button[aria-label="Next year"]', ".booking-calendar[open]", false);
+          }
+          if (round === 8) {
+            await capture("arrival-selected", ".booking-calendar [aria-current=date]");
+          }
+          await page.keyboard.press("Escape");
+          if (await page.locator(".booking-calendar").isVisible()) errors.push("Arrival calendar remained open");
+        }
+        if (path === "/") {
+          await capture("travel-month-picker", '.booking-date-trigger', ".booking-calendar[open]");
+        }
+      }
       if (path === figmaRoutes[7].route && [390, 1440].includes(viewport.width))
         await capture(
           "faq-open",
           ".faq-list details:not([open]) summary",
           ".faq-list details:nth-child(2)[open]",
         );
+    }
+    if (interactionProfile && round === 15 && viewport.width === 1440) {
+      const observed = await inspectControlStates(page, links.map((link) => link.domIndex));
+      controlStates.push(...observed.map((state) => ({ ...state, scope: "resting page" })));
+      const resized = controlStates.filter((state) => state.hoverResized);
+      if (resized.length) errors.push("Hover changed layout on " + resized.map((state) => links.find((link) => link.domIndex === state.index)?.name).join(", "));
     }
     if (footerProfile && round === 10) {
       const footer = page.getByRole("contentinfo");
@@ -728,6 +779,7 @@ async function inspect(
       diffs,
       states,
       links: [...links, ...stateInventory],
+      controlStates,
       ...measured,
     };
   } catch (error) {
@@ -744,6 +796,7 @@ async function inspect(
       diffs,
       states,
       links: [],
+      controlStates,
       forms: 0,
     };
   } finally {
@@ -770,7 +823,28 @@ const sectionsByPhase: Record<number, string[]> = {
 function schedule(round: number) {
   let paths = routes,
     widths = viewports;
-  if (!fullAudit && round !== 15) {
+  if (interactionProfile && round !== 15) {
+    const pathsByRound: Record<number, string[]> = {
+      2: ["/", "/safaris"],
+      3: ["/", "/inquiry"],
+      4: ["/", "/destinations", "/safaris"],
+      6: ["/inquiry", "/"],
+      7: ["/inquiry", "/"],
+      8: ["/inquiry"],
+      9: ["/", "/inquiry"],
+      10: ["/inquiry"],
+      11: ["/", figmaRoutes[2].route, "/reviews"],
+      12: ["/safaris", "/destinations", "/reviews", figmaRoutes[2].route, figmaRoutes[7].route],
+    };
+    const widthsByRound: Record<number, number[]> = {
+      2: [390, 1440], 6: [390, 1440], 9: [390, 1440], 10: [390, 1440],
+      13: [320, 360, 375, 390, 414, 430], 14: [768, 1024, 1280, 1440, 1920],
+    };
+    paths = routes.filter((path) =>
+      (pathsByRound[round] ?? figmaRoutes.map(({ route }) => route)).includes(path),
+    );
+    widths = viewports.filter(({ width }) => (widthsByRound[round] ?? [1440]).includes(width));
+  } else if (!fullAudit && round !== 15) {
     paths =
       round === (footerProfile ? 10 : 14)
         ? routes
@@ -832,8 +906,18 @@ try {
       const jobs = schedule(round),
         results: Array<Awaited<ReturnType<typeof inspect>>> = [];
       let index = 0;
-      const targets =
-        footerProfile && round >= 10 && round < 15
+      const interactionTargets: Record<number, string[]> = {
+        2: ["header", "hero"], 3: ["hero", "trip-planner", "inquiry"],
+        4: ["destinations", "trip-grid", "trips"], 5: ["footer"],
+        6: ["trip-planner", "inquiry"], 7: ["trip-planner", "inquiry"],
+        8: ["inquiry"], 9: ["trip-planner", "inquiry"],
+        10: ["inquiry", "what-happens-next"], 11: ["overview", "guest-stories", "reviews", "trips"],
+        12: ["trip-filters", "review-filters", "destination-filters", "faq", "itinerary", "trip-navigation"],
+        13: ["header", "hero", "trip-planner", "inquiry", "footer"], 14: ["header", "hero", "footer", "overview"],
+      };
+      const targets = interactionProfile
+        ? interactionTargets[round]
+        : footerProfile && round >= 10 && round < 15
           ? round === 10
             ? ["footer"]
             : sectionsByPhase[round - 1]
@@ -884,7 +968,7 @@ try {
       );
       const stats = {
         round,
-        phase: (footerProfile ? footerPhases : phases)[round - 1],
+        phase: (interactionProfile ? interactionPhases : footerProfile ? footerPhases : phases)[round - 1],
         routes: new Set(results.map((r) => r.path)).size,
         viewports: [...new Set(results.map((r) => r.viewport.width))].sort(
           (a, b) => a - b,
@@ -906,6 +990,10 @@ try {
           0,
         ),
         forms: results.reduce((n, r) => n + r.forms, 0),
+        ...(interactionProfile && {
+          pointerStates: results.reduce((n, r) => n + r.controlStates.filter((state) => state.hover?.hovered).length, 0),
+          focusStates: results.reduce((n, r) => n + r.controlStates.filter((state) => state.focusVisible !== null && state.focusVisible !== undefined).length, 0),
+        }),
         findings: results.reduce(
           (n, r) =>
             n +

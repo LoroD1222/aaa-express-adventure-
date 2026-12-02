@@ -23,6 +23,11 @@ async function fill(page: Page) {
   await page.getByLabel("Trip notes").fill(data.message);
   await page.getByRole("checkbox").check();
 }
+async function capture(page: Page, state: string) {
+  if (process.env.AUDIT_INTERACTION_SHOTS) {
+    await page.screenshot({ path: test.info().outputPath(state + ".png"), animations: "disabled" });
+  }
+}
 test("form blocks required and invalid email values", async ({ page }) => {
   await page.goto("/inquiry");
   const send = page.getByRole("button", { name: "Send my inquiry" });
@@ -65,6 +70,7 @@ test("form waits for delivery confirmation and preserves the details on failure"
   await expect(page.locator("form").getByRole("alert")).toContainText(
     "Email delivery unavailable",
   );
+  await capture(page, "inquiry-delivery-error");
   await expect(page.getByLabel("Trip notes")).toHaveValue(data.message);
   await page.getByRole("button", { name: "Send my inquiry" }).click();
   await expect(page.locator("form").getByRole("status")).toContainText(
@@ -73,6 +79,7 @@ test("form waits for delivery confirmation and preserves the details on failure"
   await expect(
     page.getByRole("button", { name: "Inquiry sent" }),
   ).toBeDisabled();
+  await capture(page, "inquiry-delivery-success");
 });
 test("server validates requests and rejects the honeypot", async ({
   request,
@@ -103,6 +110,7 @@ test("inquiry validates phone and date and shows a single in-flight submission",
   });
   await page.route("**/api/inquiry", async (route) => {
     requests++;
+    expect(route.request().postDataJSON()).toMatchObject({ adults: 3, children: 1 });
     await pending;
     await route.fulfill({ status: 201, json: { sent: true } });
   });
@@ -111,6 +119,11 @@ test("inquiry validates phone and date and shows a single in-flight submission",
   const phone = page.getByLabel("Phone / WhatsApp");
   const arrival = page.getByLabel("Arrival date");
   const send = page.getByRole("button", { name: "Send my inquiry" });
+  await expect(page.getByRole("button", { name: "Decrease children" })).toBeDisabled();
+  await page.getByRole("button", { name: "Increase adults" }).click();
+  await page.getByRole("button", { name: "Increase children" }).click();
+  await expect(page.getByLabel("Adults", { exact: true })).toHaveValue("3");
+  await expect(page.getByLabel("Children", { exact: true })).toHaveValue("1");
   await arrival.fill("2000-01-01");
   await send.click();
   await expect(arrival).toBeFocused();
@@ -125,6 +138,7 @@ test("inquiry validates phone and date and shows a single in-flight submission",
     await expect(page.locator("form")).toHaveAttribute("aria-busy", "true");
     await expect(page.getByRole("button", { name: "Sending…" })).toBeDisabled();
     await expect.poll(() => requests).toBe(1);
+    await capture(page, "inquiry-delivery-loading");
   } finally {
     accept();
   }

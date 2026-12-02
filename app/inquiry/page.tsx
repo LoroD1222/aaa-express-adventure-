@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isBookingMonth, todayInArusha } from "@/lib/booking-date";
 import { InquiryForm } from "@/components/inquiry-form";
 import { Hero, SiteMain } from "@/components/shell";
 import { Action, Photo } from "@/components/ui";
@@ -55,6 +56,12 @@ export default async function InquiryPage({
   };
   const trip = trips.find((t) => t.slug === get("trip"));
   const queryType = tripTypes.find((t) => t === get("type"));
+  const today = todayInArusha();
+  const requestedMonth = get("month");
+  const preferredMonth =
+    isBookingMonth(requestedMonth) && requestedMonth >= today.slice(0, 7)
+      ? requestedMonth
+      : undefined;
   const tripType =
     trip?.type === "Kilimanjaro"
       ? "Kilimanjaro trek"
@@ -73,7 +80,7 @@ export default async function InquiryPage({
     message: [
       trip && "Trip: " + trip.title,
       get("parks") && "Destinations: " + get("parks").slice(0, 180),
-      /^\d{4}-\d{2}$/.test(get("month")) && "Travel month: " + get("month"),
+      preferredMonth && "Travel month: " + preferredMonth,
     ]
       .filter(Boolean)
       .join("\n"),
@@ -92,7 +99,8 @@ export default async function InquiryPage({
         <div className="wrap inquiry-layout">
           <InquiryForm
             initial={initial}
-            today={new Date().toISOString().slice(0, 10)}
+            today={today}
+            preferredMonth={preferredMonth}
           />
           <aside className="inquiry-aside">
             <div>

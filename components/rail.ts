@@ -1,10 +1,21 @@
 "use client";
 
-import { useRef, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 
 export function useRail() {
   const rail = useRef<HTMLDivElement>(null);
   const progress = useRef<HTMLSpanElement>(null);
+  const [canScroll, setCanScroll] = useState(true);
+
+  useLayoutEffect(() => {
+    const element = rail.current;
+    if (!element) return;
+    const update = () => setCanScroll(element.scrollWidth - element.clientWidth > 2);
+    update();
+    const sizing = new ResizeObserver(update);
+    sizing.observe(element);
+    return () => sizing.disconnect();
+  }, []);
 
   function scroll(target: number) {
     const element = rail.current;
@@ -25,6 +36,7 @@ export function useRail() {
     const step =
       second.getBoundingClientRect().left - first.getBoundingClientRect().left;
     const end = element.scrollWidth - element.clientWidth;
+    if (end <= 2) return;
     const current = element.scrollLeft;
     if (direction === 1 && current >= end - 3) scroll(0);
     else if (direction === -1 && current <= 3) scroll(end);
@@ -51,5 +63,5 @@ export function useRail() {
     );
   }
 
-  return { rail, progress, move, onKeyDown, onScroll };
+  return { rail, progress, move, onKeyDown, onScroll, canScroll };
 }

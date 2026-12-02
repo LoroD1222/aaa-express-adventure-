@@ -3,6 +3,7 @@ import { SeasonPlanner } from "@/components/season";
 import { Hero, SiteMain } from "@/components/shell";
 import { Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
+import { todayInArusha } from "@/lib/booking-date";
 import { asset } from "@/lib/site";
 
 export const metadata = seo(
@@ -17,6 +18,7 @@ export default async function SafarisPage({
   searchParams: Promise<{ type?: string | string[] }>;
 }) {
   const { type } = await searchParams;
+  const circuit = typeof type === "string" ? type : undefined;
   return (
     <SiteMain>
       <BreadcrumbSchema items={[["Safaris", "/safaris"]]} />
@@ -28,8 +30,8 @@ export default async function SafarisPage({
         crumb="Safaris"
         size="listing-hero"
       />
-      <Catalog initialType={typeof type === "string" ? type : undefined} />
-      <SeasonPlanner initial={new Date().getUTCMonth()} />
+      <Catalog key={circuit} initialType={circuit} />
+      <SeasonPlanner initialMonth={todayInArusha().slice(0, 7)} />
       <Promo
         node="84:1164"
         title="Your Tanzania story"

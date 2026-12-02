@@ -64,7 +64,9 @@ const phases = [
   },
 ];
 
-export function SeasonPlanner({ initial }: { initial: number }) {
+export function SeasonPlanner({ initialMonth }: { initialMonth: string }) {
+  const initial = Number(initialMonth.slice(5, 7)) - 1;
+  const year = Number(initialMonth.slice(0, 4));
   const [month, setMonth] = useState(initial);
   const plan =
     phases[month < 3 || month === 11 ? 0 : month < 6 ? 1 : month < 10 ? 2 : 3];
@@ -103,7 +105,7 @@ export function SeasonPlanner({ initial }: { initial: number }) {
             <Action
               href={
                 "/inquiry?month=" +
-                (new Date().getUTCFullYear() + (month < initial ? 1 : 0)) +
+                (year + (month < initial ? 1 : 0)) +
                 "-" +
                 String(month + 1).padStart(2, "0")
               }

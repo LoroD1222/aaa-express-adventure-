@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseBookingDay, todayInArusha } from "./booking-date";
 
 export const tripTypes = [
   "Wildlife safari",
@@ -10,16 +11,10 @@ export const tripTypes = [
 ] as const;
 export const lodgeTypes = ["Budget", "Mid-range", "Luxury"] as const;
 const optionalDate = z.string().check(
-  z.refine((value) => {
-    if (!value) return true;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-    const date = new Date(value + "T00:00:00Z");
-    return (
-      !isNaN(+date) &&
-      date.toISOString().slice(0, 10) === value &&
-      value >= new Date().toISOString().slice(0, 10)
-    );
-  }, "Choose a valid arrival date today or later."),
+  z.refine(
+    (value) => !value || (Boolean(parseBookingDay(value)) && value >= todayInArusha()),
+    "Choose a valid arrival date today or later.",
+  ),
 );
 
 export const inquirySchema = z.object({
