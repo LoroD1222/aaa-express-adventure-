@@ -173,14 +173,33 @@ test("the eight-step inquiry retains answers, supports review edits and submits 
   await page.goto("/inquiry");
   const form = page.getByRole("form", { name: "Book your Tanzania trip" });
   await expect(page.getByRole("progressbar")).toHaveAttribute("value", "1");
+  const experiencePhotos = form.getByRole("group", { name: "Trip type", exact: true }).locator("img");
+  await expect(experiencePhotos).toHaveCount(4);
+  expect(await experiencePhotos.evaluateAll((images) => images.map((image) => image.getAttribute("src")))).toEqual([
+    "/inquiry/safari.jpg", "/inquiry/kilimanjaro.jpg", "/inquiry/zanzibar.jpg", "/inquiry/other.jpg",
+  ]);
   const safari = form.getByRole("button", { name: "Wildlife safari", exact: true });
   await safari.click();
   await form.getByRole("button", { name: "Next", exact: true }).click();
   await expect(form.getByText(/Choose at least one experience/)).toBeVisible();
   await safari.click();
   await form.getByRole("button", { name: "Kilimanjaro trek", exact: true }).click();
+  const otherTours = form.getByRole("button", { name: "Other tours", exact: true });
+  await otherTours.click();
+  await expect(otherTours).toHaveAttribute("aria-expanded", "true");
+  const dayTrip = form.getByRole("button", { name: "Day trip", exact: true });
+  await dayTrip.click();
+  await expect(dayTrip).toHaveAttribute("aria-pressed", "true");
+  await dayTrip.click();
+  await otherTours.click();
+  await expect(dayTrip).toBeHidden();
   await advanceInquiry(page, 2);
   await expect(form.getByRole("heading", { name: "Travelers", exact: true })).toBeFocused();
+  const travelerPhotos = form.getByRole("group", { name: "Travel group", exact: true }).locator("img");
+  await expect(travelerPhotos).toHaveCount(4);
+  expect(await travelerPhotos.evaluateAll((images) => images.map((image) => image.getAttribute("src")))).toEqual([
+    "/inquiry/solo.jpg", "/inquiry/partner.jpg", "/inquiry/family.jpg", "/inquiry/group.jpg",
+  ]);
   await form.getByRole("button", { name: "Solo", exact: true }).click();
   await expect(form.getByRole("spinbutton", { name: "Adults", exact: true })).toHaveValue("1");
   await form.getByRole("button", { name: "Couple", exact: true }).click();

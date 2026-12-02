@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   climbStyles,
@@ -8,7 +9,6 @@ import {
   inquirySchema,
   lodgeTypes,
   partyTypes,
-  tripTypes,
   type Inquiry,
   type Prefill,
 } from "@/lib/inquiry";
@@ -76,12 +76,60 @@ const durationChoices: Partial<Record<Inquiry["type"], readonly string[]>> = {
   "Kilimanjaro trek": ["5 days", "6 days", "7 days", "8 days"],
   "Beach holiday": ["2–5 days", "6–9 days", "10+ days"],
 };
+const durationArt: Partial<Record<Inquiry["type"], string>> = {
+  "Wildlife safari": "line-safari",
+  "Kilimanjaro trek": "line-mountain",
+  "Beach holiday": "line-beach",
+};
+const featuredExperiences = [
+  ["Wildlife safari", ["safari.jpg"]],
+  ["Kilimanjaro trek", ["kilimanjaro.jpg"]],
+  ["Beach holiday", ["zanzibar.jpg"]],
+] as const;
+const otherExperiences = ["Cultural tour", "Day trip"] as const;
+const travelerPhotos = {
+  Solo: ["solo.jpg"],
+  Couple: ["partner.jpg", "50% 65%"],
+  Family: ["family.jpg"],
+  Group: ["group.jpg", "50% 52%"],
+} as const;
 const knownFieldSteps: Record<string, number> = {
   type: 0, adults: 1, children: 1, arrival: 2, departure: 2, days: 3, lodge: 4, message: 6,
 };
 
 type Planning = NonNullable<Inquiry["planning"]>;
 type Timing = "Flexible" | "Specific dates" | "Year in mind";
+
+function InquiryPhotoOption({
+  label, photo: [file, position], selected, onClick, expanded, controls,
+}: {
+  label: string;
+  photo: readonly [file: string, position?: string];
+  selected: boolean;
+  onClick: () => void;
+  expanded?: boolean;
+  controls?: string;
+}) {
+  return (
+    <button
+      type="button"
+      className="inquiry-photo-option"
+      data-selected={selected}
+      aria-pressed={expanded === undefined ? selected : undefined}
+      aria-expanded={expanded}
+      aria-controls={controls}
+      onClick={onClick}
+    >
+      <span className="inquiry-option-image">
+        <Image src={"/inquiry/" + file} alt="" fill unoptimized style={{ objectPosition: position }} />
+        <span className="inquiry-option-mark" aria-hidden="true">
+          {selected ? "✓" : expanded === undefined ? "" : expanded ? "−" : "+"}
+        </span>
+      </span>
+      <span className="inquiry-option-label">{label}</span>
+    </button>
+  );
+}
 
 function InquiryOptions<T extends string>({
   label, options, selected, onSelect, lodges = false, describedBy,
@@ -127,6 +175,9 @@ export function InquiryForm({
   const [step, setStep] = useState(0);
   const [editFromReview, setEditFromReview] = useState(false);
   const [experiences, setExperiences] = useState<Inquiry["type"][]>([initial.type || "Wildlife safari"]);
+  const [showOtherExperiences, setShowOtherExperiences] = useState(
+    otherExperiences.some((option) => option === initial.type),
+  );
   const [lodge, setLodge] = useState<Inquiry["lodge"]>(initial.lodge || "Mid-range");
   const [party, setParty] = useState<Planning["party"]>();
   const [adults, setAdults] = useState(String(initial.adults || 2));
@@ -322,16 +373,49 @@ export function InquiryForm({
       <fieldset hidden={step !== 0} aria-labelledby="inquiry-step-0" className="inquiry-step">
         {title(0)}
         <p className="muted">Choose the experiences you’d like to include.</p>
+        <div
+          className="inquiry-photo-options"
+          role="group"
+          aria-label="Trip type"
+          aria-describedby={attributes("type")["aria-describedby"]}
+        >
+          {featuredExperiences.map(([option, photo]) => (
+            <InquiryPhotoOption
+              key={option} label={option} photo={photo}
+              selected={experiences.includes(option)}
+              onClick={() => toggleExperience(option)}
+            />
+          ))}
+          <InquiryPhotoOption
+            label="Other tours" photo={["other.jpg", "50% 57%"]}
+            selected={otherExperiences.some((option) => experiences.includes(option))}
+            onClick={() => setShowOtherExperiences((visible) => !visible)}
+            expanded={showOtherExperiences}
+            controls="inquiry-other-tours"
+          />
+        </div>
+        <div id="inquiry-other-tours" hidden={!showOtherExperiences}>
+          <InquiryOptions label="Other tours" options={otherExperiences} selected={experiences} onSelect={toggleExperience} />
+        </div>
         <InquiryOptions
-          label="Trip type" options={tripTypes} selected={experiences} onSelect={toggleExperience}
-          describedBy={attributes("type")["aria-describedby"]}
+          label="Flexible experience" options={["Not sure yet"] as const}
+          selected={experiences.includes("Not sure yet") ? "Not sure yet" : undefined}
+          onSelect={toggleExperience}
         />
         {fieldError("type")}
       </fieldset>
 
       <fieldset hidden={step !== 1} aria-labelledby="inquiry-step-1" className="inquiry-step">
         {title(1)}
-        <InquiryOptions label="Travel group" options={partyTypes} selected={party} onSelect={chooseParty} />
+        <div className="inquiry-photo-options" role="group" aria-label="Travel group">
+          {partyTypes.map((option) => (
+            <InquiryPhotoOption
+              key={option} label={option} photo={travelerPhotos[option]}
+              selected={party === option}
+              onClick={() => chooseParty(option)}
+            />
+          ))}
+        </div>
         <div className="fields-two">
           <div>
             <TravellerCount
@@ -401,7 +485,10 @@ export function InquiryForm({
       </fieldset>
 
       <fieldset hidden={step !== 3} aria-labelledby="inquiry-step-3" className="inquiry-step">
-        {title(3)}
+        <div className="inquiry-illustrated-title">
+          {title(3)}
+          <Image src={"/inquiry/" + (durationArt[experiences[0]] || "line-compass") + ".svg"} alt="" width={84} height={59} />
+        </div>
         <label>Number of days
           <input name="days" type="number" min="1" max="60" required defaultValue={initial.days || 4} {...attributes("days")} />
           {fieldError("days")}
@@ -409,7 +496,11 @@ export function InquiryForm({
         {experiences.length > 1 && experiences.map((experience) => {
           const choices = durationChoices[experience];
           return choices && (
-            <label key={experience}>{experience} duration
+            <label key={experience}>
+              <span className="inquiry-illustrated-label">
+                <Image src={"/inquiry/" + (durationArt[experience] || "line-compass") + ".svg"} alt="" width={48} height={34} />
+                {experience} duration
+              </span>
               <select value={durations[experience] || ""} onChange={(event) => setDurations((values) => ({ ...values, [experience]: event.target.value }))}>
                 <option value="">No preference</option>
                 {choices.map((days) => <option key={days}>{days}</option>)}
@@ -446,7 +537,10 @@ export function InquiryForm({
       </fieldset>
 
       <fieldset hidden={step !== finalStep} disabled={busy || succeeded} aria-labelledby="inquiry-step-7" className="inquiry-step">
-        {title(finalStep)}
+        <div className="inquiry-illustrated-title">
+          {title(finalStep)}
+          <Image src="/inquiry/line-safari.svg" alt="" width={66} height={45} />
+        </div>
         <dl className="inquiry-review" aria-label="Your trip summary">
           {review.map((answer, index) => (
             <div key={steps[index]}>
