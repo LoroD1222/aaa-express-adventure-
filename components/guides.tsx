@@ -30,14 +30,13 @@ export function GuideGrid({ dedicated = false }: { dedicated?: boolean }) {
         <div className="guide-grid">
           {guides.map((g) => (
             <article className="guide-card" key={g.name}>
-              <div className="guide-photo">
+              <div className="guide-photo" data-embedded-caption={g.embeddedCaption}>
                 <Photo
                   src={asset(dedicated ? "98:1258" : "11:227", g.image)}
                   alt={g.name}
                   sizes={
-                    dedicated
-                      ? "(max-width: 660px) 44vw, 305px"
-                      : "(max-width: 660px) 44vw, 212px"
+                    "(max-width: 740px) 43vw, (max-width: 1199px) 21vw, " +
+                    (dedicated ? "305px" : "212px")
                   }
                 />
               </div>

@@ -109,7 +109,7 @@ export function TripCard({ trip, photo }: { trip: Trip; photo?: string }) {
         <Photo
           src={photo || tripImage(trip)}
           alt={trip.alt}
-          sizes="(max-width: 620px) 100vw, (max-width: 900px) 50vw, 31vw"
+          sizes="(max-width: 660px) 90vw, (max-width: 900px) 50vw, 31vw"
         />
         <span className="pill trip-days">
           <Icon node="9:705" name="imgGroup3" size={14} /> {trip.days}{" "}

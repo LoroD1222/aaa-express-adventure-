@@ -85,16 +85,16 @@ export function Navigation() {
       )
         setMenu("");
     }
-    const desktop = window.matchMedia("(min-width: 881px)");
+    const compact = window.matchMedia("(max-width: 960px)");
     function alignToViewport() {
       setMenu("");
-      if (desktop.matches) dialog.current?.close();
+      if (!compact.matches) dialog.current?.close();
     }
     document.addEventListener("pointerdown", closeOutside);
-    desktop.addEventListener("change", alignToViewport);
+    compact.addEventListener("change", alignToViewport);
     return () => {
       document.removeEventListener("pointerdown", closeOutside);
-      desktop.removeEventListener("change", alignToViewport);
+      compact.removeEventListener("change", alignToViewport);
     };
   }, []);
   function closeDrawer() {

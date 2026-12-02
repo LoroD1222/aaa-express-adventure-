@@ -6,7 +6,11 @@ import type { Marker } from "leaflet";
 import type { FeatureCollection } from "geojson";
 import type { ItineraryStop } from "@/lib/itinerary";
 
-type MapControls = { select: (index: number, showPopup: boolean) => void; reset: () => void };
+type MapControls = {
+  select: (index: number, showPopup: boolean) => void;
+  reset: () => void;
+  setPanning: (enabled: boolean) => void;
+};
 
 // Ported from Golden Dream's SafariRouteMap. Keep the route and map available even if base tiles fail.
 export function SafariRouteMap({ stops, selection, onSelect, onExplore }: {
@@ -21,6 +25,7 @@ export function SafariRouteMap({ stops, selection, onSelect, onExplore }: {
   const callbacks = useRef({ onSelect, onExplore });
   const [ready, setReady] = useState(false);
   const [offline, setOffline] = useState(false);
+  const [panning, setPanningSelected] = useState(false);
 
   useEffect(() => { callbacks.current = { onSelect, onExplore }; }, [onSelect, onExplore]);
 
@@ -34,18 +39,36 @@ export function SafariRouteMap({ stops, selection, onSelect, onExplore }: {
       const L = await import("leaflet");
       if (abort.signal.aborted) return;
       const coordinates = stops.map(({ point }) => L.latLng(point[0], point[1]));
+      const touchPointer = window.matchMedia("(pointer: coarse)");
       const instance = L.map(surface, {
         scrollWheelZoom: false,
+        dragging: !touchPointer.matches,
+        touchZoom: !touchPointer.matches,
         attributionControl: true,
         zoomControl: true,
         minZoom: 4,
         maxZoom: 17,
       });
+      function setPanning(enabled: boolean) {
+        if (enabled) {
+          instance.dragging.enable();
+          instance.touchZoom.enable();
+        } else {
+          instance.dragging.disable();
+          instance.touchZoom.disable();
+        }
+      }
+      function updatePointer() {
+        setPanning(!touchPointer.matches);
+        setPanningSelected(false);
+      }
       const resize = new ResizeObserver(() => instance.invalidateSize({ animate: false, pan: false }));
       cleanup = () => {
         resize.disconnect();
+        touchPointer.removeEventListener("change", updatePointer);
         instance.remove();
       };
+      touchPointer.addEventListener("change", updatePointer);
       resize.observe(surface);
       const style = getComputedStyle(surface);
       const forest = style.getPropertyValue("--forest").trim();
@@ -156,7 +179,7 @@ export function SafariRouteMap({ stops, selection, onSelect, onExplore }: {
         popup.setLatLng(coordinates[index]).setContent(content).openOn(instance);
       }
 
-      controls.current = { select: showStop, reset };
+      controls.current = { select: showStop, reset, setPanning };
       showStop(activeIndex.current, false);
       setReady(true);
     }
@@ -184,7 +207,17 @@ export function SafariRouteMap({ stops, selection, onSelect, onExplore }: {
   return (
     <div className="itinerary-map-shell" data-map-ready={ready} data-local-map={offline && ready}>
       <div ref={canvas} className="itinerary-map-canvas" role="region" aria-label="Interactive trip route map" />
-      {ready && <button type="button" className="itinerary-map-reset" onClick={() => controls.current?.reset()}>Show full route</button>}
+      {ready && (
+        <div className="itinerary-map-controls">
+          <button type="button" className="itinerary-map-pan" aria-pressed={panning} onClick={() => {
+            controls.current?.setPanning(!panning);
+            setPanningSelected(!panning);
+          }}>
+            Pan map
+          </button>
+          <button type="button" onClick={() => controls.current?.reset()}>Show full route</button>
+        </div>
+      )}
       {offline && !ready && <p className="itinerary-map-unavailable" role="status">Map unavailable. The route stops are listed below.</p>}
     </div>
   );

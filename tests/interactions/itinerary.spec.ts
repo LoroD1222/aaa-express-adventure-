@@ -69,17 +69,30 @@ test("day trips use the matching activity or park photo", async ({ page }) => {
   }
 });
 
-test("the itinerary shows the route on mobile when base tiles are unavailable", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.route("https://tile.openstreetmap.org/**", (route) => route.abort("failed"));
-  await page.goto("/safaris/kilimanjaro-machame#itinerary");
-  const itinerary = page.locator("#itinerary");
-  const map = itinerary.getByRole("region", { name: "Interactive trip route map" });
-  await expect(itinerary.locator('[data-map-ready="true"][data-local-map="true"]')).toBeVisible();
-  await expect(map.locator(".leaflet-local-geography-pane path").first()).toBeAttached();
-  await expect(map.locator(".itinerary-pin")).toHaveCount(9);
-  await itinerary.getByRole("button", { name: "Day 6 Uhuru Peak" }).click();
-  await map.getByRole("button", { name: /Explore this stop/ }).click();
-  await expect(itinerary.locator('[data-itinerary-day="6"]')).toHaveJSProperty("open", true);
-  await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 390);
+test.describe("touch route map", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("the offline route stays usable and touch panning is opt-in", async ({ page }) => {
+    await page.route("https://tile.openstreetmap.org/**", (route) => route.abort("failed"));
+    await page.goto("/safaris/kilimanjaro-machame#itinerary");
+    const itinerary = page.locator("#itinerary");
+    const map = itinerary.getByRole("region", { name: "Interactive trip route map" });
+    await expect(itinerary.locator('[data-map-ready="true"][data-local-map="true"]')).toBeVisible();
+    await expect(map.locator(".leaflet-local-geography-pane path").first()).toBeAttached();
+    await expect(map.locator(".itinerary-pin")).toHaveCount(9);
+
+    const pan = itinerary.getByRole("button", { name: "Pan map" });
+    await expect(pan).toHaveAttribute("aria-pressed", "false");
+    await expect(map).not.toHaveClass(/leaflet-touch-drag/);
+    await pan.tap();
+    await expect(pan).toHaveAttribute("aria-pressed", "true");
+    await expect(map).toHaveClass(/leaflet-touch-drag/);
+    await pan.tap();
+    await expect(map).not.toHaveClass(/leaflet-touch-drag/);
+
+    await itinerary.getByRole("button", { name: "Day 6 Uhuru Peak" }).tap();
+    await map.getByRole("button", { name: /Explore this stop/ }).tap();
+    await expect(itinerary.locator('[data-itinerary-day="6"]')).toHaveJSProperty("open", true);
+    await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 390);
+  });
 });

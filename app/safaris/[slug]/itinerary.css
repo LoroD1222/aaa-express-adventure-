@@ -35,11 +35,16 @@
   background: color-mix(in srgb, var(--cream), var(--sage) 18%);
 }
 
-.itinerary-map-reset {
+.itinerary-map-controls {
   position: absolute;
   top: 12px;
   right: 12px;
   z-index: 700;
+  display: flex;
+  gap: 6px;
+}
+
+.itinerary-map-controls button {
   min-height: 36px;
   padding: 4px 12px;
   border: 1px solid var(--border);
@@ -51,7 +56,11 @@
   box-shadow: var(--shadow);
 }
 
-.itinerary-map-reset:hover,
+.itinerary-map-pan {
+  display: none;
+}
+
+.itinerary-map-controls button:hover,
 .itinerary-stays button:hover,
 .itinerary-meal:hover {
   background: var(--sand);
@@ -426,5 +435,40 @@
 
   .itinerary-day-photo {
     aspect-ratio: 1.9;
+  }
+}
+
+@media (pointer: coarse) {
+  .itinerary-map-controls {
+    position: static;
+    justify-content: flex-end;
+    padding: 8px 12px;
+  }
+
+  .itinerary-map-pan {
+    display: block;
+  }
+
+  .itinerary-map-pan[aria-pressed="true"] {
+    background: var(--forest);
+    color: var(--white);
+  }
+
+  .itinerary-map-controls button,
+  .itinerary-stop-actions :is(a, button),
+  .itinerary-day-meta button,
+  .itinerary-stays button {
+    min-height: 44px;
+  }
+
+  .itinerary-stop-actions a {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .itinerary-map-canvas.leaflet-touch .leaflet-control-zoom a {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
   }
 }

@@ -438,12 +438,14 @@ export const guides = [
   {
     name: "Gabriel Mreama",
     image: "imgPhotoGabrielMreama",
+    embeddedCaption: true,
     role: "Driver guide",
     detail: "English",
   },
   {
     name: "Luther",
     image: "imgPhotoLuther",
+    embeddedCaption: true,
     role: "Driver guide",
     detail: "Tanzania safaris",
   },
