@@ -2,7 +2,9 @@
 
 import { useId, useState } from "react";
 import Image from "next/image";
-import type { StayOption } from "@/lib/itinerary";
+import type { ItineraryPhoto, StayOption } from "@/lib/itinerary";
+import { Gallery } from "./gallery";
+import { Photo } from "./ui";
 
 const assetPath = "/itinerary-assets/";
 
@@ -10,14 +12,17 @@ export function ItineraryAccommodation({
   stay,
   meals,
   options,
+  photos,
 }: {
   stay?: string;
   meals?: string;
   options?: readonly StayOption[];
+  photos: ItineraryPhoto[];
 }) {
   const mealNote = useId();
   const [selectedOption, setSelectedOption] = useState(0);
   const [mealInfoOpen, setMealInfoOpen] = useState(false);
+  const featuredPhotos = options ? options[selectedOption].photos ?? photos : photos;
 
   return (
     <div className="itinerary-accommodation">
@@ -58,6 +63,24 @@ export function ItineraryAccommodation({
           ))}
           <p className="itinerary-stay-description" aria-live="polite">{options[selectedOption].description}</p>
         </div>
+      )}
+      {featuredPhotos.length === 1 && (
+        <figure>
+          <div className="itinerary-stay-photo">
+            <Photo src={featuredPhotos[0].src} alt={featuredPhotos[0].alt} />
+          </div>
+          {featuredPhotos[0].caption && (
+            <figcaption className="itinerary-stay-description">{featuredPhotos[0].caption}</figcaption>
+          )}
+        </figure>
+      )}
+      {featuredPhotos.length > 1 && (
+        <Gallery
+          key={featuredPhotos[0].src}
+          title="Accommodation photos"
+          images={featuredPhotos.map(({ src }) => src)}
+          labels={featuredPhotos.map(({ alt }) => alt)}
+        />
       )}
     </div>
   );

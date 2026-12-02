@@ -18,9 +18,9 @@ export function Itinerary({
   whatsappHref: string;
   plan: ItineraryPlan;
 }) {
-  const { days, stops, dayByDay, initialDays } = plan;
+  const { days, stops, duration, initialDays } = plan;
   const id = useId();
-  const [selection, setSelection] = useState({ index: days[0]?.stopIndex ?? 0, openPopup: false });
+  const [selection, setSelection] = useState({ index: Math.max(days[0]?.stopIndex ?? 0, 0), openPopup: false });
   const [opened, setOpened] = useState(() => new Set(initialDays));
   const selectedStop = stops[selection.index];
   const allOpen = opened.size === days.length;
@@ -33,7 +33,7 @@ export function Itinerary({
       else next.add(index);
       return next;
     });
-    if (!isOpen) {
+    if (!isOpen && days[index].stopIndex >= 0) {
       setSelection({ index: days[index].stopIndex, openPopup: false });
     }
   }
@@ -52,8 +52,8 @@ export function Itinerary({
     <section className="section tone" id="itinerary" data-section="itinerary">
       <div className="wrap">
         <div className="section-heading">
-          <Eyebrow>{dayByDay ? "Day by day" : "Route overview"}</Eyebrow>
-          <h2>{dayByDay ? "Itinerary" : "Plan your route"}</h2>
+          <Eyebrow>Day by day</Eyebrow>
+          <h2>Itinerary</h2>
         </div>
         <div className="itinerary-layout">
           <aside className="itinerary-aside" aria-label="Trip route">
@@ -106,13 +106,13 @@ export function Itinerary({
           {days.length > 0 && (
             <div className="itinerary-main">
               <div className="itinerary-toolbar">
-                <p>{dayByDay ? `${days.length} ${days.length === 1 ? "day" : "days"}` : "Ask your planner to confirm the daily schedule."}</p>
+                <p>{duration} {duration === 1 ? "day" : "days"}</p>
                 <button
                   type="button"
                   className="pill-button"
                   onClick={() => setOpened(allOpen ? new Set() : new Set(days.keys()))}
                 >
-                  {allOpen ? "Collapse all stops" : dayByDay ? "Show all days" : "Show all stops"}
+                  {allOpen ? "Collapse all stops" : "Show all days"}
                 </button>
               </div>
               <div className="itinerary-list">
@@ -142,13 +142,16 @@ export function Itinerary({
                       )}
                       <div className="itinerary-day-copy">
                         <h4>What to expect</h4>
-                        <p>{day.description}</p>
+                        {day.description.split("\n\n").map((paragraph, i) => (
+                          <p key={i}>{paragraph}</p>
+                        ))}
                       </div>
                       {(day.stay || day.meals) && (
                         <ItineraryAccommodation
                           stay={day.stay}
                           meals={day.meals}
                           options={day.stayOptions}
+                          photos={day.stayPhotos}
                         />
                       )}
                     </div>

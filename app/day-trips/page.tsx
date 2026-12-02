@@ -25,7 +25,7 @@ export default function DayTripsPage() {
       <Catalog
         compact
         allowed={trips.filter(
-          (t) => t.type === "Day trips" || t.type === "Cultural",
+          (t) => t.days === 1 || t.type === "Cultural",
         )}
       />
       <section className="section tone" data-section="day-trip-ideas">

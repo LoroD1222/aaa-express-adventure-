@@ -15,6 +15,7 @@ test("the safari map, route list and day panels share a selected stop", async ({
   const day2 = itinerary.locator('[data-itinerary-day="2"]');
   await expect(day2).toHaveJSProperty("open", true);
   await expect(day2.locator("summary")).toBeFocused();
+  await expect(day2.getByRole("img", { name: "Serengeti Serena Safari Lodge" })).toBeVisible();
   const mealPlan = day2.getByRole("button", { name: "Meals: Breakfast" });
   await mealPlan.click();
   await expect(mealPlan).toHaveAttribute("aria-expanded", "true");
@@ -23,6 +24,7 @@ test("the safari map, route list and day panels share a selected stop", async ({
   await stay.click();
   await expect(stay).toHaveAttribute("aria-pressed", "true");
   await expect(day2.getByText(/which tented camps are available/)).toBeVisible();
+  await expect(day2.getByRole("img", { name: "Serengeti Heritage Camp" })).toBeVisible();
 
   await itinerary.locator('[data-itinerary-day="3"] summary').click();
   await expect(stops.getByRole("button", { name: "Day 3 Ngorongoro Crater" })).toHaveAttribute("aria-pressed", "true");
@@ -32,6 +34,24 @@ test("the safari map, route list and day panels share a selected stop", async ({
   await itinerary.getByRole("button", { name: "Show full route" }).click();
   await expect(map.locator(".leaflet-popup")).toHaveCount(0);
   await expect(itinerary.getByRole("link", { name: "Request a quote" })).toHaveAttribute("href", "/inquiry?trip=tarangire-serengeti-ngorongoro");
+});
+
+test("published stays display matched photos or the available accommodation text", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/tented-camping-safari/4-days-tented-camps-safari-tanzania#itinerary");
+  await expect(page).toHaveURL(/\/safaris\/4-days-tented-camps-safari-tanzania#itinerary$/);
+  const firstStay = page.locator('[data-itinerary-day="1"] .itinerary-accommodation');
+  await expect(firstStay.getByText("Farm of Dreams Lodge", { exact: true })).toBeVisible();
+  const cover = firstStay.getByRole("img", { name: "Farm of Dreams Lodge", exact: true });
+  await expect(cover).toBeVisible();
+  await expect.poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await firstStay.getByRole("button", { name: "Next photo", exact: true }).click();
+  await expect(firstStay.getByRole("img", { name: "Pool at Farm of Dreams Lodge" })).toBeVisible();
+
+  await page.goto("/safaris/northern-circuit-camping#itinerary");
+  const campsite = page.locator('[data-itinerary-day="1"] .itinerary-accommodation');
+  await expect(campsite.getByText("Panorama Campsite", { exact: true })).toBeVisible();
+  await expect(campsite.locator(".itinerary-stay-photo, .gallery")).toHaveCount(0);
 });
 
 test("the itinerary shows the route on mobile when base tiles are unavailable", async ({ page }) => {

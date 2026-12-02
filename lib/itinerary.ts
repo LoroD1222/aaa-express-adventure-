@@ -1,8 +1,9 @@
 import { asset, destinationImage, destinations, tripImage, type Trip } from "./site";
+import publishedItineraries from "./live-itineraries.json" with { type: "json" };
 
 type Coordinate = readonly [latitude: number, longitude: number];
 type Place = { name: string; point: Coordinate; destination?: string };
-const places = {
+const places: Record<string, Place> = {
   arusha: { name: "Arusha", point: [-3.3869, 36.683] },
   airport: { name: "Kilimanjaro International Airport", point: [-3.4293, 37.0745] },
   tarangire: { name: "Tarangire National Park", point: [-3.8333, 36], destination: "tarangire" },
@@ -32,93 +33,41 @@ const places = {
   miriakamba: { name: "Miriakamba Hut", point: [-3.237, 36.787], destination: "arusha-national-park" },
   saddle: { name: "Saddle Hut", point: [-3.239, 36.765], destination: "arusha-national-park" },
   socialist: { name: "Socialist Peak", point: [-3.246, 36.75], destination: "arusha-national-park" },
-} as const satisfies Record<string, Place>;
-type PlaceKey = keyof typeof places;
-
-type Day = readonly [title: string, description: string, stops: readonly PlaceKey[], stay?: string, meals?: string];
-const tarangire: Day = ["Arusha to Tarangire National Park", "Leave Arusha for a picnic lunch and a game drive through Tarangire’s baobab country. Look for elephants and other wildlife along the river before continuing to your stay.", ["arusha", "tarangire"], "Safari accommodation after the game drive", "Lunch and dinner"];
-const serengetiFromTarangire: Day = ["Tarangire to Serengeti National Park", "Visit a Maasai community in the morning, then cross the Ngorongoro highlands to begin game viewing on the Serengeti plains.", ["serengeti"], "Lodge or tented camp in the Serengeti", "Breakfast"];
-const serengetiToCrater: Day = ["Serengeti game drive to Ngorongoro", "Set out for an early Serengeti game drive before travelling toward Ngorongoro. Ask about an optional visit to Olduvai Gorge on the way to your stay near the crater rim.", ["ngorongoro"], "Safari accommodation near the crater", "Breakfast"];
-const craterToArusha: Day = ["Ngorongoro Crater to Arusha", "Descend to the crater floor for a game drive and picnic lunch. After exploring the caldera, return to Arusha to finish the safari.", ["ngorongoro", "arusha"], undefined, "Breakfast and lunch"];
-const manyara: Day = ["Arusha to Lake Manyara National Park", "Travel to Lake Manyara and explore the park’s groundwater forest, woodlands and lakeshore on a game drive.", ["arusha", "manyara"], "Safari accommodation near Lake Manyara"];
-const manyaraToSerengeti: Day = ["Lake Manyara to the Serengeti", "Cross the Ngorongoro Conservation Area on the way to the Serengeti. Explore the plains as you approach your accommodation.", ["serengeti"], "Safari accommodation in the Serengeti"];
-const serengetiFullDay: Day = ["Serengeti National Park", "Spend a full day in the Serengeti with your guide, exploring plains, kopjes and river habitats according to wildlife activity.", ["serengeti"], "Safari accommodation in the Serengeti"];
-
-// These schedules pair the AAA Express trip descriptions and published programmes with
-// the stop coordinates used by the Golden Dream itinerary wherever the routes overlap.
-const dayPlans: Record<string, readonly Day[]> = {
-  "tarangire-serengeti-ngorongoro": [tarangire, serengetiFromTarangire, serengetiToCrater, craterToArusha],
-  "northern-circuit-camping": [
-    [tarangire[0], tarangire[1], tarangire[2], "Panorama Campsite", "Lunch and dinner"],
-    [serengetiFromTarangire[0], serengetiFromTarangire[1], serengetiFromTarangire[2], "Pimbi Campsite", "Breakfast and dinner"],
-    [serengetiToCrater[0], serengetiToCrater[1], serengetiToCrater[2], "Simba Campsite", "Breakfast and dinner"],
-    [craterToArusha[0], "After breakfast, descend into the crater for a game drive across the grassland and wetlands. Return to Arusha later in the day.", craterToArusha[2], undefined, "Breakfast"],
-  ],
-  "manyara-ngorongoro-tarangire": [
-    manyara,
-    ["Ngorongoro Crater", "Descend into Ngorongoro for a game drive across the crater floor and explore its grassland, wetlands and woodland.", ["ngorongoro"], "Safari lodge"],
-    ["Tarangire National Park to Arusha", "Spend the day in Tarangire’s baobab landscape before returning to Arusha.", ["tarangire", "arusha"]],
-  ],
-  "manyara-serengeti-ngorongoro": [manyara, manyaraToSerengeti, serengetiFullDay, serengetiToCrater, craterToArusha],
-  "manyara-ngorongoro-camping": [
-    [manyara[0], manyara[1], manyara[2], "Camping in the Lake Manyara area"],
-    craterToArusha,
-  ],
-  "northern-serengeti-river-crossing-safari": [
-    ["Arrival in Arusha", "Arrive at Kilimanjaro International Airport and meet our representative. Transfer to Arusha for the briefing and overnight stay.", ["airport", "arusha"], "Ask your planner to confirm your Arusha stay and transfers."],
-    ["Tarangire National Park", "Travel from Arusha into baobab country and follow seasonal wildlife activity around the Tarangire River.", ["tarangire"]],
-    ["Ngorongoro Crater", "Descend into the caldera for a game drive, then continue toward the central Serengeti.", ["ngorongoro"]],
-    ["Central Serengeti", "Explore the kopjes, grasslands and river habitats around Seronera before heading north. Migration sightings depend on where the herds are moving that day.", ["serengeti"]],
-    ["Northern Serengeti", "Spend a full day with your guide around the Mara River and northern plains. The wildlife and timing of crossings vary with conditions.", ["mara"]],
-    ["Northern Serengeti to Arusha", "Leave the northern Serengeti and return to Arusha according to the arrangements in your confirmed itinerary.", ["arusha"]],
-  ],
-  "mikumi-flying-safari": [
-    ["Zanzibar to Mikumi", "Fly from Zanzibar to Mikumi for wildlife viewing and a visit to a Maasai boma on the published route.", ["zanzibar", "mikumi"], "Accommodation in the Mikumi area"],
-    ["Mikumi game drive and return flight", "Take another game drive in Mikumi before the return flight to Zanzibar. Your planner will confirm flight and activity times.", ["mikumi", "zanzibar"]],
-  ],
-  "maasai-village-lake-natron": [
-    ["Arusha to the Lake Natron area", "Travel north from Arusha into the Rift Valley and meet local hosts in the Lake Natron area.", ["arusha", "natron"]],
-    ["Lake Natron and local experiences", "Explore the lake landscape with a local guide and ask about the waterfall walk and the guided Ol Doinyo Lengai ascent.", ["natron", "lengai"]],
-    ["Return to Arusha", "Leave the Lake Natron area for Arusha. Your planner will confirm the timing and options for the return.", ["arusha"]],
-  ],
-  "materuni-day-trip": [
-    ["Materuni Waterfalls & Coffee", "Head into the foothills near Moshi for a guided waterfall walk and a visit with local coffee producers. Confirm your pickup point when booking.", ["materuni"]],
-  ],
-  "kilimanjaro-machame": [
-    ["Machame Gate to Machame Camp", "Begin the climb in the rainforest and follow the trail up to Machame Camp.", ["machame"], "Machame Camp"],
-    ["Machame Camp to Shira Camp", "Leave the forest for moorland and ascend onto the Shira Plateau.", ["shira"], "Shira Camp"],
-    ["Shira Camp to Barranco via Lava Tower", "Climb toward Lava Tower, then descend to Barranco for the night.", ["lava", "barranco"], "Barranco Camp"],
-    ["Barranco Camp to Karanga Camp", "Climb the Barranco Wall with your guide and cross to Karanga Valley.", ["karanga"], "Karanga Camp"],
-    ["Karanga Camp to Barafu Camp", "Ascend through the alpine zone to Barafu and prepare for the summit stage.", ["barafu"], "Barafu Camp"],
-    ["Uhuru Peak and down to Mweka", "Make the summit ascent, then descend to Mweka for the overnight stop.", ["uhuru", "mweka"], "Mweka Camp"],
-    ["Mweka Camp to Mweka Gate", "Descend through the forest to the gate and meet your transfer team.", ["mwekaGate"]],
-  ],
-  "kilimanjaro-lemosho": [
-    ["Londorossi Gate to Mti Mkubwa Camp", "Begin on the western side of Kilimanjaro and trek into the rainforest.", ["mti"], "Mti Mkubwa Camp"],
-    ["Mti Mkubwa to Shira 1", "Continue out of the forest and onto the Shira Plateau.", ["shira1"], "Shira 1 Camp"],
-    ["Shira 1 to Shira 2", "Cross the open plateau toward Shira 2 Camp.", ["shira2"], "Shira 2 Camp"],
-    ["Shira 2 to Barranco via Lava Tower", "Ascend to the Lava Tower area and descend to Barranco Camp.", ["lava", "barranco"], "Barranco Camp"],
-    ["Barranco to Karanga", "Cross the Barranco Wall and travel onward to Karanga Valley.", ["karanga"], "Karanga Camp"],
-    ["Karanga to Barafu", "Continue to the high camp at Barafu to prepare for the summit ascent.", ["barafu"], "Barafu Camp"],
-    ["Uhuru Peak and down to Mweka", "Climb toward Uhuru Peak and descend to Mweka Camp for the night.", ["uhuru", "mweka"], "Mweka Camp"],
-    ["Mweka Camp to Mweka Gate", "Finish the descent through the rainforest and meet your transfer at the gate.", ["mwekaGate"]],
-  ],
-  "mount-meru-trek": [
-    ["Momella Gate to Miriakamba Hut", "Enter Arusha National Park and follow your guide from Momella Gate to Miriakamba Hut.", ["momella", "miriakamba"], "Miriakamba Hut"],
-    ["Miriakamba Hut to Saddle Hut", "Climb through the forest toward Saddle Hut. Ask your guide about the Little Meru walk.", ["saddle"], "Saddle Hut"],
-    ["Socialist Peak and descent", "Head to Socialist Peak before descending toward Miriakamba Hut.", ["socialist", "miriakamba"], "Miriakamba Hut"],
-    ["Miriakamba Hut to Momella Gate", "Finish the descent to Momella Gate for your return transfer.", ["momella"]],
-  ],
+  arushaPark: { name: "Arusha National Park", point: [-3.248, 36.807], destination: "arusha-national-park" },
+  nyerere: { name: "Nyerere National Park", point: [-8.006, 38.197], destination: "nyerere" },
+  ndutu: { name: "Ndutu", point: [-3.034, 34.997], destination: "serengeti" },
+  olmoti: { name: "Olmoti Crater", point: [-3.012, 35.623], destination: "ngorongoro" },
+  empakai: { name: "Empakai Crater", point: [-2.926, 35.825], destination: "ngorongoro" },
+  olduvai: { name: "Olduvai Gorge", point: [-2.991, 35.352] },
+  victoria: { name: "Lake Victoria, Speke Bay", point: [-2.280, 33.842] },
+  chemka: { name: "Chemka Hot Springs", point: [-3.449, 37.194] },
+  serval: { name: "Serval Wildlife", point: [-3.170, 37.109] },
+  longido: { name: "Longido", point: [-2.728, 36.697] },
+  kitumbeine: { name: "Kitumbeine", point: [-2.865, 36.192] },
+  karatu: { name: "Karatu", point: [-3.344, 35.670] },
+  naiyobi: { name: "Naiyobi", point: [-2.869, 35.812] },
+  natronFalls: { name: "Ngare Sero Waterfalls", point: [-2.729, 35.900] },
+  mandara: { name: "Mandara Hut", point: [-3.1748, 37.5126], destination: "kilimanjaro" },
+  horombo: { name: "Horombo Hut", point: [-3.1408, 37.4559], destination: "kilimanjaro" },
+  kibo: { name: "Kibo Hut", point: [-3.0764, 37.3887], destination: "kilimanjaro" },
+  craterCamp: { name: "Kibo Crater", point: [-3.067, 37.358], destination: "kilimanjaro" },
+  maranguGate: { name: "Marangu Gate", point: [-3.231, 37.523], destination: "kilimanjaro" },
+  umbwe: { name: "Umbwe Cave Camp", point: [-3.175, 37.3002], destination: "kilimanjaro" },
+  moir: { name: "Moir Hut", point: [-3.0448, 37.3325], destination: "kilimanjaro" },
+  rongai: { name: "Rongai Cave Camp", point: [-2.997, 37.464], destination: "kilimanjaro" },
+  buffalo: { name: "Buffalo Camp", point: [-3.0217, 37.3632], destination: "kilimanjaro" },
+  mawenzi: { name: "Mawenzi Tarn", point: [-3.0583, 37.4457], destination: "kilimanjaro" },
+  school: { name: "School Hut", point: [-3.0719, 37.3975], destination: "kilimanjaro" },
+  millennium: { name: "Millennium Camp", point: [-3.1562, 37.3553], destination: "kilimanjaro" },
 };
 
-const routePreviews: Record<string, readonly Day[]> = {
-  "serengeti-lodge-safari": [
-    ["Serengeti National Park", "Explore the central Serengeti’s plains, river habitats and hippo pools from safari lodges.", ["serengeti"], "Safari lodges"],
-    ["Ngorongoro Crater", "Visit the crater’s grassland and wetlands on a game drive. Your planner will confirm the order and timing of the route.", ["ngorongoro"]],
-  ],
-  "lake-eyasi-hadzabe": [
-    ["Lake Eyasi & Hadzabe Cultural Visit", "Travel into the Lake Eyasi area with a local guide to meet Hadzabe hosts. Ask about the confirmed order and stops for your three-day trip.", ["eyasi"], "Tented camp"],
-  ],
+type PublishedDay = {
+  label: string;
+  title: string;
+  description: string;
+  stops: string[];
+  stay?: string;
+  meals?: string;
 };
 
 export type ItineraryStop = {
@@ -130,50 +79,100 @@ export type ItineraryStop = {
   href?: string;
 };
 
-export function tripItinerary(trip: Trip) {
-  const plan = dayPlans[trip.slug];
-  const isRiverTrip = trip.slug === "northern-serengeti-river-crossing-safari";
-  const sequence = plan ?? routePreviews[trip.slug] ?? [];
-  const stops: ItineraryStop[] = [];
-  for (const [dayIndex, [, description, dayStops]] of sequence.entries()) {
-    for (const key of dayStops) {
-      const place: Place = places[key];
-      stops.push({
-        name: place.name, point: place.point, description, dayIndex,
-        label: (plan ? "Day " : "Stop ") + (dayIndex + 1),
-        href: place.destination ? "/destinations/" + place.destination : undefined,
-      });
-    }
-  }
-  const days = sequence.map(([title, description, dayStops, stay, meals], index) => {
-    const photoPlace = dayStops.map((key): Place => places[key]).find((place) => place.destination);
-    const destination = destinations.find((entry) => entry.slug === photoPlace?.destination);
-    const photo = isRiverTrip && index === 3
-      ? { src: asset("76:324", "imgDayPhoto"), alt: "Lions resting in the Serengeti" }
-      : isRiverTrip && index === 0
-        ? { src: asset("76:324", "imgLodgePhotoCarousel"), alt: "Scenery around the Arusha lodge" }
-        : destination
-          ? { src: destinationImage(destination), alt: destination.name }
-          : index === 0 ? { src: tripImage(trip), alt: trip.alt } : undefined;
-    const destinationStop = stops.findIndex((stop) => stop.dayIndex === index && stop.href);
-    const stopIndex = destinationStop >= 0 ? destinationStop : stops.findIndex((stop) => stop.dayIndex === index);
-    const stayOptions = trip.slug === "tarangire-serengeti-ngorongoro" && index === 1
-      ? serengetiStays
-      : undefined;
-    return { title, description, stay, meals, stayOptions, photo, stopIndex, label: (plan ? "Day " : "Stop ") + (index + 1) };
-  });
-  return { days, stops, dayByDay: !!plan, initialDays: isRiverTrip ? [0, 3] : [0] };
-}
-
-export type ItineraryPlan = ReturnType<typeof tripItinerary>;
+export type ItineraryPhoto = {
+  src: string;
+  alt: string;
+  caption?: string;
+};
 
 export type StayOption = {
   name: string;
   icon: string;
   description: string;
+  photos: ItineraryPhoto[];
 };
 
-const serengetiStays: readonly StayOption[] = [
-  { name: "Safari lodge", icon: "premium-crown.svg", description: "Ask your planner about lodges in the Serengeti and room availability for your dates." },
-  { name: "Tented camp", icon: "signature-star.svg", description: "Ask your planner which tented camps are available along your Serengeti route." },
+const livePlans: Record<string, PublishedDay[]> = publishedItineraries;
+const riverSlug = "northern-serengeti-river-crossing-safari";
+const riverPlan: PublishedDay[] = [
+  { label: "Day 1", title: "Arrival in Arusha", description: "Arrive at Kilimanjaro International Airport and meet our representative. Transfer to Arusha for the briefing and overnight stay.", stops: ["airport", "arusha"], stay: "Ask your planner to confirm your Arusha stay and transfers." },
+  { label: "Day 2", title: "Tarangire National Park", description: "Travel from Arusha into baobab country and follow seasonal wildlife activity around the Tarangire River.", stops: ["tarangire"] },
+  { label: "Day 3", title: "Ngorongoro Crater", description: "Descend into the caldera for a game drive, then continue toward the central Serengeti.", stops: ["ngorongoro"] },
+  { label: "Day 4", title: "Central Serengeti", description: "Explore the kopjes, grasslands and river habitats around Seronera before heading north. Migration sightings depend on where the herds are moving that day.", stops: ["serengeti"] },
+  { label: "Day 5", title: "Northern Serengeti", description: "Spend a full day with your guide around the Mara River and northern plains. The wildlife and timing of crossings vary with conditions.", stops: ["mara"] },
+  { label: "Day 6", title: "Northern Serengeti to Arusha", description: "Leave the northern Serengeti and return to Arusha according to the arrangements in your confirmed itinerary.", stops: ["arusha"] },
 ];
+
+const stayImages: { matches: RegExp; photos: ItineraryPhoto[] }[] = [
+  { matches: /endoro lodge/i, photos: [stayPhoto("endoro-lodge", "Endoro Lodge"), stayPhoto("endoro-restaurant", "Endoro Lodge restaurant")] },
+  { matches: /farm of dreams lodge/i, photos: [stayPhoto("farm-of-dreams-lodge", "Farm of Dreams Lodge"), stayPhoto("farm-of-dreams-pool", "Pool at Farm of Dreams Lodge")] },
+  { matches: /serengeti heritage|heritage (?:luxury |tented )+camp/i, photos: [stayPhoto("serengeti-heritage", "Serengeti Heritage Camp")] },
+  { matches: /serengeti serena/i, photos: [stayPhoto("serengeti-serena", "Serengeti Serena Safari Lodge")] },
+  { matches: /planet lodge/i, photos: [stayPhoto("planet-lodge", "Planet Lodge, Arusha")] },
+];
+
+function stayPhoto(file: string, alt: string, caption?: string): ItineraryPhoto {
+  return { src: "/live-trips/stays/" + file + ".webp", alt, caption };
+}
+
+const serengetiStays: readonly StayOption[] = [
+  {
+    name: "Safari lodge",
+    icon: "premium-crown.svg",
+    description: "Ask your planner about lodges in the Serengeti and room availability for your dates.",
+    photos: [stayPhoto("serengeti-serena", "Serengeti Serena Safari Lodge", "Serengeti Serena Safari Lodge · example stay")],
+  },
+  {
+    name: "Tented camp",
+    icon: "signature-star.svg",
+    description: "Ask your planner which tented camps are available along your Serengeti route.",
+    photos: [stayPhoto("serengeti-heritage", "Serengeti Heritage Camp", "Serengeti Heritage Camp · example stay")],
+  },
+];
+
+export function tripItinerary(trip: Trip) {
+  const isRiverTrip = trip.slug === riverSlug;
+  const sequence = isRiverTrip ? riverPlan : livePlans[trip.slug] ?? [];
+  const stops: ItineraryStop[] = [];
+  const days = sequence.map((day, dayIndex) => {
+    const points = day.stops.map((key) => places[key]).filter(Boolean);
+    const firstStop = stops.length;
+    const destinationStop = points.findIndex((point) => point.destination);
+    const shortDescription = day.description.split("\n\n")[0];
+    for (const point of points) {
+      stops.push({
+        name: point.name,
+        point: point.point,
+        description: shortDescription.length <= 180 ? shortDescription : shortDescription.slice(0, 180).replace(/\s+\S*$/, "") + "…",
+        dayIndex,
+        label: day.label,
+        href: point.destination ? "/destinations/" + point.destination : undefined,
+      });
+    }
+    const destination = destinations.find((entry) => entry.slug === points[destinationStop]?.destination);
+    const photo = isRiverTrip && dayIndex === 3
+      ? { src: asset("76:324", "imgDayPhoto"), alt: "Lions resting in the Serengeti" }
+      : destination
+        ? { src: destinationImage(destination), alt: destination.name }
+        : dayIndex === 0 ? { src: tripImage(trip), alt: trip.alt } : undefined;
+    const stayPhotos = isRiverTrip && dayIndex === 0
+      ? [{ src: asset("76:324", "imgLodgePhotoCarousel"), alt: "Scenery around the Arusha lodge" }]
+      : stayImages.filter(({ matches }) => day.stay && matches.test(day.stay)).flatMap(({ photos }) => photos);
+
+    const stayOptions = trip.slug === "tarangire-serengeti-ngorongoro" && dayIndex === 1 ? serengetiStays : undefined;
+    return {
+      title: day.title,
+      label: day.label,
+      description: day.description,
+      stay: day.stay,
+      meals: day.meals,
+      stayPhotos,
+      stayOptions,
+      photo,
+      stopIndex: points.length ? firstStop + Math.max(destinationStop, 0) : -1,
+    };
+  });
+  return { days, stops, duration: trip.days, initialDays: isRiverTrip ? [0, 3] : [0] };
+}
+
+export type ItineraryPlan = ReturnType<typeof tripItinerary>;

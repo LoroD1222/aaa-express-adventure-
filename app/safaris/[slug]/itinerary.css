@@ -305,6 +305,10 @@
   line-height: 1.65;
 }
 
+.itinerary-day-copy p + p {
+  margin-top: 8px;
+}
+
 .itinerary-day h4 {
   margin: 0 0 5px;
   color: var(--forest);
@@ -317,6 +321,21 @@
   padding: 12px 14px;
   border-radius: 16px;
   background: var(--cream);
+}
+
+.itinerary-stay-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2;
+  min-height: 140px;
+  max-height: 320px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--sand);
+}
+
+.itinerary-stay-photo img {
+  object-fit: cover;
 }
 
 .itinerary-day-meta {
@@ -371,6 +390,18 @@
 
 .itinerary-stay-description {
   flex-basis: 100%;
+}
+
+.itinerary-accommodation figcaption {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.itinerary-accommodation .gallery-stage {
+  width: 100%;
+  min-height: 180px;
+  aspect-ratio: 2;
+  border-radius: 12px;
 }
 
 @media (min-width: 861px) and (min-height: 860px) {

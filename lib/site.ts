@@ -1,3 +1,5 @@
+import publishedTrips from "./live-trips.json" with { type: "json" };
+
 export const origin = "https://www.aaaexpressadventure.com";
 export const company = "AAA Express Adventure Ltd";
 export const mobile = "+255 784 281 316";
@@ -156,7 +158,7 @@ export type Trip = {
   description: string;
   parks: string[];
 };
-export const trips: Trip[] = [
+const originalTrips: Trip[] = [
   {
     slug: "tarangire-serengeti-ngorongoro",
     title: "Tarangire, Serengeti & Ngorongoro",
@@ -354,8 +356,38 @@ export const trips: Trip[] = [
     parks: [],
   },
 ];
+const liveTripsBySlug = new Map(publishedTrips.map((trip) => [trip.slug, trip]));
+const originalTripSlugs = new Set(originalTrips.map(({ slug }) => slug));
+const additionalTrips = publishedTrips
+  .filter(({ slug }) => !originalTripSlugs.has(slug))
+  .map(({ source, aliases, ...trip }) => trip);
+
+export const trips: Trip[] = [
+  ...originalTrips.map((trip) => {
+    const published = liveTripsBySlug.get(trip.slug);
+    if (!published) return trip;
+    return {
+      ...trip,
+      days: published.days,
+      parks: published.parks.length ? published.parks : trip.parks,
+      ...(trip.slug === "lake-eyasi-hadzabe" && {
+        description: "A four-day safari from Arusha with a Ngorongoro Crater game drive, a guided Hadzabe cultural visit at Lake Eyasi, and wildlife viewing in Tarangire.",
+      }),
+      ...(trip.slug === "serengeti-lodge-safari" && {
+        description: "Visit Lake Manyara, explore the Serengeti across three days, and finish with a Ngorongoro Crater game drive on this five-day lodge safari.",
+      }),
+    };
+  }),
+  ...additionalTrips,
+];
+
 export const tripPath = (t: Trip) => "/safaris/" + t.slug;
 export function tripImage(t: Trip) {
+  if (t.image.startsWith("/")) return t.image;
+  if (additionalTrips.includes(t)) {
+    const destination = destinations.find(({ slug }) => slug === t.parks[0]);
+    if (destination) return destinationImage(destination);
+  }
   if (t.image === "special") return asset("75:311", "imgHeroImage");
   if (t.image === "meru")
     return asset("96:1126", "imgDestinationArushaNationalPark");
@@ -381,9 +413,10 @@ export const featured = [
   },
 ];
 export const riverTrip = trips[11];
-export const catalogTrips = [0, 1, 3, 6, 4, 5, 13, 7, 8, 9, 10, 11, 12, 2].map(
-  (index) => trips[index],
-);
+export const catalogTrips = [
+  ...[0, 1, 3, 6, 4, 5, 13, 7, 8, 9, 10, 11, 12, 2].map((index) => trips[index]),
+  ...additionalTrips,
+];
 export const guides = [
   {
     name: "Emily Baridi",

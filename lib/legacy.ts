@@ -1,3 +1,5 @@
+import publishedTrips from "./live-trips.json" with { type: "json" };
+
 export const legacyRedirects: Record<string, string> = {
   "/book-now": "/inquiry",
   "/contact": "/inquiry",
@@ -65,4 +67,9 @@ export const legacyRedirects: Record<string, string> = {
     "/safaris/manyara-ngorongoro-tarangire",
   "/budget-safari/4-days-budget-camping-safari-tarangire-serengeti-ngorongoro-crater":
     "/safaris/northern-circuit-camping",
+  ...Object.fromEntries(
+    publishedTrips.flatMap(({ source, aliases, slug }) =>
+      [source, ...aliases].map((path) => [path, "/safaris/" + slug]),
+    ),
+  ),
 };

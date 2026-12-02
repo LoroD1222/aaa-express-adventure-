@@ -74,7 +74,8 @@ test("catalog filters, sorts, and opens a catalog trip", async ({ page }) => {
   await page.getByLabel("Duration", { exact: true }).selectOption("7+ days");
   await page.getByLabel("Budget", { exact: true }).selectOption("Mid-range");
   await page.getByLabel("Sort", { exact: true }).selectOption("Shortest first");
-  await expect(page.locator(".trip-card")).toHaveCount(2);
+  const longKilimanjaroTrips = trips.filter((trip) => trip.type === "Kilimanjaro" && trip.days >= 7 && trip.budget === "Mid-range");
+  await expect(page.locator(".trip-card")).toHaveCount(longKilimanjaroTrips.length);
   await expect(page.locator(".trip-card h3").first()).toContainText("Machame");
   await page.locator(".trip-card h3 a").first().click();
   await expect(page).toHaveURL(tripPath(trips[9]));
@@ -171,11 +172,11 @@ test("trip pagination preserves filters and navigates to further results", async
   await expect(
     pagination.getByRole("button", { name: "Results page 2" }),
   ).toHaveAttribute("aria-current", "page");
-  await expect(page.locator(".trip-card")).toHaveCount(3);
+  await expect(page.locator(".trip-card")).toHaveCount(11);
   await expect(page.locator(".trip-card h3").first()).toContainText(
     "River Crossing",
   );
   await page.getByRole("button", { name: "Kilimanjaro", exact: true }).click();
   await expect(pagination).toBeHidden();
-  await expect(page.locator(".trip-card")).toHaveCount(2);
+  await expect(page.locator(".trip-card")).toHaveCount(trips.filter((trip) => trip.type === "Kilimanjaro").length);
 });
