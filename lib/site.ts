@@ -1,4 +1,5 @@
 import publishedTrips from "./live-trips.json" with { type: "json" };
+import { tripCoverPhotos } from "./itinerary-photos";
 
 export const origin = "https://www.aaaexpressadventure.com";
 export const company = "AAA Express Adventure Ltd";
@@ -379,15 +380,19 @@ export const trips: Trip[] = [
     };
   }),
   ...additionalTrips,
-];
+].map((trip) => {
+  const cover = tripCoverPhotos[trip.slug];
+  if (cover) return { ...trip, image: cover.src, alt: cover.alt };
+  if (trip.image || originalTripSlugs.has(trip.slug)) return trip;
+  const destination = destinations.find(({ slug }) => slug === trip.parks[0]);
+  return destination
+    ? { ...trip, image: destinationImage(destination), alt: destination.name }
+    : trip;
+});
 
 export const tripPath = (t: Trip) => "/safaris/" + t.slug;
 export function tripImage(t: Trip) {
   if (t.image.startsWith("/")) return t.image;
-  if (additionalTrips.includes(t)) {
-    const destination = destinations.find(({ slug }) => slug === t.parks[0]);
-    if (destination) return destinationImage(destination);
-  }
   if (t.image === "special") return asset("75:311", "imgHeroImage");
   if (t.image === "meru")
     return asset("96:1126", "imgDestinationArushaNationalPark");
@@ -415,7 +420,7 @@ export const featured = [
 export const riverTrip = trips[11];
 export const catalogTrips = [
   ...[0, 1, 3, 6, 4, 5, 13, 7, 8, 9, 10, 11, 12, 2].map((index) => trips[index]),
-  ...additionalTrips,
+  ...trips.slice(originalTrips.length),
 ];
 export const guides = [
   {

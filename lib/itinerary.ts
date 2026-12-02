@@ -1,5 +1,7 @@
-import { asset, destinationImage, destinations, tripImage, type Trip } from "./site";
+import { asset, destinationImage, destinations, type Trip } from "./site";
 import publishedItineraries from "./live-itineraries.json" with { type: "json" };
+import { lemoshoCampsite, placePhotos, stayExamples, tripCoverPhotos, type ItineraryPhoto } from "./itinerary-photos";
+export type { ItineraryPhoto } from "./itinerary-photos";
 
 type Coordinate = readonly [latitude: number, longitude: number];
 type Place = { name: string; point: Coordinate; destination?: string };
@@ -79,12 +81,6 @@ export type ItineraryStop = {
   href?: string;
 };
 
-export type ItineraryPhoto = {
-  src: string;
-  alt: string;
-  caption?: string;
-};
-
 export type StayOption = {
   name: string;
   icon: string;
@@ -130,6 +126,42 @@ const serengetiStays: readonly StayOption[] = [
   },
 ];
 
+function itineraryDayPhoto(trip: Trip, day: PublishedDay, dayIndex: number): ItineraryPhoto | undefined {
+  if (trip.slug === riverSlug && dayIndex === 3) {
+    return { src: asset("76:324", "imgDayPhoto"), alt: "Lions resting in the Serengeti" };
+  }
+  if (trip.days === 1 && tripCoverPhotos[trip.slug]) return tripCoverPhotos[trip.slug];
+  const photographedStop = day.stops.findLast((key) => placePhotos[key]);
+  if (photographedStop) return placePhotos[photographedStop];
+  if (day.stops.some((key) => ["miriakamba", "saddle", "socialist"].includes(key))) {
+    return tripCoverPhotos["mount-meru-trek"];
+  }
+  if (trip.slug === "kilimanjaro-lemosho" && day.stops.includes("shira1")) {
+    return lemoshoCampsite;
+  }
+  const parkStop = day.stops.findLast((key) => places[key]?.destination);
+  const destination = destinations.find(({ slug }) => slug === places[parkStop ?? ""]?.destination);
+  if (!destination) return;
+  if (destination.slug === "kilimanjaro") {
+    return trip.type === "Kilimanjaro" ? tripCoverPhotos[trip.slug] ?? {
+      src: destinationImage(destination),
+      alt: "Trekkers beside tents on Mount Kilimanjaro",
+    } : undefined;
+  }
+  return { src: destinationImage(destination), alt: destination.name };
+}
+
+function itineraryStayPhotos(trip: Trip, day: PublishedDay, dayIndex: number): ItineraryPhoto[] {
+  if (trip.slug === riverSlug && dayIndex === 0) {
+    return [{ src: asset("76:324", "imgLodgePhotoCarousel"), alt: "Scenery around the Arusha lodge" }];
+  }
+  if (trip.slug === "tarangire-serengeti-ngorongoro") {
+    if (dayIndex === 0) return [stayExamples.tarangire];
+    if (dayIndex === 2) return [stayExamples.ngorongoro];
+  }
+  return stayImages.filter(({ matches }) => day.stay && matches.test(day.stay)).flatMap(({ photos }) => photos);
+}
+
 export function tripItinerary(trip: Trip) {
   const isRiverTrip = trip.slug === riverSlug;
   const sequence = isRiverTrip ? riverPlan : livePlans[trip.slug] ?? [];
@@ -149,16 +181,6 @@ export function tripItinerary(trip: Trip) {
         href: point.destination ? "/destinations/" + point.destination : undefined,
       });
     }
-    const destination = destinations.find((entry) => entry.slug === points[destinationStop]?.destination);
-    const photo = isRiverTrip && dayIndex === 3
-      ? { src: asset("76:324", "imgDayPhoto"), alt: "Lions resting in the Serengeti" }
-      : destination
-        ? { src: destinationImage(destination), alt: destination.name }
-        : dayIndex === 0 ? { src: tripImage(trip), alt: trip.alt } : undefined;
-    const stayPhotos = isRiverTrip && dayIndex === 0
-      ? [{ src: asset("76:324", "imgLodgePhotoCarousel"), alt: "Scenery around the Arusha lodge" }]
-      : stayImages.filter(({ matches }) => day.stay && matches.test(day.stay)).flatMap(({ photos }) => photos);
-
     const stayOptions = trip.slug === "tarangire-serengeti-ngorongoro" && dayIndex === 1 ? serengetiStays : undefined;
     return {
       title: day.title,
@@ -166,9 +188,9 @@ export function tripItinerary(trip: Trip) {
       description: day.description,
       stay: day.stay,
       meals: day.meals,
-      stayPhotos,
+      stayPhotos: itineraryStayPhotos(trip, day, dayIndex),
       stayOptions,
-      photo,
+      photo: itineraryDayPhoto(trip, day, dayIndex),
       stopIndex: points.length ? firstStop + Math.max(destinationStop, 0) : -1,
     };
   });

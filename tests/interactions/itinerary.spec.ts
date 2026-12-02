@@ -54,6 +54,21 @@ test("published stays display matched photos or the available accommodation text
   await expect(campsite.locator(".itinerary-stay-photo, .gallery")).toHaveCount(0);
 });
 
+test("day trips use the matching activity or park photo", async ({ page }) => {
+  const trips = [
+    ["materuni-day-trip", "Materuni Falls cascading through green forest"],
+    ["chemka-hot-springs-day-trip", "Turquoise water at Chemka Hot Springs"],
+    ["nyerere-fly-in-day-trip", "Elephants at the water's edge in the Nyerere and Selous area"],
+    ["arusha-coffee-plantation-tour", "Ripening coffee cherries on a branch"],
+  ] as const;
+  for (const [slug, alt] of trips) {
+    await page.goto("/safaris/" + slug + "#itinerary");
+    const photo = page.locator(".itinerary-day-photo").getByRole("img", { name: alt, exact: true });
+    await expect(photo).toBeVisible();
+    await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  }
+});
+
 test("the itinerary shows the route on mobile when base tiles are unavailable", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("https://tile.openstreetmap.org/**", (route) => route.abort("failed"));
