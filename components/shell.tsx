@@ -1,7 +1,18 @@
 import Link from "next/link";
 import { Brand, Navigation } from "./navigation";
-import { ContactMap, Eyebrow, Photo, Action } from "./ui";
-import { asset, mobile, office, address, email, whatsapp } from "@/lib/site";
+import { ContactMap, Eyebrow, Photo } from "./ui";
+import {
+  address,
+  asset,
+  company,
+  email,
+  maps,
+  mobile,
+  office,
+  origin,
+  tato,
+  whatsapp,
+} from "@/lib/site";
 import type { ReactNode } from "react";
 
 export function Hero({
@@ -98,18 +109,27 @@ const columns = [
       ["About us", "/about"],
       ["Our guides", "/about#guides"],
       ["Reviews", "/reviews"],
-      ["FAQs", "/safaris/northern-serengeti-river-crossing-safari#faq"],
-      ["Partner with us", "mailto:" + email],
+      ["FAQs", "/#faq"],
+      ["Partner with us", origin + "/tanzania-tourism-investment-partnership/"],
     ],
   ],
 ] as const;
+const socialProfiles = [
+  ["Facebook", "https://www.facebook.com/AaaExpressAdventureLtd"],
+  ["Instagram", "https://www.instagram.com/aaaexpressadventureltd/"],
+  [
+    "LinkedIn",
+    "https://www.linkedin.com/company/aaa-express-adventure-ltd/posts/?feedView=all",
+  ],
+] as const;
+
 export function Footer() {
   return (
     <footer className="footer-shell" data-section="footer">
       <div className="footer">
-        <div className="wrap footer-grid">
+        <div className="footer-grid">
           <div className="footer-brand">
-            <Brand />
+            <Brand footer />
             <p>
               Indigenous tour operator in Arusha.
               <br />
@@ -119,57 +139,86 @@ export function Footer() {
               className="footer-contact"
               aria-label="Contact AAA Express Adventure"
             >
-              <Link prefetch={false} href={whatsapp()}>
-                <strong>WhatsApp</strong> {mobile}
-              </Link>
-              <a href="tel:+255272545823">
-                <strong>Office</strong> {office}
+              <a href={whatsapp()} target="_blank" rel="noopener noreferrer">
+                <span className="footer-contact-icon footer-whatsapp">
+                  <img src={asset("96:1284", "whatsapp", "svg")} alt="" />
+                </span>
+                <span className="footer-contact-label">WhatsApp</span>
+                <span>{mobile}</span>
               </a>
-              <a href={"mailto:" + email}>{email}</a>
-              <p>
-                <strong>Visit</strong> {address}
-              </p>
+              <a href={"tel:" + office.replace(/\s/g, "")}>
+                <span className="footer-contact-icon">
+                  <img src={asset("96:1284", "phone", "svg")} alt="" />
+                </span>
+                <span className="footer-contact-label">Office</span>
+                <span>{office}</span>
+              </a>
+              <a
+                href={maps}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={address}
+              >
+                <span className="footer-contact-icon">
+                  <img src={asset("96:1284", "pin", "svg")} alt="" />
+                </span>
+                <span className="footer-contact-label">Visit</span>
+                <span>KKKT Building, Suite 4, India Street, Arusha</span>
+              </a>
             </address>
           </div>
-          <div className="footer-links">
+          <nav className="footer-links" aria-label="Footer">
             {columns.map(([title, links]) => (
               <div key={title}>
                 <h2>{title}</h2>
-                {links.map(([label, href]) => (
-                  <Link prefetch={false} key={href} href={href}>
-                    {label}
-                  </Link>
-                ))}
+                {links.map(([label, href]) =>
+                  href.startsWith("/") ? (
+                    <Link prefetch={false} key={href} href={href}>
+                      {label}
+                    </Link>
+                  ) : (
+                    <a
+                      key={href}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {label}
+                    </a>
+                  ),
+                )}
               </div>
             ))}
-          </div>
+          </nav>
           <ContactMap />
         </div>
-        <div className="wrap footer-bottom">
-          <span>© {new Date().getUTCFullYear()} AAA Express Adventure Ltd</span>
-          <span>Arusha, Tanzania</span>
+        <div className="footer-bottom">
+          <div className="footer-legal">
+            <p>
+              © {new Date().getUTCFullYear()} {company}
+              <span aria-hidden="true"> · </span>
+              <a href={tato} target="_blank" rel="noopener noreferrer">
+                Member of the Tanzania Association of Tour Operators
+              </a>
+            </p>
+            <div className="footer-utilities">
+              <a href={"mailto:" + email} title={email}>
+                Email
+              </a>
+              <Link prefetch={false} href="/privacy">
+                Privacy
+              </Link>
+            </div>
+          </div>
           <div className="footer-social">
-            <Link
-              prefetch={false}
-              href="https://www.facebook.com/AaaExpressAdventureLtd"
-            >
-              Facebook
-            </Link>
-            <Link
-              prefetch={false}
-              href="https://www.instagram.com/aaaexpressadventureltd/"
-            >
-              Instagram
-            </Link>
-            <Link
-              prefetch={false}
-              href="https://www.linkedin.com/company/aaa-express-adventure-ltd/"
-            >
-              LinkedIn
-            </Link>
-            <Link prefetch={false} href="/privacy">
-              Privacy
-            </Link>
+            {socialProfiles.map(([label, href]) => (
+              <a key={href} href={href} target="_blank" rel="noopener noreferrer">
+                {label}
+              </a>
+            ))}
+            <a className="footer-top" href="#main" aria-label="Back to top">
+              <img src={asset("96:1284", "up", "svg")} alt="" />
+            </a>
           </div>
         </div>
       </div>
@@ -182,7 +231,9 @@ export function SiteMain({ children }: { children: ReactNode }) {
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <main id="main">{children}</main>
+      <main id="main" tabIndex={-1}>
+        {children}
+      </main>
       <Footer />
     </>
   );

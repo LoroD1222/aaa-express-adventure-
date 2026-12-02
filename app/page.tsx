@@ -231,6 +231,7 @@ export default function Home() {
       >
         <section
           className="home-faq wrap"
+          id="faq"
           data-section="quick-questions"
           aria-label="Quick safari planning questions"
         >

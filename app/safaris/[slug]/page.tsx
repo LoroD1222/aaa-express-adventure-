@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { Gallery } from "@/components/gallery";
 import { Itinerary } from "@/components/itinerary";
 import { ReviewList, TripCarousel } from "@/components/catalog";
@@ -68,18 +67,21 @@ export default async function TripPage({ params }: Props) {
   const detail = t.slug === riverTrip.slug;
   const href = "/inquiry?trip=" + t.slug;
   const related = detail
-    ? [trips[0], trips[6], trips[3], trips[4]]
+    ? [trips[0], trips[6], trips[3], trips[4], trips[2]]
     : [
         ...trips.filter((x) => x.slug !== slug && x.type === t.type),
         riverTrip,
         trips[0],
         trips[8],
+        trips[3],
+        trips[4],
+        trips[6],
       ]
         .filter(
           (x, i, a) =>
             x.slug !== slug && a.findIndex((v) => v.slug === x.slug) === i,
         )
-        .slice(0, 4);
+        .slice(0, 5);
   return (
     <SiteMain>
       <BreadcrumbSchema
@@ -139,10 +141,14 @@ export default async function TripPage({ params }: Props) {
           <Action href={href}>Get a free quote</Action>
         </div>
       </div>
-      <section className="section" id="overview" data-section="overview">
+      <section
+        className={detail ? "section river-overview" : "section"}
+        id="overview"
+        data-section="overview"
+      >
         <div className="wrap split">
           <div className="copy">
-            <Eyebrow>Trip overview</Eyebrow>
+            <Eyebrow>{detail ? "Overview" : "Trip overview"}</Eyebrow>
             <h2>{detail ? t.title : "Explore " + t.activity.toLowerCase()}</h2>
             <p>{t.description}</p>
             <p>
@@ -251,19 +257,14 @@ export default async function TripPage({ params }: Props) {
       </div>
       <TripCarousel
         items={related.map((r, i) =>
-          detail
+          detail && i < 4
             ? { ...r, photo: asset("78:458", "imgPhotoTour" + (i || "")) }
             : r,
         )}
         title="You might also like"
-        eyebrow="Explore more"
+        eyebrow="Related trips"
         footer={false}
       />
-      <div className="wrap center link-row">
-        <Link className="action secondary" href="/safaris">
-          View all safaris →
-        </Link>
-      </div>
       <Faq items={tripFaq} />
     </SiteMain>
   );

@@ -66,6 +66,30 @@ test("carousel moves by one card with keyboard and exposes its endpoints", async
     .toBeLessThan(2);
 });
 
+test("the trip detail rail shows four desktop cards and can advance", async ({
+  page,
+}) => {
+  await page.goto(figmaRoutes[2].route);
+  const rail = page.getByRole("region", { name: "Related trips" });
+  const cards = rail.locator(".trip-card");
+  await expect(cards).toHaveCount(5);
+  const visible = await rail.evaluate((element) => {
+    const bounds = element.getBoundingClientRect();
+    return Array.from(element.children).filter((card) => {
+      const rect = card.getBoundingClientRect();
+      return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
+    }).length;
+  });
+  expect(visible).toBe(4);
+  await page
+    .locator(".related-trips")
+    .getByRole("button", { name: "Next trip" })
+    .click();
+  await expect
+    .poll(() => rail.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(200);
+});
+
 test("gallery swipes, keeps vertical scrolling, and returns focus after Escape", async ({
   page,
 }) => {

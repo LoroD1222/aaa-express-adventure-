@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { logo } from "@/lib/site";
+import { asset, logo } from "@/lib/site";
 
 const nav = [
   {
@@ -39,7 +39,13 @@ const nav = [
   },
 ];
 
-export function Brand({ eager = false }: { eager?: boolean }) {
+export function Brand({
+  eager = false,
+  footer = false,
+}: {
+  eager?: boolean;
+  footer?: boolean;
+}) {
   return (
     <Link
       prefetch={false}
@@ -48,12 +54,13 @@ export function Brand({ eager = false }: { eager?: boolean }) {
       aria-label="AAA Express Adventure home"
     >
       <Image
-        src={logo}
-        width={50}
-        height={50}
+        src={footer ? asset("96:1284", "logo", "png") : logo}
+        width={footer ? 58 : 50}
+        height={footer ? 64 : 50}
         alt=""
         loading={eager ? "eager" : "lazy"}
-        sizes="50px"
+        sizes={footer ? "58px" : "50px"}
+        unoptimized={footer}
       />
       <span>
         <strong>AAA Express</strong>

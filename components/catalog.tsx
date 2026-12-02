@@ -183,7 +183,7 @@ export function TripCarousel({
   return (
     <section
       className={
-        "section carousel-section " + (footer ? "home-highlights" : "")
+        "section carousel-section " + (footer ? "home-highlights" : "related-trips")
       }
       data-section="trips"
     >
@@ -225,20 +225,18 @@ export function TripCarousel({
           ref={rail}
           onKeyDown={onKeyDown}
           tabIndex={0}
-          aria-label="Featured trips"
+          aria-label={footer ? "Featured trips" : "Related trips"}
           role="region"
         >
           {slides.map((t) => (
             <TripCard trip={t} photo={t.photo} key={t.slug} />
           ))}
         </div>
-        {footer && (
-          <div className="center rail-cta">
-            <Action href="/safaris" variant="secondary">
-              View all safaris
-            </Action>
-          </div>
-        )}
+        <div className="center rail-cta">
+          <Action href="/safaris" variant="secondary">
+            View all safaris
+          </Action>
+        </div>
       </div>
     </section>
   );

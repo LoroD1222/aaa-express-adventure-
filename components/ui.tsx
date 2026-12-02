@@ -296,17 +296,23 @@ export function Promo({
 }
 export function ContactMap() {
   return (
-    <Link prefetch={false} className="contact-map" href={maps}>
-      <Image
-        src={asset("24:328", "imgMiniTanzaniaMap", "svg")}
-        alt=""
-        width={262}
-        height={145}
-        unoptimized
-      />
-      <span>
-        We’re here · Arusha <Arrow diagonal />
+    <a
+      className="contact-map"
+      href={maps}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <span className="contact-map-art">
+        <Image
+          src={asset("96:1284", "map", "svg")}
+          alt=""
+          width={210}
+          height={200}
+          unoptimized
+        />
+        <span className="contact-map-pin">We’re here · Arusha</span>
       </span>
-    </Link>
+      <span className="contact-map-caption">India Street, Arusha 23101</span>
+    </a>
   );
 }

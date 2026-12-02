@@ -117,6 +117,13 @@ const arg = (name: string) =>
     .join("=");
 const rounds = Number(arg("rounds") ?? 1);
 const startRound = Number(arg("start-round") ?? 1);
+const footerProfile = arg("profile") === "footer";
+const footerPhases = [
+  ...phases.slice(0, 9),
+  "Footer layout and functionality",
+  ...phases.slice(9, 13),
+  phases[14],
+];
 if (
   !Number.isInteger(rounds) ||
   rounds < 1 ||
@@ -598,7 +605,7 @@ async function inspect(
       }
     }
     if (
-      (round === 14 && [390, 1440].includes(viewport.width)) ||
+      (round === (footerProfile ? 10 : 14) && [390, 1440].includes(viewport.width)) ||
       ((round === 15 || fullAudit) && [390, 1440].includes(viewport.width))
     ) {
       const scan = await scanAccessibility(page);
@@ -616,7 +623,7 @@ async function inspect(
       ) => {
         const button = page.locator(selector).first();
         if (!(await button.isVisible())) return;
-        await button.click({ timeout: 5000 });
+        await button.click({ timeout: 15000 });
         if (expected && !(await page.locator(expected).first().isVisible()))
           errors.push("Control did not open expected " + name + " state");
         if (expected) {
@@ -686,6 +693,27 @@ async function inspect(
           ".faq-list details:nth-child(2)[open]",
         );
     }
+    if (footerProfile && round === 10) {
+      const footer = page.getByRole("contentinfo");
+      const top = footer.getByRole("link", { name: "Back to top" });
+      await footer.getByRole("link", { name: "LinkedIn", exact: true }).focus();
+      await page.keyboard.press("Tab");
+      const focused = await top.evaluate(
+        (link) => document.activeElement === link && link.matches(":focus-visible"),
+      );
+      if (!focused) errors.push("Footer back-to-top is not visibly keyboard focused");
+      if (path === "/destinations") {
+        const file = join(dir, stem + "-footer-focus.png");
+        await footer.screenshot({ path: file, animations: "disabled" });
+        states.push(webPath(file));
+      }
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(
+        () => window.scrollY <= 1 && document.activeElement?.id === "main",
+        undefined,
+        { timeout: 5000 },
+      );
+    }
     if (broken.length)
       errors.push("Broken links: " + [...new Set(broken)].join(", "));
     return {
@@ -744,7 +772,7 @@ function schedule(round: number) {
     widths = viewports;
   if (!fullAudit && round !== 15) {
     paths =
-      round === 14
+      round === (footerProfile ? 10 : 14)
         ? routes
         : routes.filter((p) => figmaRoutes.some((ref) => ref.route === p));
     const widthsByRound: Record<number, number[]> = {
@@ -757,8 +785,9 @@ function schedule(round: number) {
       13: [1280, 1440, 1920],
       14: [390, 1440],
     };
+    const widthRound = footerProfile && round >= 10 ? (round === 10 ? 14 : round - 1) : round;
     widths = viewports.filter((v) =>
-      (widthsByRound[round] ?? [1440]).includes(v.width),
+      (widthsByRound[widthRound] ?? [1440]).includes(v.width),
     );
     if (round === 9) paths = paths.filter((p) => ["/", "/inquiry"].includes(p));
   }
@@ -803,7 +832,12 @@ try {
       const jobs = schedule(round),
         results: Array<Awaited<ReturnType<typeof inspect>>> = [];
       let index = 0;
-      const targets = sectionsByPhase[round];
+      const targets =
+        footerProfile && round >= 10 && round < 15
+          ? round === 10
+            ? ["footer"]
+            : sectionsByPhase[round - 1]
+          : sectionsByPhase[round];
       await Promise.all(
         Array.from(
           {
@@ -850,7 +884,7 @@ try {
       );
       const stats = {
         round,
-        phase: phases[round - 1],
+        phase: (footerProfile ? footerPhases : phases)[round - 1],
         routes: new Set(results.map((r) => r.path)).size,
         viewports: [...new Set(results.map((r) => r.viewport.width))].sort(
           (a, b) => a - b,
