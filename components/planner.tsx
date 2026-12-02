@@ -65,7 +65,7 @@ export function Planner({ initialMonth }: { initialMonth: string }) {
     days: String(days),
     adults: String(travellers),
     lodge,
-    month,
+    month: month && month >= initialMonth ? month : initialMonth,
     parks: chosen.join(", "),
     type: "Wildlife safari",
   });
@@ -195,6 +195,10 @@ export function Planner({ initialMonth }: { initialMonth: string }) {
             min={initialMonth}
             value={month}
             onChange={(e) => setMonth(e.target.value)}
+            onBlur={(e) => {
+              if (!e.target.value || !e.target.validity.valid)
+                setMonth(initialMonth);
+            }}
           />
         </label>
         <Action href={"/inquiry?" + quote.toString()}>Get free quote</Action>

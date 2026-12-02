@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { Navigation } from "@/components/navigation";
 import { SiteMain } from "@/components/shell";
@@ -66,18 +66,43 @@ function Migration() {
     </Link>
   );
 }
+function HomeHeroPhoto() {
+  const mobilePhoto = asset("9:69", "imgHeroMobile", "avif");
+  const mobileMedia = "(max-width: 430px)";
+  const { props } = getImageProps({
+    src: asset("9:69", "imgHeroImage"),
+    alt: "Wildebeest grazing on green Tanzania plains",
+    fill: true,
+    sizes: "calc(100vw - 40px)",
+    loading: "eager",
+    fetchPriority: "high",
+    quality: 75,
+  });
+  return (
+    <>
+      <link
+        rel="preload"
+        as="image"
+        href={mobilePhoto}
+        media={mobileMedia}
+        type="image/avif"
+        fetchPriority="high"
+      />
+      <picture className="home-hero-art">
+        <source media={mobileMedia} type="image/avif" srcSet={mobilePhoto} />
+        <img {...props} />
+      </picture>
+    </>
+  );
+}
+
 export default function Home() {
   const month = new Date().toISOString().slice(0, 7);
   return (
     <SiteMain>
       <section className="home-hero" data-section="hero">
         <div className="hero-frame">
-          <Photo
-            src={asset("9:69", "imgHeroImage")}
-            alt="Wildebeest grazing on green Tanzania plains"
-            sizes="100vw"
-            eager
-          />
+          <HomeHeroPhoto />
           <div className="shade" />
           <Navigation />
           <div className="home-hero-copy">

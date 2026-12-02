@@ -92,3 +92,43 @@ test("server validates requests and rejects the honeypot", async ({
   });
   expect(crossOrigin.status()).toBe(403);
 });
+
+test("inquiry validates phone and date and shows a single in-flight submission", async ({
+  page,
+}) => {
+  let requests = 0;
+  let accept!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    accept = resolve;
+  });
+  await page.route("**/api/inquiry", async (route) => {
+    requests++;
+    await pending;
+    await route.fulfill({ status: 201, json: { sent: true } });
+  });
+  await page.goto("/inquiry");
+  await fill(page);
+  const phone = page.getByLabel("Phone / WhatsApp");
+  const arrival = page.getByLabel("Arrival date");
+  const send = page.getByRole("button", { name: "Send my inquiry" });
+  await arrival.fill("2000-01-01");
+  await send.click();
+  await expect(arrival).toBeFocused();
+  await arrival.fill("");
+  await phone.fill("invalid");
+  await send.click();
+  await expect(phone).toHaveAttribute("aria-invalid", "true");
+  expect(requests).toBe(0);
+  await phone.fill("+255784281316");
+  try {
+    await send.click();
+    await expect(page.locator("form")).toHaveAttribute("aria-busy", "true");
+    await expect(page.getByRole("button", { name: "Sending…" })).toBeDisabled();
+    await expect.poll(() => requests).toBe(1);
+  } finally {
+    accept();
+  }
+  await expect(
+    page.getByRole("button", { name: "Inquiry sent" }),
+  ).toBeDisabled();
+});

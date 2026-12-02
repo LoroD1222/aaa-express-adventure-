@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image, { type ImageProps } from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
@@ -55,12 +55,14 @@ export function Photo({
   sizes = "(max-width: 720px) 100vw, 45vw",
   eager = false,
   position,
+  onLoad,
 }: {
   src: string;
   alt: string;
   sizes?: string;
   eager?: boolean;
   position?: string;
+  onLoad?: ImageProps["onLoad"];
 }) {
   return (
     <Image
@@ -71,6 +73,7 @@ export function Photo({
       loading={eager ? "eager" : undefined}
       fetchPriority={eager ? "high" : undefined}
       quality={75}
+      onLoad={onLoad}
       style={position ? { objectPosition: position } : undefined}
     />
   );
@@ -109,7 +112,7 @@ export function TripCard({ trip, photo }: { trip: Trip; photo?: string }) {
           sizes="(max-width: 620px) 100vw, (max-width: 900px) 50vw, 31vw"
         />
         <span className="pill trip-days">
-          <span aria-hidden="true">▣</span> {trip.days}{" "}
+          <Icon node="9:705" name="imgGroup3" size={14} /> {trip.days}{" "}
           {trip.days === 1 ? "day" : "days"}
         </span>
       </Link>
@@ -119,12 +122,20 @@ export function TripCard({ trip, photo }: { trip: Trip; photo?: string }) {
         </Link>
       </h3>
       <p className="trip-meta">
-        <span>♧ {trip.budget}</span>
-        <span>⌂ {trip.stay}</span>
-        <span>✳ {trip.activity}</span>
+        <span>
+          <Icon node="9:705" name="imgGroup4" size={14} /> {trip.budget}
+        </span>
+        <span>
+          <Icon node="9:705" name="imgGroup5" size={14} /> {trip.stay}
+        </span>
+        <span>
+          <Icon node="9:705" name="imgGroup6" size={14} /> {trip.activity}
+        </span>
       </p>
       <div className="trip-bottom">
-        <span>✓ Free quote</span>
+        <span>
+          <Icon node="9:705" name="imgIconCheck" size={14} /> Free quote
+        </span>
         <Link
           prefetch={false}
           href={tripPath(trip)}
@@ -134,6 +145,43 @@ export function TripCard({ trip, photo }: { trip: Trip; photo?: string }) {
         </Link>
       </div>
     </article>
+  );
+}
+export function Highlights({
+  title,
+  items,
+}: {
+  title: string;
+  items: string[];
+}) {
+  return (
+    <section className="highlights-section" data-section="trip-highlights">
+      <div className="wrap trip-highlights">
+        <h2>{title}</h2>
+        <ul className="highlight-items">
+          {items.map((name, i) => (
+            <li key={name}>
+              <span aria-hidden="true">
+                <Icon
+                  node="91:957"
+                  name={
+                    [
+                      "imgGroup",
+                      "imgGroup1",
+                      "imgIconPaw",
+                      "imgGroup2",
+                      "imgGroup3",
+                    ][i]
+                  }
+                  size={22}
+                />
+              </span>
+              <strong>{name}</strong>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 export function Faq({
@@ -193,6 +241,7 @@ export function Promo({
   return (
     <section
       className={"promo-wrap section " + (home ? "home-promo-wrap" : "")}
+      data-promo={node.replace(":", "-")}
       data-section="plan-your-trip"
     >
       <div className={home ? "promo promo-home" : "promo promo-split"}>

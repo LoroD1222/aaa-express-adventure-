@@ -39,7 +39,7 @@ const nav = [
   },
 ];
 
-export function Brand() {
+export function Brand({ eager = false }: { eager?: boolean }) {
   return (
     <Link
       prefetch={false}
@@ -47,7 +47,14 @@ export function Brand() {
       href="/"
       aria-label="AAA Express Adventure home"
     >
-      <Image src={logo} width={50} height={50} alt="" priority />
+      <Image
+        src={logo}
+        width={50}
+        height={50}
+        alt=""
+        loading={eager ? "eager" : "lazy"}
+        sizes="50px"
+      />
       <span>
         <strong>AAA Express</strong>
         <small>Adventure</small>
@@ -71,8 +78,17 @@ export function Navigation() {
       )
         setMenu("");
     }
+    const desktop = window.matchMedia("(min-width: 881px)");
+    function alignToViewport() {
+      setMenu("");
+      if (desktop.matches) dialog.current?.close();
+    }
     document.addEventListener("pointerdown", closeOutside);
-    return () => document.removeEventListener("pointerdown", closeOutside);
+    desktop.addEventListener("change", alignToViewport);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      desktop.removeEventListener("change", alignToViewport);
+    };
   }, []);
   function closeDrawer() {
     dialog.current?.close();
@@ -90,7 +106,7 @@ export function Navigation() {
         }
       }}
     >
-      <Brand />
+      <Brand eager />
       <nav className="desktop-nav" aria-label="Main navigation">
         {nav.map((item) => (
           <div className="nav-item" key={item.href}>
@@ -124,7 +140,8 @@ export function Navigation() {
                 <ul
                   className="nav-popover"
                   id={"nav-" + item.href.slice(1)}
-                  hidden={menu !== item.href}
+                  inert={menu !== item.href}
+                  data-open={menu === item.href}
                 >
                   {item.links.map(([label, href]) => (
                     <li key={href}>
@@ -153,12 +170,15 @@ export function Navigation() {
         aria-label="Open navigation"
         onClick={() => dialog.current?.showModal()}
       >
-        <span aria-hidden="true">☰</span>
+        <span className="mobile-menu-icon" aria-hidden="true" />
       </button>
       <dialog
         ref={dialog}
         className="mobile-menu"
         aria-labelledby="menu-title"
+        onClose={() => {
+          if (trigger.current?.offsetWidth) trigger.current.focus();
+        }}
         onClick={(event) => {
           if (event.target === dialog.current) closeDrawer();
         }}

@@ -4,7 +4,14 @@ import { Gallery } from "@/components/gallery";
 import { Itinerary } from "@/components/itinerary";
 import { ReviewList, TripCarousel } from "@/components/catalog";
 import { Hero, SiteMain } from "@/components/shell";
-import { Action, Eyebrow, Faq, Photo, Promo } from "@/components/ui";
+import {
+  Action,
+  Eyebrow,
+  Faq,
+  Highlights,
+  Photo,
+  Promo,
+} from "@/components/ui";
 import { BreadcrumbSchema, JsonLd, seo } from "@/lib/seo";
 import {
   asset,
@@ -153,24 +160,20 @@ export default async function TripPage({ params }: Props) {
           />
         </div>
       </section>
-      <section className="wrap trip-highlights" data-section="trip-highlights">
-        <h2>Trip highlights</h2>
-        {(detail
-          ? [
-              "Mara River crossings",
-              "Northern Serengeti",
-              "Tarangire baobabs",
-              "Ngorongoro game drive",
-              "Local driver guide",
-            ]
-          : [t.activity, t.stay, t.type, t.days + " days"]
-        ).map((highlight, i) => (
-          <div key={highlight}>
-            <span aria-hidden="true">{["⌖", "◎", "☀", "◫", "✓"][i]}</span>
-            <strong>{highlight}</strong>
-          </div>
-        ))}
-      </section>
+      <Highlights
+        title="Trip highlights"
+        items={
+          detail
+            ? [
+                "Mara River crossings",
+                "Northern Serengeti",
+                "Tarangire baobabs",
+                "Ngorongoro game drive",
+                "Local driver guide",
+              ]
+            : [t.activity, t.stay, t.type, t.days + " days"]
+        }
+      />
       <Itinerary trip={t} detail={detail} />
       <section id="inclusions" className="section" data-section="inclusions">
         <div className="wrap split inclusions-layout">

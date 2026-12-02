@@ -1,6 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import {
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type SyntheticEvent,
+} from "react";
 import { Photo } from "./ui";
 
 export function Gallery({
@@ -15,26 +21,67 @@ export function Gallery({
   const [index, setIndex] = useState(0);
   const openButton = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const gesture = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
   const advance = (offset: number) =>
-    setIndex((index + offset + images.length) % images.length);
+    setIndex((current) => (current + offset + images.length) % images.length);
+
+  function startSwipe(event: PointerEvent) {
+    swiped.current = false;
+    if (event.pointerType === "touch" && images.length > 1) {
+      gesture.current = { x: event.clientX, y: event.clientY };
+    }
+  }
+  function endSwipe(event: PointerEvent) {
+    const start = gesture.current;
+    gesture.current = null;
+    if (!start) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) < 42 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+    swiped.current = true;
+    advance(dx < 0 ? 1 : -1);
+  }
+  const gestures = {
+    onPointerDown: startSwipe,
+    onPointerUp: endSwipe,
+    onPointerCancel: () => {
+      gesture.current = null;
+    },
+  };
+
+  function onKeyboard(event: KeyboardEvent) {
+    if (images.length < 2 || !["ArrowLeft", "ArrowRight"].includes(event.key))
+      return;
+    event.preventDefault();
+    advance(event.key === "ArrowRight" ? 1 : -1);
+  }
+
+  function fadeIn(event: SyntheticEvent<HTMLImageElement>) {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      event.currentTarget.animate([{ opacity: 0.75 }, { opacity: 1 }], 170);
+  }
   function close() {
     dialog.current?.close();
-    openButton.current?.focus();
   }
   return (
     <div className="gallery">
-      <div className="gallery-stage">
+      <div className="gallery-stage" onKeyDown={onKeyboard} {...gestures}>
         <button
           className="gallery-open"
           ref={openButton}
           type="button"
           aria-label="Open photo gallery"
-          onClick={() => dialog.current?.showModal()}
+          onClick={() => {
+            if (!swiped.current) dialog.current?.showModal();
+            swiped.current = false;
+          }}
         >
           <Photo
             src={images[index]}
             alt={labels[index]}
             sizes="(max-width: 660px) 90vw, 45vw"
+            onLoad={fadeIn}
           />
         </button>
         {images.length > 1 && (
@@ -80,10 +127,8 @@ export function Gallery({
         className="lightbox"
         aria-label={title}
         ref={dialog}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowLeft") advance(-1);
-          if (event.key === "ArrowRight") advance(1);
-        }}
+        onKeyDown={onKeyboard}
+        onClose={() => openButton.current?.focus()}
         onClick={(event) => {
           if (event.target === dialog.current) close();
         }}
@@ -97,8 +142,13 @@ export function Gallery({
           >
             ×
           </button>
-          <div className="lightbox-photo">
-            <Photo src={images[index]} alt={labels[index]} sizes="90vw" />
+          <div className="lightbox-photo" {...gestures}>
+            <Photo
+              src={images[index]}
+              alt={labels[index]}
+              sizes="90vw"
+              onLoad={fadeIn}
+            />
           </div>
           {images.length > 1 && (
             <div className="slider-controls">

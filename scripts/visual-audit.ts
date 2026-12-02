@@ -9,24 +9,24 @@ import { PNG } from "pngjs";
 import pixelmatch from "pixelmatch";
 import sharp from "sharp";
 import { allRoutes, figmaRoutes, viewports } from "../lib/routes.ts";
-import { origin } from "../lib/site.ts";
+import { mobile, origin } from "../lib/site.ts";
 
 const phases = [
-  "Global layout",
+  "Global visual structure",
   "Header and navigation",
-  "Hero composition",
+  "Hero sections",
   "Typography",
-  "Colors",
-  "Images",
-  "Cards and grids",
-  "Buttons and links",
-  "Forms",
-  "Mobile responsiveness",
-  "Tablet responsiveness",
-  "Desktop responsiveness",
-  "SEO and accessibility",
-  "Performance and stability",
-  "Complete visual regression",
+  "Color accuracy",
+  "Images and galleries",
+  "Cards and content grids",
+  "Buttons and interactive elements",
+  "Forms and trip planner",
+  "Small mobile",
+  "Standard mobile",
+  "Tablet",
+  "Desktop",
+  "Animation, accessibility and performance",
+  "Final complete comparison",
 ];
 const references: Record<string, Record<string, [number, number]>> = {
   home: {
@@ -56,6 +56,8 @@ const references: Record<string, Record<string, [number, number]>> = {
   trips: {
     hero: [0, 580],
     "trip-catalog": [580, 2925],
+    "trip-filters": [580, 209],
+    "trip-grid": [789, 2716],
     "when-to-go": [3505, 800],
     "plan-your-trip": [4305, 629],
     footer: [4934, 571],
@@ -80,12 +82,17 @@ const references: Record<string, Record<string, [number, number]>> = {
     hero: [0, 520],
     "review-summary": [520, 346],
     reviews: [866, 2004],
+    "review-filters": [866, 87],
+    "review-grid": [953, 1772],
+    "review-more": [2725, 145],
     "plan-your-trip": [2870, 589],
     footer: [3459, 571],
   },
   destinations: {
     hero: [0, 520],
     destinations: [520, 1881],
+    "destination-filters": [520, 125],
+    "destination-grid": [645, 1756],
     "plan-your-trip": [2401, 589],
     footer: [2990, 571],
   },
@@ -120,7 +127,15 @@ if (
 const routes = arg("routes")?.split(",") || allRoutes;
 const filterWidths = arg("widths")?.split(",").map(Number);
 const cwd = fileURLToPath(new URL("..", import.meta.url));
-const reports = join(cwd, "artifacts/reports");
+const output = arg("output");
+const reports = output
+  ? join(cwd, output, "reports")
+  : join(cwd, "artifacts/reports");
+const compare = (arg("mode") ?? "compare") === "compare";
+if (!["compare", "capture"].includes(arg("mode") ?? "compare"))
+  throw Error("Use --mode=compare or --mode=capture.");
+const checkpoint = process.argv.includes("--checkpoint");
+const failOnFindings = process.argv.includes("--fail-on-findings");
 const base = process.env.AUDIT_BASE_URL || "http://127.0.0.1:3173";
 const refs =
   process.env.FIGMA_REFERENCE_DIR || join(cwd, "artifacts/references");
@@ -128,8 +143,18 @@ const runName = arg("run") || "latest";
 if (!/^[a-z0-9-]+$/i.test(runName))
   throw Error("Run names use letters, numbers and hyphens.");
 const scopes = process.argv.includes("--sections-only");
-const fullAudit = rounds === 1 && startRound === 1;
-const fileRoot = join(cwd, "artifacts/screenshots", runName);
+const fullAudit = !checkpoint && rounds === 1 && startRound === 1;
+const fileRoot = join(
+  cwd,
+  output ? output + "/implementation" : "artifacts/screenshots",
+  runName,
+);
+const comparisonRoot = output
+  ? join(cwd, output, "comparisons", runName)
+  : fileRoot;
+const differenceRoot = output
+  ? join(cwd, output, "differences", runName)
+  : fileRoot;
 
 type Viewport = (typeof viewports)[number];
 type VisualDiff = {
@@ -137,6 +162,7 @@ type VisualDiff = {
   reference: string;
   implementation: string;
   diff: string;
+  comparison: string;
   percent: number;
   referenceHeight: number;
   actualHeight: number;
@@ -150,6 +176,9 @@ type LinkCheck = {
   enabled: boolean;
   inViewport: boolean;
   hasAction: boolean;
+  section: string;
+  expectedBehavior: string;
+  mobileBehavior: string;
   actionStatus?: string;
 };
 type SectionBounds = { name: string; y: number; height: number };
@@ -162,6 +191,10 @@ const slug = (s: string) =>
     .replace(/[^a-z0-9-]/gi, "-") || "home";
 
 async function ready(page: Page) {
+  // Let the application hydrate before changing lazy image attributes for capture.
+  await page
+    .waitForLoadState("networkidle", { timeout: 7000 })
+    .catch(() => undefined);
   await page.evaluate(async () => {
     await document.fonts.ready;
     document.querySelectorAll("img").forEach((img) => {
@@ -187,10 +220,12 @@ async function difference(
   o: SectionBounds,
   r: [number, number],
   dir: string,
+  diffDir: string,
 ): Promise<VisualDiff> {
   const left = join(dir, o.name + "-figma.png"),
     right = join(dir, o.name + "-web.png"),
-    diff = join(dir, o.name + "-diff.png");
+    diff = join(diffDir, o.name + "-diff.png"),
+    comparison = join(dir, o.name + "-comparison.png");
   const height = Math.max(o.height, r[1]);
   const prepared = await Promise.all([
     sharp(reference)
@@ -227,12 +262,19 @@ async function difference(
     writeFile(left, prepared[0]),
     writeFile(right, prepared[1]),
     writeFile(diff, PNG.sync.write(delta)),
+    sharp({ create: { width: 2880, height, channels: 3, background: "#fff" } })
+      .composite(
+        prepared.map((input, index) => ({ input, left: index * 1440, top: 0 })),
+      )
+      .png()
+      .toFile(comparison),
   ]);
   return {
     section: o.name,
     reference: webPath(left),
     implementation: webPath(right),
     diff: webPath(diff),
+    comparison: webPath(comparison),
     percent: Number(((100 * count) / (1440 * height)).toFixed(2)),
     referenceHeight: r[1],
     actualHeight: o.height,
@@ -245,7 +287,7 @@ const requestStatus = (url: string) => {
   if (cached) return cached;
   const status = fetch(url, {
     redirect: "follow",
-    signal: AbortSignal.timeout(10000),
+    signal: AbortSignal.timeout(25000),
   })
     .then((result) => {
       void result.body?.cancel();
@@ -262,11 +304,13 @@ async function inventory(page: Page): Promise<LinkCheck[]> {
       elements
         .filter((el) => {
           const box = el.getBoundingClientRect();
+          const disclosure = el.closest("details:not([open])");
           return (
             box.width > 1 &&
             box.height > 1 &&
             getComputedStyle(el).visibility !== "hidden" &&
-            !el.closest('[aria-hidden="true"]')
+            !el.closest('[aria-hidden="true"], [inert]') &&
+            (!disclosure || disclosure.querySelector("summary")?.contains(el))
           );
         })
         .map((el) => {
@@ -280,8 +324,29 @@ async function inventory(page: Page): Promise<LinkCheck[]> {
               .join(" ") ||
             el.textContent?.trim() ||
             "";
+          const tag = el.tagName.toLowerCase();
+          const section =
+            el.closest<HTMLElement>("[data-section]")?.dataset.section ||
+            "page";
+          const onRail = Boolean(el.closest(".trip-rail,.story-rail"));
           return {
-            tag: el.tagName.toLowerCase(),
+            tag,
+            section,
+            expectedBehavior: href
+              ? "Open " + href
+              : tag === "summary"
+                ? "Toggle disclosure"
+                : tag === "select" || tag === "input" || tag === "textarea"
+                  ? "Accept or change a value"
+                  : "Activate " + (name || "control"),
+            mobileBehavior:
+              innerWidth <= 430
+                ? onRail
+                  ? "Reachable in swipe rail"
+                  : rect.left >= -1 && rect.right <= innerWidth + 1
+                    ? "Fits viewport"
+                    : "Extends beyond viewport"
+                : "Desktop or tablet",
             type: el.getAttribute("type") || el.tagName.toLowerCase(),
             text: el.textContent?.trim().slice(0, 150) || "",
             name: name.slice(0, 150),
@@ -313,16 +378,16 @@ async function inspect(
     diffs: VisualDiff[] = [],
     states: string[] = [];
   let axe: { id: string; targets: string[] }[] = [];
-  const dir = join(
-    fileRoot,
-    "round-" + String(round).padStart(2, "0"),
-    slug(path),
-  );
+  const roundDir = "round-" + String(round).padStart(2, "0");
+  const dir = join(fileRoot, roundDir, slug(path));
+  const compareDir = join(comparisonRoot, roundDir, slug(path));
+  const diffDir = join(differenceRoot, roundDir, slug(path));
   await mkdir(dir, { recursive: true });
   const stem = viewport.width + "x" + viewport.height;
   const includeSections =
     ((fullAudit || round === 15) && [390, 1440].includes(viewport.width)) ||
-    Boolean(target);
+    Boolean(target) ||
+    round === 1;
   page.on("pageerror", (error) => consoleErrors.push(error.message));
   page.on("console", (message) => {
     if (message.type() === "error")
@@ -414,12 +479,13 @@ async function inspect(
     if (measured.missingImages.length)
       errors.push("Missing images: " + measured.missingImages.join(", "));
     const links = await inventory(page);
+    const stateInventory: LinkCheck[] = [];
     const broken: string[] = [];
     const localHashes = new Set(
       await page.locator("[id]").evaluateAll((els) => els.map((el) => el.id)),
     );
-    await Promise.all(
-      links.map(async (link) => {
+    async function verifyLinks(items: LinkCheck[]) {
+      await Promise.all(items.map(async (link) => {
         const href = link.href;
         if (!link.hasAction) {
           broken.push(link.name || link.tag);
@@ -444,6 +510,15 @@ async function inspect(
           )
             broken.push(href);
           link.actionStatus = "HTTP " + status;
+        } else if (url.hostname === "wa.me") {
+          const valid =
+            url.protocol === "https:" &&
+            url.pathname === "/" + mobile.replace(/\D/g, "") &&
+            Boolean(url.searchParams.get("text")?.trim());
+          if (!valid) broken.push(href);
+          link.actionStatus = valid
+            ? "WhatsApp number and message verified"
+            : "WhatsApp number or message is invalid";
         } else {
           link.actionStatus =
             url.protocol === "https:" ||
@@ -453,10 +528,9 @@ async function inspect(
               : "Unsupported protocol";
           if (link.actionStatus === "Unsupported protocol") broken.push(href);
         }
-      }),
-    );
-    if (broken.length)
-      errors.push("Broken links: " + [...new Set(broken)].join(", "));
+      }));
+    }
+    await verifyLinks(links);
     const actual = await page.screenshot({
       path: join(dir, stem + "-full.png"),
       fullPage: true,
@@ -474,11 +548,34 @@ async function inspect(
         (item) => item.route === path,
       )?.reference;
       const source =
+        compare &&
         reference &&
         viewport.width === 1440 &&
         existsSync(join(refs, reference + ".png"))
           ? await readFile(join(refs, reference + ".png"))
           : null;
+      if (source) {
+        const info = await sharp(source).metadata();
+        if (info.width !== viewport.width)
+          throw Error("Reference width must match the screenshot viewport.");
+        await Promise.all([
+          mkdir(compareDir, { recursive: true }),
+          mkdir(diffDir, { recursive: true }),
+        ]);
+        if (round === 1 || round === 15) {
+          const height = (await sharp(actual).metadata()).height!;
+          diffs.push(
+            await difference(
+              actual,
+              source,
+              { name: "full-page", y: 0, height },
+              [0, info.height!],
+              compareDir,
+              diffDir,
+            ),
+          );
+        }
+      }
       for (const section of measured.sections) {
         if (target && !target.has(section.name)) continue;
         if (section.height < 3) continue;
@@ -495,11 +592,13 @@ async function inspect(
         shots.push(webPath(name));
         const ref = reference && references[reference]?.[section.name];
         if (source && ref)
-          diffs.push(await difference(actual, source, section, ref, dir));
+          diffs.push(
+            await difference(actual, source, section, ref, compareDir, diffDir),
+          );
       }
     }
     if (
-      (round === 13 && viewport.width === 1440) ||
+      (round === 14 && [390, 1440].includes(viewport.width)) ||
       ((round === 15 || fullAudit) && [390, 1440].includes(viewport.width))
     ) {
       const scan = await scanAccessibility(page);
@@ -509,29 +608,86 @@ async function inspect(
       }));
     }
     if ([2, 8, 9, 15].includes(round) || fullAudit) {
-      const capture = async (name: string, selector: string) => {
+      const capture = async (
+        name: string,
+        selector: string,
+        expected?: string,
+        dismiss = true,
+      ) => {
         const button = page.locator(selector).first();
         if (!(await button.isVisible())) return;
         await button.click({ timeout: 5000 });
+        if (expected && !(await page.locator(expected).first().isVisible()))
+          errors.push("Control did not open expected " + name + " state");
+        if (expected) {
+          const expanded = await inventory(page);
+          const newlyVisible = expanded.filter(
+            (item) =>
+              ![...links, ...stateInventory].some(
+                (baseItem) =>
+                  item.section === baseItem.section &&
+                  item.name === baseItem.name &&
+                  item.href === baseItem.href,
+              ),
+          );
+          await verifyLinks(newlyVisible);
+          for (const link of newlyVisible) {
+            link.actionStatus += " · " + name;
+          }
+          stateInventory.push(...newlyVisible);
+        }
         const file = join(dir, stem + "-" + name + ".png");
         await page.screenshot({ path: file, animations: "disabled" });
         states.push(webPath(file));
-        await page.keyboard.press("Escape");
+        if (dismiss) await page.keyboard.press("Escape");
       };
       if (path === "/" && [390, 1440].includes(viewport.width)) {
-        await capture("mobile-menu", 'button[aria-label="Open navigation"]');
-        await capture("desktop-dropdown", 'button[aria-label="Safaris menu"]');
+        await capture(
+          "mobile-menu",
+          'button[aria-label="Open navigation"]',
+          ".mobile-menu[open]",
+        );
+        for (const menu of ["safaris", "destinations", "about"]) {
+          await capture(
+            "desktop-dropdown-" + menu,
+            'button[aria-controls="nav-' + menu + '"]',
+            "#nav-" + menu + "[data-open=true]",
+          );
+        }
+        if (viewport.width === 390) {
+          await page.getByRole("button", { name: "Open navigation" }).click();
+          for (const menu of ["Safaris", "Destinations", "About"]) {
+            const selector = '.mobile-menu summary[aria-label="' + menu + ' submenu"]';
+            await capture(
+              "mobile-submenu-" + menu.toLowerCase(),
+              selector,
+              ".mobile-menu details[open] a",
+              false,
+            );
+            await page.locator(selector).click();
+          }
+          await page.keyboard.press("Escape");
+        }
       }
       if (path === figmaRoutes[2].route && [390, 1440].includes(viewport.width))
         await capture(
           "gallery-open",
           'button[aria-label="Open photo gallery"]',
+          ".lightbox[open]",
         );
-      if (path === "/inquiry" && [390, 1440].includes(viewport.width))
+      if (path === "/inquiry" && [390, 1440].includes(viewport.width)) {
+        await page.route("**/api/inquiry", (request) => request.abort());
         await capture("required-fields", 'button[type="submit"]');
+      }
       if (path === figmaRoutes[7].route && [390, 1440].includes(viewport.width))
-        await capture("faq-open", ".faq-list details:not([open]) summary");
+        await capture(
+          "faq-open",
+          ".faq-list details:not([open]) summary",
+          ".faq-list details:nth-child(2)[open]",
+        );
     }
+    if (broken.length)
+      errors.push("Broken links: " + [...new Set(broken)].join(", "));
     return {
       path,
       viewport,
@@ -543,7 +699,7 @@ async function inspect(
       shots,
       diffs,
       states,
-      links,
+      links: [...links, ...stateInventory],
       ...measured,
     };
   } catch (error) {
@@ -568,19 +724,19 @@ async function inspect(
 }
 
 const sectionsByPhase: Record<number, string[]> = {
-  1: ["hero", "overview", "footer"],
+  1: [],
   2: ["header", "footer", "hero"],
   3: ["hero", "plan-your-trip"],
   4: ["hero", "overview", "about", "our-story", "inquiry"],
   5: ["hero", "footer", "about", "why-trust-us"],
-  6: ["hero", "overview", "wildlife", "guest-stories"],
+  6: ["hero", "overview", "wildlife", "guest-stories", "guides"],
   7: ["destinations", "trips", "trip-catalog", "reviews", "guides"],
   8: ["header", "hero", "trips", "trip-navigation"],
   9: ["inquiry", "trip-planner", "what-happens-next"],
   10: ["hero", "trip-planner", "inquiry", "footer"],
   11: ["hero", "trip-catalog", "destinations", "footer"],
   12: ["hero", "overview", "footer"],
-  13: ["header", "hero"],
+  13: ["header", "hero", "footer"],
   14: ["hero", "footer"],
 };
 function schedule(round: number) {
@@ -588,19 +744,21 @@ function schedule(round: number) {
     widths = viewports;
   if (!fullAudit && round !== 15) {
     paths =
-      round === 13 || round === 14
+      round === 14
         ? routes
         : routes.filter((p) => figmaRoutes.some((ref) => ref.route === p));
+    const widthsByRound: Record<number, number[]> = {
+      2: [390, 1440],
+      8: [390, 1440],
+      9: [390, 1440],
+      10: [320, 360, 375],
+      11: [390, 414, 430],
+      12: [768, 1024],
+      13: [1280, 1440, 1920],
+      14: [390, 1440],
+    };
     widths = viewports.filter((v) =>
-      round === 10
-        ? v.width <= 430
-        : round === 11
-          ? [768, 1024].includes(v.width)
-          : round === 12
-            ? v.width >= 1280
-            : [2, 8, 9].includes(round)
-              ? [390, 1440].includes(v.width)
-              : v.width === 1440,
+      (widthsByRound[round] ?? [1440]).includes(v.width),
     );
     if (round === 9) paths = paths.filter((p) => ["/", "/inquiry"].includes(p));
   }
@@ -639,6 +797,7 @@ try {
     channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
     args: ["--no-sandbox"],
   });
+  const summary: { round: number }[] = [];
   try {
     for (let round = startRound; round < startRound + rounds; round++) {
       const jobs = schedule(round),
@@ -666,7 +825,7 @@ try {
                   path,
                   viewport,
                   round,
-                  targets && !fullAudit ? new Set(targets) : undefined,
+                  targets?.length && !fullAudit ? new Set(targets) : undefined,
                 );
                 results.push(result);
                 if (result.errors.length || result.axe.length)
@@ -723,6 +882,8 @@ try {
           0,
         ),
       };
+      summary.push(stats);
+      if (failOnFindings && stats.findings) process.exitCode = 1;
       const name = runName + "-round-" + String(round).padStart(2, "0");
       const rows = results
         .map(
@@ -757,6 +918,7 @@ try {
                   d.referenceHeight +
                   " px) " +
                   [
+                    ["Side by side", d.comparison],
                     ["Figma", d.reference],
                     ["site", d.implementation],
                     ["diff", d.diff],
@@ -799,6 +961,20 @@ try {
       ]);
       console.log(JSON.stringify(stats));
     }
+    const summaryFile = join(reports, runName + "-summary.json");
+    const previous = existsSync(summaryFile)
+      ? (JSON.parse(await readFile(summaryFile, "utf8")) as { round: number }[])
+      : [];
+    const combined = new Map(previous.map((entry) => [entry.round, entry]));
+    for (const entry of summary) combined.set(entry.round, entry);
+    await writeFile(
+      summaryFile,
+      JSON.stringify(
+        [...combined.values()].sort((a, b) => a.round - b.round),
+        null,
+        2,
+      ),
+    );
   } finally {
     await browser.close();
   }

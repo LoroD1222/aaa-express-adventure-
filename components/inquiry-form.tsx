@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   inquirySchema,
@@ -23,13 +23,14 @@ export function InquiryForm({
   const [type, setType] = useState<string>(initial.type || "Wildlife safari");
   const [lodge, setLodge] = useState<string>(initial.lodge || "Mid-range");
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
   const [feedback, setFeedback] = useState<Feedback>();
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submission, setSubmission] = useState({ hash: "", id: "" });
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (inFlight.current) return;
     const data = new FormData(event.currentTarget);
     const str = (name: string) => String(data.get(name) || "");
     const values = {
@@ -62,6 +63,7 @@ export function InquiryForm({
     }
     setErrors({});
     setSubmission({ hash, id: submissionId });
+    inFlight.current = true;
     setBusy(true);
     try {
       const response = await fetch("/api/inquiry", {
@@ -91,6 +93,7 @@ export function InquiryForm({
         text: "Your inquiry could not be sent. Check your connection and try again.",
       });
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   }
@@ -111,6 +114,7 @@ export function InquiryForm({
       className="inquiry-card"
       onSubmit={onSubmit}
       aria-labelledby="form-title"
+      aria-busy={busy}
     >
       <div>
         <h2 id="form-title">Book your Tanzania trip</h2>
@@ -315,6 +319,7 @@ export function InquiryForm({
           type="submit"
           disabled={busy || feedback?.kind === "success"}
         >
+          {busy && <span className="submit-spinner" aria-hidden="true" />}
           {busy
             ? "Sending…"
             : feedback?.kind === "success"

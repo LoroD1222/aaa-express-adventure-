@@ -4,13 +4,16 @@ import { asset, guides } from "@/lib/site";
 export function GuideGrid({ dedicated = false }: { dedicated?: boolean }) {
   return (
     <section
-      className={"section guides-section " + (dedicated ? "" : "tone")}
+      className={
+        "section guides-section " +
+        (dedicated ? "guides-directory" : "tone guides-feature")
+      }
       id="guides"
       data-section="guides"
     >
       <div className="wrap guide-layout">
         <div className="stack">
-          <Eyebrow>Meet the team</Eyebrow>
+          {!dedicated && <Eyebrow>Meet the team</Eyebrow>}
           <h2>
             {dedicated ? "Driver & mountain guides" : "Meet our local guides"}
           </h2>
@@ -31,7 +34,11 @@ export function GuideGrid({ dedicated = false }: { dedicated?: boolean }) {
                 <Photo
                   src={asset(dedicated ? "98:1258" : "11:227", g.image)}
                   alt={g.name}
-                  sizes="(max-width: 660px) 46vw, 240px"
+                  sizes={
+                    dedicated
+                      ? "(max-width: 660px) 44vw, 305px"
+                      : "(max-width: 660px) 44vw, 212px"
+                  }
                 />
               </div>
               <h3>{g.name}</h3>

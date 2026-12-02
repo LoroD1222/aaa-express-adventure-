@@ -105,76 +105,72 @@ const columns = [
 ] as const;
 export function Footer() {
   return (
-    <footer className="footer" data-section="footer">
-      <div className="wrap footer-grid">
-        <div className="footer-brand">
-          <Brand />
-          <p>
-            Indigenous tour operator in Arusha.
-            <br />
-            Travel deep. Experience more.
-          </p>
-          <Action href={whatsapp()} variant="secondary">
-            WhatsApp us
-          </Action>
-        </div>
-        <div>
-          <h2>Contact</h2>
-          <p>
-            <strong>WhatsApp</strong>
-            <Link prefetch={false} href={whatsapp()}>
-              {mobile}
-            </Link>
-          </p>
-          <p>
-            <strong>Office</strong>
-            <a href="tel:+255272545823">{office}</a>
-          </p>
-          <p>
-            <strong>Visit</strong>
-            {address}
-          </p>
-          <p>
-            <a href={"mailto:" + email}>{email}</a>
-          </p>
-        </div>
-        {columns.map(([title, links]) => (
-          <div key={title}>
-            <h2>{title}</h2>
-            {links.map(([label, href]) => (
-              <Link prefetch={false} key={href} href={href}>
-                {label}
+    <footer className="footer-shell" data-section="footer">
+      <div className="footer">
+        <div className="wrap footer-grid">
+          <div className="footer-brand">
+            <Brand />
+            <p>
+              Indigenous tour operator in Arusha.
+              <br />
+              Travel deep. Experience more.
+            </p>
+            <address
+              className="footer-contact"
+              aria-label="Contact AAA Express Adventure"
+            >
+              <Link prefetch={false} href={whatsapp()}>
+                <strong>WhatsApp</strong> {mobile}
               </Link>
+              <a href="tel:+255272545823">
+                <strong>Office</strong> {office}
+              </a>
+              <a href={"mailto:" + email}>{email}</a>
+              <p>
+                <strong>Visit</strong> {address}
+              </p>
+            </address>
+          </div>
+          <div className="footer-links">
+            {columns.map(([title, links]) => (
+              <div key={title}>
+                <h2>{title}</h2>
+                {links.map(([label, href]) => (
+                  <Link prefetch={false} key={href} href={href}>
+                    {label}
+                  </Link>
+                ))}
+              </div>
             ))}
           </div>
-        ))}
-        <ContactMap />
-      </div>
-      <div className="wrap footer-bottom">
-        <span>© {new Date().getUTCFullYear()} AAA Express Adventure Ltd</span>
-        <span>Arusha, Tanzania</span>
-        <div className="footer-social">
-          <Link
-            prefetch={false}
-            href="https://www.facebook.com/AaaExpressAdventureLtd"
-          >
-            Facebook
-          </Link>
-          <Link
-            prefetch={false}
-            href="https://www.instagram.com/aaaexpressadventureltd/"
-          >
-            Instagram
-          </Link>
-          <Link
-            prefetch={false}
-            href="https://www.linkedin.com/company/aaa-express-adventure-ltd/"
-          >
-            LinkedIn
-          </Link>
-          <Link prefetch={false} href="/privacy">
-            Privacy
-          </Link>
+          <ContactMap />
+        </div>
+        <div className="wrap footer-bottom">
+          <span>© {new Date().getUTCFullYear()} AAA Express Adventure Ltd</span>
+          <span>Arusha, Tanzania</span>
+          <div className="footer-social">
+            <Link
+              prefetch={false}
+              href="https://www.facebook.com/AaaExpressAdventureLtd"
+            >
+              Facebook
+            </Link>
+            <Link
+              prefetch={false}
+              href="https://www.instagram.com/aaaexpressadventureltd/"
+            >
+              Instagram
+            </Link>
+            <Link
+              prefetch={false}
+              href="https://www.linkedin.com/company/aaa-express-adventure-ltd/"
+            >
+              LinkedIn
+            </Link>
+            <Link prefetch={false} href="/privacy">
+              Privacy
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

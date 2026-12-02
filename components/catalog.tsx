@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { useRail } from "./rail";
 import Link from "next/link";
 import { Action, Arrow, Eyebrow, Photo, TripCard } from "./ui";
 import {
@@ -99,7 +100,10 @@ export function DestinationGrid({ home = false }: { home?: boolean }) {
     >
       <div className="wrap">
         {!home && <h2 className="sr-only">Explore destinations by region</h2>}
-        <div className="catalog-heading">
+        <div
+          className="catalog-heading"
+          data-section={home ? undefined : "destination-filters"}
+        >
           {home && (
             <div className="stack">
               <Eyebrow>Destinations</Eyebrow>
@@ -126,6 +130,7 @@ export function DestinationGrid({ home = false }: { home?: boolean }) {
           )}
         </div>
         <div
+          data-section={home ? undefined : "destination-grid"}
           className={
             filter === "All"
               ? home
@@ -172,25 +177,9 @@ export function TripCarousel({
   eyebrow?: string;
   footer?: boolean;
 }) {
-  const rail = useRef<HTMLDivElement>(null);
+  const { rail, move, onKeyDown } = useRail();
   const slides: TripSlide[] =
     items.length === 3 && footer ? [...items, trips[11], trips[7]] : items;
-  function move(direction: number) {
-    const element = rail.current;
-    if (!element) return;
-    const distance =
-      (element.firstElementChild?.getBoundingClientRect().width || 320) + 32;
-    const end = element.scrollWidth - element.clientWidth;
-    element.scrollTo({
-      left:
-        direction > 0 && element.scrollLeft >= end - 5
-          ? 0
-          : direction < 0 && element.scrollLeft <= 4
-            ? end
-            : element.scrollLeft + distance * direction,
-      behavior: "auto",
-    });
-  }
   return (
     <section
       className={
@@ -234,6 +223,7 @@ export function TripCarousel({
         <div
           className="trip-rail"
           ref={rail}
+          onKeyDown={onKeyDown}
           tabIndex={0}
           aria-label="Featured trips"
           role="region"
@@ -255,21 +245,7 @@ export function TripCarousel({
 }
 
 export function HomeStories() {
-  const rail = useRef<HTMLDivElement>(null);
-  function move(by: number) {
-    const el = rail.current;
-    if (!el) return;
-    const end = el.scrollWidth - el.clientWidth;
-    el.scrollTo({
-      left:
-        by > 0 && el.scrollLeft >= end - 4
-          ? 0
-          : by < 0 && el.scrollLeft <= 4
-            ? end
-            : el.scrollLeft + by * 250,
-      behavior: "auto",
-    });
-  }
+  const { rail, progress, move, onKeyDown, onScroll } = useRail();
   return (
     <section className="section home-stories" data-section="guest-stories">
       <div className="wrap">
@@ -291,6 +267,8 @@ export function HomeStories() {
       <div
         className="story-rail"
         ref={rail}
+        onKeyDown={onKeyDown}
+        onScroll={onScroll}
         tabIndex={0}
         role="region"
         aria-label="Tanzania guest stories"
@@ -331,7 +309,7 @@ export function HomeStories() {
         >
           ←
         </button>
-        <span />
+        <span className="rail-progress" ref={progress} aria-hidden="true" />
         <button
           type="button"
           className="circle primary"
@@ -459,93 +437,97 @@ export function Catalog({
             </a>
           </div>
         )}
-        {!compact && (
-          <div className="filters category-filter">
-            {types.map((t) => (
-              <button
-                type="button"
-                key={t}
-                className="pill-button"
-                aria-pressed={t === active}
-                onClick={() => {
-                  setActive(t);
+        <div className="catalog-results-bar" data-section="trip-filters">
+          {!compact && (
+            <div className="filters category-filter">
+              {types.map((t) => (
+                <button
+                  type="button"
+                  key={t}
+                  className="pill-button"
+                  aria-pressed={t === active}
+                  onClick={() => {
+                    setActive(t);
+                    setPage(1);
+                  }}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="catalog-heading catalog-results" id="results-heading">
+            <h2 aria-live="polite">
+              {filtered.length} {filtered.length === 1 ? "trip" : "trips"}{" "}
+              <small>across Tanzania</small>
+            </h2>
+            <label>
+              Sort{" "}
+              <select
+                aria-label="Sort"
+                value={sort}
+                onChange={(e) => {
+                  setSort(e.target.value);
                   setPage(1);
                 }}
               >
-                {t}
-              </button>
-            ))}
+                <option>Recommended</option>
+                <option>Shortest first</option>
+                <option>Longest first</option>
+              </select>
+            </label>
           </div>
-        )}
-        <div className="catalog-heading catalog-results" id="results-heading">
-          <h2 aria-live="polite">
-            {filtered.length} {filtered.length === 1 ? "trip" : "trips"}{" "}
-            <small>across Tanzania</small>
-          </h2>
-          <label>
-            Sort{" "}
-            <select
-              aria-label="Sort"
-              value={sort}
-              onChange={(e) => {
-                setSort(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option>Recommended</option>
-              <option>Shortest first</option>
-              <option>Longest first</option>
-            </select>
-          </label>
         </div>
-        <div className="trip-grid">
-          {displayed.map((t) => (
-            <TripCard key={t.slug} trip={t} />
-          ))}
-          <article className="catalog-custom">
-            <Eyebrow>Tailor-made</Eyebrow>
-            <h3>Can’t find your trip?</h3>
-            <p>
-              Mix parks, Kilimanjaro, culture and Zanzibar beaches. Tell us your
-              dates and budget and we’ll design it for you.
-            </p>
-            <Action href="/inquiry">Build a custom trip</Action>
-          </article>
-        </div>
-        {totalPages > 1 && (
-          <nav className="catalog-pagination" aria-label="Trip results pages">
-            <button
-              type="button"
-              className="circle"
-              aria-label="Previous results page"
-              disabled={current === 1}
-              onClick={() => goToPage(current - 1)}
-            >
-              ←
-            </button>
-            {Array.from({ length: totalPages }, (_, i) => (
-              <button
-                key={i}
-                type="button"
-                className={"circle " + (current === i + 1 ? "primary" : "")}
-                aria-label={"Results page " + (i + 1)}
-                aria-current={current === i + 1 ? "page" : undefined}
-                onClick={() => goToPage(i + 1)}
-              >
-                {i + 1}
-              </button>
+        <div data-section="trip-grid" className="catalog-grid-region">
+          <div className="trip-grid">
+            {displayed.map((t) => (
+              <TripCard key={t.slug} trip={t} />
             ))}
-            <button
-              type="button"
-              className="circle primary"
-              aria-label="Next results page"
-              disabled={current === totalPages}
-              onClick={() => goToPage(current + 1)}
-            >
-              →
-            </button>
-          </nav>
-        )}
+            <article className="catalog-custom">
+              <Eyebrow>Tailor-made</Eyebrow>
+              <h3>Can’t find your trip?</h3>
+              <p>
+                Mix parks, Kilimanjaro, culture and Zanzibar beaches. Tell us
+                your dates and budget and we’ll design it for you.
+              </p>
+              <Action href="/inquiry">Build a custom trip</Action>
+            </article>
+          </div>
+          {totalPages > 1 && (
+            <nav className="catalog-pagination" aria-label="Trip results pages">
+              <button
+                type="button"
+                className="circle"
+                aria-label="Previous results page"
+                disabled={current === 1}
+                onClick={() => goToPage(current - 1)}
+              >
+                ←
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className={"circle " + (current === i + 1 ? "primary" : "")}
+                  aria-label={"Results page " + (i + 1)}
+                  aria-current={current === i + 1 ? "page" : undefined}
+                  onClick={() => goToPage(i + 1)}
+                >
+                  {i + 1}
+                </button>
+              ))}
+              <button
+                type="button"
+                className="circle primary"
+                aria-label="Next results page"
+                disabled={current === totalPages}
+                onClick={() => goToPage(current + 1)}
+              >
+                →
+              </button>
+            </nav>
+          )}
+        </div>
       </div>
     </section>
   );
@@ -583,7 +565,7 @@ export function ReviewList({
             </p>
           </div>
         ) : (
-          <div className="filters">
+          <div className="filters" data-section="review-filters">
             {["All reviews", "Wildlife safari", "Kilimanjaro", "Cultural"].map(
               (f) => (
                 <button
@@ -602,7 +584,10 @@ export function ReviewList({
             )}
           </div>
         )}
-        <div className={limit ? "cards-four" : "review-grid"}>
+        <div
+          className={limit ? "cards-four" : "review-grid"}
+          data-section={limit ? undefined : "review-grid"}
+        >
           {filtered.slice(0, shown).map((s, i) => (
             <article key={s.title} className="review-card">
               <div className="review-photo">
@@ -629,7 +614,7 @@ export function ReviewList({
           ))}
         </div>
         {!limit && shown < filtered.length && (
-          <div className="center rail-cta">
+          <div className="center rail-cta" data-section="review-more">
             <button
               type="button"
               className="action secondary"

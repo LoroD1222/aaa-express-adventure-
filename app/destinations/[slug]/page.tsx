@@ -2,7 +2,16 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { DestinationTile } from "@/components/catalog";
 import { Hero, SiteMain } from "@/components/shell";
-import { Action, Eyebrow, Faq, Photo, Promo, TripCard } from "@/components/ui";
+import {
+  Action,
+  Eyebrow,
+  Faq,
+  Highlights,
+  Icon,
+  Photo,
+  Promo,
+  TripCard,
+} from "@/components/ui";
 import { BreadcrumbSchema, JsonLd, seo } from "@/lib/seo";
 import {
   asset,
@@ -52,6 +61,16 @@ const seasons = [
     "Heading south again",
     "The short rains often draw the herds back towards the southern plains.",
   ],
+];
+const serengetiFacts = [
+  { label: "Best time", value: "Jun – Oct (dry season)", icon: "imgGroup1" },
+  { label: "Size", value: "About 14,750 km²", icon: "imgGroup" },
+  {
+    label: "From Arusha",
+    value: "Around 7h by road or 1h by air",
+    icon: "imgGroup2",
+  },
+  { label: "Famous for", value: "The Great Migration", icon: "imgIconPaw" },
 ];
 
 export default async function DestinationPage({ params }: Props) {
@@ -104,26 +123,39 @@ export default async function DestinationPage({ params }: Props) {
         </div>
       </Hero>
       <section
-        className="wrap destination-facts cards-four"
+        className={serengeti ? "serengeti-facts" : "wrap destination-facts cards-four"}
         aria-label="Destination facts"
         data-section="destination-facts"
       >
-        {(serengeti
-          ? [
-              ["Best time", "Jun – Oct (dry season)"],
-              ["Size", "About 14,750 km²"],
-              ["From Arusha", "Around 7h by road or 1h by air"],
-              ["Famous for", "The Great Migration"],
-            ]
-          : [["Region", d.circuit], ...d.tags.map((t) => ["Explore", t])]
-        ).map(([label, value]) => (
-          <div className="fact-card" key={value}>
-            <span>{label}</span>
-            <strong>{value}</strong>
+        {serengeti ? (
+          <div className="wrap serengeti-fact-panel cards-four">
+            {serengetiFacts.map(({ label, value, icon }) => (
+              <div className="serengeti-fact" key={label}>
+                <span className="serengeti-fact-icon">
+                  <Icon node="91:957" name={icon} size={19} />
+                </span>
+                <div>
+                  <small>{label}</small>
+                  <strong>{value}</strong>
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
+        ) : (
+          [["Region", d.circuit], ...d.tags.map((t) => ["Explore", t])].map(
+            ([label, value]) => (
+              <div className="fact-card" key={value}>
+                <span>{label}</span>
+                <strong>{value}</strong>
+              </div>
+            ),
+          )
+        )}
       </section>
-      <section className="section" data-section="overview">
+      <section
+        className={serengeti ? "section serengeti-overview" : "section"}
+        data-section="overview"
+      >
         <div className="wrap split">
           <div className="copy">
             <Eyebrow>{serengeti ? "About the Serengeti" : d.circuit}</Eyebrow>
@@ -154,14 +186,20 @@ export default async function DestinationPage({ params }: Props) {
                 <div className="photo-box">
                   <Photo
                     src={asset("97:1283", "imgMainPhoto")}
-                    alt="Central Serengeti landscape"
+                    alt="Lion resting beneath a tree in the Serengeti"
+                    sizes="(max-width: 660px) 60vw, 460px"
                   />
                 </div>
                 <div className="photo-box">
                   <Photo
                     src={asset("97:1283", "imgSmallPhoto")}
-                    alt="Wildlife in the Serengeti"
+                    alt="Zebras grazing in the Serengeti"
+                    sizes="(max-width: 660px) 36vw, 255px"
                   />
+                </div>
+                <div className="serengeti-migration-note">
+                  <Icon node="91:957" name="imgIconPaw" size={22} />
+                  <span>Home of the Great Migration</span>
                 </div>
               </>
             ) : (
@@ -172,26 +210,18 @@ export default async function DestinationPage({ params }: Props) {
       </section>
       {serengeti && (
         <>
-          <section
-            className="wrap trip-highlights"
-            data-section="trip-highlights"
-          >
-            <h2>Park highlights</h2>
-            {[
+          <Highlights
+            title="Park highlights"
+            items={[
               "Great Migration herds",
               "Big cats on the kopjes",
               "Mara River crossings",
               "Ngorongoro game drives",
               "Central Serengeti",
-            ].map((name) => (
-              <div key={name}>
-                <span aria-hidden="true">◎</span>
-                <strong>{name}</strong>
-              </div>
-            ))}
-          </section>
+            ]}
+          />
           <section
-            className="section tone"
+            className="section tone serengeti-season"
             id="migration"
             data-section="migration"
           >
@@ -199,7 +229,7 @@ export default async function DestinationPage({ params }: Props) {
               <div className="section-heading">
                 <Eyebrow>Migration by season</Eyebrow>
                 <h2>When to see the herds</h2>
-                <p>
+                <p className="serengeti-season-note">
                   Herd movements depend on rain and grazing conditions. The
                   dates below are a guide for planning.
                 </p>
@@ -250,7 +280,11 @@ export default async function DestinationPage({ params }: Props) {
           </section>
         </>
       )}
-      <section className="section" id="trips-here" data-section="trips-here">
+      <section
+        className={serengeti ? "section serengeti-trips" : "section"}
+        id="trips-here"
+        data-section="trips-here"
+      >
         <div className="wrap">
           <div className="catalog-heading">
             <div className="stack">
