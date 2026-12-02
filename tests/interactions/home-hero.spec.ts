@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const videoSource = process.env.HOME_HERO_VIDEO_SRC?.trim();
+const videoSource = process.env.HOME_HERO_VIDEO_SRC?.trim() ?? "/videos/aaa-home-portrait.mp4";
+const bundledVideo = videoSource === "/videos/aaa-home-portrait.mp4";
 
 function mediaRequests(page: Page) {
   const requests: string[] = [];
@@ -92,7 +93,7 @@ test.describe("without JavaScript", () => {
     await page.goto("/");
     const hero = page.locator(".home-hero");
     await expect(hero.locator(".home-hero-media")).toHaveCSS("animation-name", "none");
-    await expect(hero.getByRole("img", { name: /Wildebeest grazing/ })).toBeVisible();
+    await expect(hero.getByRole("img", { name: "Wildebeest on the plains of Tanzania" })).toBeVisible();
     await expect(hero.getByRole("link", { name: "Plan my Tanzania trip" })).toBeVisible();
     await hero.locator(".mobile-nav-fallback > summary").click();
     await hero.locator(".mobile-nav-fallback").getByRole("link", { name: "Safaris", exact: true }).click();
@@ -101,7 +102,7 @@ test.describe("without JavaScript", () => {
 });
 
 test.describe("configured mobile footage", () => {
-  test.skip(!videoSource, "Build with HOME_HERO_VIDEO_SRC to verify playback with a test clip.");
+  test.skip(!videoSource, "The video was disabled for this build.");
   test.use({ reducedMotion: "no-preference", viewport: { width: 700, height: 900 } });
 
   test("the poster stays until the first presented frame, and Play and Pause work", async ({ page }) => {
@@ -116,13 +117,18 @@ test.describe("configured mobile footage", () => {
     await page.goto("/");
     const hero = page.locator(".home-hero");
     const video = hero.locator("video");
-    await expect(video).toHaveAttribute("src", videoSource!);
+    await expect(video).toHaveAttribute("src", videoSource);
     await expect(video).toHaveJSProperty("muted", true);
     await expect(video).toHaveJSProperty("loop", true);
     await expect(video).toHaveJSProperty("playsInline", true);
     await page.waitForFunction(() => "releaseHeroFrame" in window);
     await expect(video).toHaveCSS("opacity", "0");
-    await expect(hero.locator("picture img")).toBeVisible();
+    const poster = hero.locator("picture img");
+    await expect(poster).toBeVisible();
+    if (bundledVideo && !process.env.HOME_HERO_VIDEO_POSTER?.trim()) {
+      await expect.poll(() => poster.evaluate((image: HTMLImageElement) => image.currentSrc))
+        .toMatch(/\/videos\/aaa-home-portrait\.webp$/);
+    }
     await page.evaluate(() => {
       if ("releaseHeroFrame" in window && typeof window.releaseHeroFrame === "function") window.releaseHeroFrame();
     });
@@ -167,7 +173,7 @@ test.describe("configured mobile footage", () => {
   test("the poster is visible when media fails", async ({ page }) => {
     await page.route(`**${videoSource}`, (route) => route.abort());
     await Promise.all([
-      page.waitForEvent("requestfailed", (request) => request.url().endsWith(videoSource!)),
+      page.waitForEvent("requestfailed", (request) => request.url().endsWith(videoSource)),
       page.goto("/"),
     ]);
     await expect(page.locator(".home-hero video")).toHaveCount(0);

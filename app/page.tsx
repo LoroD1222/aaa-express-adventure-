@@ -30,6 +30,9 @@ export const metadata = seo(
 );
 export const revalidate = 86400;
 
+const bundledHeroVideo = "/videos/aaa-home-portrait.mp4";
+const bundledHeroPoster = "/videos/aaa-home-portrait.webp";
+
 function Migration() {
   const monthNumber = new Date().getUTCMonth();
   const month = new Intl.DateTimeFormat("en", {
@@ -76,7 +79,7 @@ function HomeHeroPhoto({ poster }: { poster?: string }) {
   const mobileType = poster ? "image/webp" : "image/avif";
   const { props } = getImageProps({
     src: asset("9:69", "imgHeroImage"),
-    alt: "Wildebeest grazing on green Tanzania plains",
+    alt: "Wildebeest on the plains of Tanzania",
     fill: true,
     sizes: "calc(100vw - 40px)",
     loading: "eager",
@@ -103,8 +106,10 @@ function HomeHeroPhoto({ poster }: { poster?: string }) {
 
 export default function Home() {
   const month = todayInArusha().slice(0, 7);
-  const video = process.env.HOME_HERO_VIDEO_SRC?.trim();
-  const poster = video ? process.env.HOME_HERO_VIDEO_POSTER?.trim() : undefined;
+  const video = process.env.HOME_HERO_VIDEO_SRC?.trim() ?? bundledHeroVideo;
+  const poster = video
+    ? process.env.HOME_HERO_VIDEO_POSTER?.trim() || (video === bundledHeroVideo ? bundledHeroPoster : undefined)
+    : undefined;
   return (
     <SiteMain>
       <section className="home-hero" data-section="hero">
