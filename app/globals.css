@@ -566,9 +566,6 @@ img {
   max-width: 1920px;
   margin: auto;
 }
-.home-hero .hero-frame > img {
-  object-position: center center;
-}
 .home-hero .shade {
   background: linear-gradient(
     180deg,
@@ -4241,59 +4238,146 @@ body:has(.booking-calendar[open]) {
 .nav-popover {
   opacity: 0;
   visibility: hidden;
-  transform: translateY(-5px);
   pointer-events: none;
-  transition:
-    opacity 150ms ease-out,
-    transform 150ms ease-out,
-    visibility 150ms;
 }
 .nav-popover[data-open="true"] {
   opacity: 1;
   visibility: visible;
-  transform: translateY(0);
   pointer-events: auto;
 }
 .mobile-menu-icon {
+  position: relative;
   display: inline-block;
   width: 20px;
   height: 14px;
-  border-block: 2px solid currentColor;
-  background: linear-gradient(currentColor, currentColor) center / 100% 2px
-    no-repeat;
+  vertical-align: middle;
+}
+.mobile-menu-icon > span {
+  position: absolute;
+  inset: 6px 0 auto;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.mobile-menu-icon > span:first-child {
+  transform: var(--menu-top-bar, translateY(-6px));
+}
+.mobile-menu-icon > span:nth-child(2) {
+  opacity: var(--menu-middle-bar, 1);
+}
+.mobile-menu-icon > span:last-child {
+  transform: var(--menu-bottom-bar, translateY(6px));
+}
+.mobile-toggle[aria-expanded="true"],
+.mobile-menu[open] .drawer-close {
+  --menu-top-bar: rotate(45deg);
+  --menu-middle-bar: 0;
+  --menu-bottom-bar: rotate(-45deg);
+}
+.site-header > noscript {
+  display: none;
+}
+@media (scripting: none) {
+  .site-header .nav-toggle {
+    display: none;
+  }
+}
+@media (max-width: 960px) and (scripting: none) {
+  .site-header > noscript {
+    display: block;
+    justify-self: end;
+  }
+  .site-header .mobile-toggle {
+    display: none;
+  }
+  .mobile-nav-fallback > summary {
+    padding: 12px 16px;
+    border: 1px solid #ffffff80;
+    border-radius: var(--pill);
+    background: #16201ad6;
+    cursor: pointer;
+  }
+  .mobile-nav-fallback > .drawer {
+    position: absolute;
+    inset: 100% 15px auto;
+    max-height: calc(100dvh - 120px);
+    overflow-y: auto;
+    border-radius: 18px;
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+  }
 }
 body:has(.mobile-menu[open], .lightbox[open]) {
   overflow: hidden;
 }
 .mobile-menu {
+  overflow-y: auto;
   overscroll-behavior: contain;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .nav-item,
+  .mobile-menu {
+    --menu-duration: .2s;
+    --menu-easing: cubic-bezier(.4, 0, 1, 1);
+  }
+  .nav-item[data-open="true"],
+  .mobile-menu[open] {
+    --menu-duration: .38s;
+    --menu-easing: cubic-bezier(.2, .75, .2, 1);
+  }
+  .nav-toggle .nav-chevron {
+    transition: transform var(--menu-duration) var(--menu-easing);
+  }
+  .nav-popover {
+    transform-origin: 1.75rem top;
+    transform: translateY(-12px) scale(.95);
+    transition:
+      opacity var(--menu-duration) var(--menu-easing),
+      transform var(--menu-duration) var(--menu-easing),
+      visibility 0s var(--menu-duration);
+  }
+  .nav-popover[data-open="true"] {
+    transform: none;
+    transition-delay: 0s;
+  }
+  .nav-popover:focus-within {
+    transition: none;
+  }
+  .mobile-menu-icon > span {
+    transition: transform .38s cubic-bezier(.2, .75, .2, 1), opacity .16s ease;
+  }
   .mobile-menu {
     opacity: 0;
-    transform: translateX(18px);
+    transform-origin: right top;
+    transform: translateY(-12px) scale(.95);
     transition:
-      opacity 180ms ease-out,
-      transform 180ms ease-out,
-      display 180ms allow-discrete,
-      overlay 180ms allow-discrete;
+      opacity var(--menu-duration) var(--menu-easing),
+      transform var(--menu-duration) var(--menu-easing),
+      display var(--menu-duration) allow-discrete,
+      overlay var(--menu-duration) allow-discrete;
   }
   .mobile-menu[open] {
     opacity: 1;
-    transform: translateX(0);
+    transform: none;
   }
   @starting-style {
     .mobile-menu[open] {
       opacity: 0;
-      transform: translateX(18px);
+      transform: translateY(-12px) scale(.95);
+    }
+    .mobile-menu[open] .drawer-close {
+      --menu-top-bar: translateY(-6px);
+      --menu-middle-bar: 1;
+      --menu-bottom-bar: translateY(6px);
     }
   }
   .mobile-menu::backdrop {
     opacity: 0;
     transition:
-      opacity 180ms ease-out,
-      display 180ms allow-discrete,
-      overlay 180ms allow-discrete;
+      opacity var(--menu-duration) var(--menu-easing),
+      display var(--menu-duration) allow-discrete,
+      overlay var(--menu-duration) allow-discrete;
   }
   .mobile-menu[open]::backdrop {
     opacity: 1;
@@ -4751,19 +4835,18 @@ body:has(.mobile-menu[open], .lightbox[open]) {
   }
 
   @supports (animation-timeline: view()) {
-    .section-heading:not(:focus-within),
-    .home-about .copy:not(:focus-within) {
+    .section-heading:not(:focus-within) {
       animation: rise 1ms ease-out both;
       animation-timeline: view();
       animation-range: entry 0% entry 50%;
     }
-    :is(.destination-bento, .home-bento, .guide-grid)
+    :is(.destination-bento, .guides-directory .guide-grid)
       > :is(.tile, .guide-card):not(:focus-within) {
       animation: rise 1ms ease-out both;
       animation-timeline: view();
       animation-range: entry 0% entry 30%;
     }
-    :is(.destination-bento, .home-bento, .guide-grid)
+    :is(.destination-bento, .guides-directory .guide-grid)
       > :is(.tile, .guide-card):nth-child(even):not(:focus-within) {
       animation-range-end: entry 40%;
     }
@@ -4855,17 +4938,6 @@ body:has(.mobile-menu[open], .lightbox[open]) {
 :is(.faq-list, .itinerary-list, .home-faq) summary:focus-visible,
 .gallery-open:focus-visible {
   outline-offset: -4px;
-}
-
-.home-hero-art {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-}
-.home-hero-art img {
-  object-fit: cover;
-  object-position: center;
 }
 
 .trip-meta span,

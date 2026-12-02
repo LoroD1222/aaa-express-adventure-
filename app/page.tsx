@@ -2,8 +2,10 @@ import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { todayInArusha } from "@/lib/booking-date";
 import { Navigation } from "@/components/navigation";
+import { HomeMotion } from "@/components/home-motion";
+import { MobileHeroVideo } from "@/components/mobile-hero-video";
 import { SiteMain } from "@/components/shell";
-import { Action, Eyebrow, Icon, Photo, Promo } from "@/components/ui";
+import { Action, Arrow, Eyebrow, Icon, Photo, Promo } from "@/components/ui";
 import {
   DestinationGrid,
   HomeStories,
@@ -19,6 +21,7 @@ import {
   tripadvisorLogo,
 } from "@/lib/site";
 import { seo } from "@/lib/seo";
+import "./home.css";
 
 export const metadata = seo(
   "Tanzania Safari Tours | AAA Express Adventure",
@@ -67,9 +70,10 @@ function Migration() {
     </Link>
   );
 }
-function HomeHeroPhoto() {
-  const mobilePhoto = asset("9:69", "imgHeroMobile", "avif");
-  const mobileMedia = "(max-width: 430px)";
+function HomeHeroPhoto({ poster }: { poster?: string }) {
+  const mobilePhoto = poster || asset("9:69", "imgHeroMobile", "avif");
+  const mobileMedia = poster ? "(max-width: 700px)" : "(max-width: 430px)";
+  const mobileType = poster ? "image/webp" : "image/avif";
   const { props } = getImageProps({
     src: asset("9:69", "imgHeroImage"),
     alt: "Wildebeest grazing on green Tanzania plains",
@@ -86,11 +90,11 @@ function HomeHeroPhoto() {
         as="image"
         href={mobilePhoto}
         media={mobileMedia}
-        type="image/avif"
+        type={mobileType}
         fetchPriority="high"
       />
       <picture className="home-hero-art">
-        <source media={mobileMedia} type="image/avif" srcSet={mobilePhoto} />
+        <source media={mobileMedia} type={mobileType} srcSet={mobilePhoto} />
         <img {...props} />
       </picture>
     </>
@@ -99,12 +103,17 @@ function HomeHeroPhoto() {
 
 export default function Home() {
   const month = todayInArusha().slice(0, 7);
+  const video = process.env.HOME_HERO_VIDEO_SRC?.trim();
+  const poster = video ? process.env.HOME_HERO_VIDEO_POSTER?.trim() : undefined;
   return (
     <SiteMain>
       <section className="home-hero" data-section="hero">
         <div className="hero-frame">
-          <HomeHeroPhoto />
-          <div className="shade" />
+          <div className="home-hero-media">
+            <HomeHeroPhoto poster={poster} />
+            {video && <MobileHeroVideo src={video} />}
+            <div className="shade" />
+          </div>
           <Navigation />
           <div className="home-hero-copy">
             <span className="eyebrow">
@@ -112,15 +121,19 @@ export default function Home() {
               Tanzania safari specialists · Arusha
             </span>
             <h1>
-              Tanzania, <em>the wild way.</em>
+              <span className="home-hero-line"><span>Tanzania,</span></span>{" "}
+              <em className="home-hero-line"><span>the wild way.</span></em>
             </h1>
-            <p>
+            <p className="home-hero-lead">
               Wildlife safaris, Kilimanjaro treks, walking safaris, cultural
               experiences and Zanzibar beach holidays, from an indigenous tour
               operator in Arusha.
             </p>
             <div className="actions">
-              <Action href="/inquiry">Plan my Tanzania trip</Action>
+              <Link prefetch={false} href="/inquiry" className="action primary home-hero-primary">
+                <span className="home-hero-label">Plan my Tanzania trip</span>
+                <Arrow diagonal />
+              </Link>
               <Action href="/safaris" variant="secondary">
                 Explore safaris
               </Action>
@@ -249,6 +262,7 @@ export default function Home() {
           ))}
         </section>
       </Promo>
+      <HomeMotion />
     </SiteMain>
   );
 }

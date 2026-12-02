@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { asset, logo } from "@/lib/site";
 
 const nav = [
@@ -70,9 +70,44 @@ export function Brand({
   );
 }
 
+function MenuIcon() {
+  return <span className="mobile-menu-icon" aria-hidden="true"><span /><span /><span /></span>;
+}
+
+function MobileNavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+  return (
+    <>
+      <nav aria-label="Mobile navigation">
+        {nav.map((item) => (
+          <div key={item.href}>
+            <Link prefetch={false} href={item.href} onClick={onNavigate} aria-current={pathname === item.href ? "page" : undefined}>
+              {item.label}
+            </Link>
+            {item.links && (
+              <details>
+                <summary aria-label={item.label + " submenu"}>More</summary>
+                {item.links.map(([label, href]) => (
+                  <Link prefetch={false} href={href} key={href} onClick={onNavigate}>
+                    {label}
+                  </Link>
+                ))}
+              </details>
+            )}
+          </div>
+        ))}
+      </nav>
+      <Link prefetch={false} href="/inquiry" className="action primary" onClick={onNavigate}>
+        Plan my trip <span aria-hidden="true">↗</span>
+      </Link>
+    </>
+  );
+}
+
 export function Navigation() {
   const pathname = usePathname();
+  const drawerId = useId();
   const [menu, setMenu] = useState("");
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
@@ -181,15 +216,23 @@ export function Navigation() {
         ref={trigger}
         className="mobile-toggle"
         aria-label="Open navigation"
-        onClick={() => dialog.current?.showModal()}
+        aria-haspopup="dialog"
+        aria-controls={drawerId}
+        aria-expanded={drawerOpen}
+        onClick={() => {
+          dialog.current?.showModal();
+          setDrawerOpen(true);
+        }}
       >
-        <span className="mobile-menu-icon" aria-hidden="true" />
+        <MenuIcon />
       </button>
       <dialog
         ref={dialog}
+        id={drawerId}
         className="mobile-menu"
-        aria-labelledby="menu-title"
+        aria-labelledby={drawerId + "-title"}
         onClose={() => {
+          setDrawerOpen(false);
           if (trigger.current?.offsetWidth) trigger.current.focus();
         }}
         onClick={(event) => {
@@ -198,55 +241,25 @@ export function Navigation() {
       >
         <div className="drawer">
           <div className="drawer-header">
-            <strong id="menu-title">Explore Tanzania</strong>
+            <strong id={drawerId + "-title"}>Explore Tanzania</strong>
             <button
               type="button"
-              className="circle"
+              className="circle drawer-close"
               aria-label="Close navigation"
               onClick={closeDrawer}
             >
-              ×
+              <MenuIcon />
             </button>
           </div>
-          <nav aria-label="Mobile navigation">
-            {nav.map((item) => (
-              <div key={item.href}>
-                <Link
-                  prefetch={false}
-                  href={item.href}
-                  onClick={closeDrawer}
-                  aria-current={pathname === item.href ? "page" : undefined}
-                >
-                  {item.label}
-                </Link>
-                {item.links && (
-                  <details>
-                    <summary aria-label={item.label + " submenu"}>More</summary>
-                    {item.links.map(([label, href]) => (
-                      <Link
-                        prefetch={false}
-                        href={href}
-                        key={href}
-                        onClick={closeDrawer}
-                      >
-                        {label}
-                      </Link>
-                    ))}
-                  </details>
-                )}
-              </div>
-            ))}
-          </nav>
-          <Link
-            prefetch={false}
-            href="/inquiry"
-            className="action primary"
-            onClick={closeDrawer}
-          >
-            Plan my trip <span aria-hidden="true">↗</span>
-          </Link>
+          <MobileNavLinks pathname={pathname} onNavigate={closeDrawer} />
         </div>
       </dialog>
+      <noscript>
+        <details className="mobile-nav-fallback">
+          <summary>Menu</summary>
+          <div className="drawer"><MobileNavLinks pathname={pathname} /></div>
+        </details>
+      </noscript>
     </header>
   );
 }

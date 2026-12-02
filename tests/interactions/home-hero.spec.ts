@@ -1,0 +1,195 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const videoSource = process.env.HOME_HERO_VIDEO_SRC?.trim();
+
+function mediaRequests(page: Page) {
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.resourceType() === "media" || /\.mp4(?:\?|$)/.test(request.url())) {
+      requests.push(request.url());
+    }
+  });
+  return requests;
+}
+
+test("desktop still grows independently, and keyboard focus settles the intro", async ({ page }) => {
+  const videos = mediaRequests(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const hero = page.locator(".home-hero");
+  await expect(hero.locator(".hero-frame")).toHaveCSS("transform", "none");
+  await expect(hero.locator(".home-hero-media")).toHaveCSS("animation-name", "home-hero-grow, home-hero-crop");
+  await expect(hero.getByRole("heading", { level: 1 })).toHaveAccessibleName("Tanzania, the wild way.");
+
+  await page.keyboard.press("Tab");
+  const quote = hero.getByRole("link", { name: "Plan my Tanzania trip" });
+  await quote.focus();
+  await expect(hero).toHaveAttribute("data-hero-settled", "");
+  await expect(quote.locator(".home-hero-label")).toHaveCSS("opacity", "1");
+  await expect(hero.getByRole("link", { name: "Explore safaris" })).toHaveAttribute("href", "/safaris");
+  await expect(hero.getByRole("link", { name: /Traveller reviews/ })).toHaveAttribute("href", "/reviews");
+  await expect(hero.getByRole("link", { name: /Great migration/i })).toHaveAttribute("href", "/destinations/serengeti#migration");
+  await quote.press("Enter");
+  await expect(page).toHaveURL(/\/inquiry$/);
+  expect(videos).toEqual([]);
+});
+
+test("the mobile intro preserves layout and the planner reveals once", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const frame = page.locator(".home-hero .hero-frame");
+  await expect(frame).toHaveCSS("animation-name", "home-hero-grow");
+  const originalSize = await frame.evaluate((element: HTMLElement) => [element.offsetWidth, element.offsetHeight]);
+  await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 320);
+  await expect(page.locator(".home-hero-primary .arrow")).toHaveCSS("opacity", "1");
+  await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 320);
+  expect(await frame.evaluate((element: HTMLElement) => [element.offsetWidth, element.offsetHeight])).toEqual(originalSize);
+
+  const planner = page.locator(".planner-layout");
+  await expect(planner).toHaveAttribute("data-scroll-reveal", "pending");
+  await planner.scrollIntoViewIfNeeded();
+  await expect(planner).toHaveAttribute("data-scroll-reveal", "entered");
+  await frame.scrollIntoViewIfNeeded();
+  await planner.scrollIntoViewIfNeeded();
+  await expect(planner).toHaveAttribute("data-scroll-reveal", "entered");
+});
+
+test("the animated mobile drawer scrolls internally and restores focus on Escape", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 380 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    document.addEventListener("animationstart", (event) => {
+      if (event.animationName !== "home-hero-grow" || !(event.target instanceof Element)) return;
+      if (!event.target.matches(".home-hero .hero-frame")) return;
+      for (const animation of event.target.getAnimations()) {
+        animation.pause();
+        animation.currentTime = 700;
+      }
+    });
+  });
+  await page.goto("/");
+  await expect(page.locator(".planner-layout")).toHaveAttribute("data-scroll-reveal", "pending");
+  const opener = page.getByRole("button", { name: "Open navigation" });
+  await opener.click();
+  const drawer = page.getByRole("dialog", { name: "Explore Tanzania" });
+  const close = drawer.getByRole("button", { name: "Close navigation" });
+  await expect(drawer).toBeVisible();
+  await expect(close.locator(".mobile-menu-icon > span").nth(1)).toHaveCSS("opacity", "0");
+  await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+  expect(await drawer.evaluate((element) => element.scrollHeight)).toBeGreaterThan(380);
+  await drawer.getByRole("link", { name: "Plan my trip" }).scrollIntoViewIfNeeded();
+  expect(await drawer.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false, reducedMotion: "no-preference", viewport: { width: 390, height: 844 } });
+
+  test("the poster, primary CTA and mobile links work", async ({ page }) => {
+    await page.goto("/");
+    const hero = page.locator(".home-hero");
+    await expect(hero.locator(".home-hero-media")).toHaveCSS("animation-name", "none");
+    await expect(hero.getByRole("img", { name: /Wildebeest grazing/ })).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Plan my Tanzania trip" })).toBeVisible();
+    await hero.locator(".mobile-nav-fallback > summary").click();
+    await hero.locator(".mobile-nav-fallback").getByRole("link", { name: "Safaris", exact: true }).click();
+    await expect(page).toHaveURL(/\/safaris$/);
+  });
+});
+
+test.describe("configured mobile footage", () => {
+  test.skip(!videoSource, "Build with HOME_HERO_VIDEO_SRC to verify playback with a test clip.");
+  test.use({ reducedMotion: "no-preference", viewport: { width: 700, height: 900 } });
+
+  test("the poster stays until the first presented frame, and Play and Pause work", async ({ page }) => {
+    await page.addInitScript(() => {
+      const requestFrame = HTMLVideoElement.prototype.requestVideoFrameCallback;
+      HTMLVideoElement.prototype.requestVideoFrameCallback = function (callback) {
+        return requestFrame.call(this, (now, metadata) => {
+          Object.assign(window, { releaseHeroFrame: () => callback(now, metadata) });
+        });
+      };
+    });
+    await page.goto("/");
+    const hero = page.locator(".home-hero");
+    const video = hero.locator("video");
+    await expect(video).toHaveAttribute("src", videoSource!);
+    await expect(video).toHaveJSProperty("muted", true);
+    await expect(video).toHaveJSProperty("loop", true);
+    await expect(video).toHaveJSProperty("playsInline", true);
+    await page.waitForFunction(() => "releaseHeroFrame" in window);
+    await expect(video).toHaveCSS("opacity", "0");
+    await expect(hero.locator("picture img")).toBeVisible();
+    await page.evaluate(() => {
+      if ("releaseHeroFrame" in window && typeof window.releaseHeroFrame === "function") window.releaseHeroFrame();
+    });
+    await expect(video).toHaveCSS("opacity", "1");
+    await hero.getByRole("button", { name: "Pause safari video" }).click();
+    await expect(video).toHaveJSProperty("paused", true);
+    await hero.getByRole("button", { name: "Play safari video" }).click();
+    await expect(video).toHaveJSProperty("paused", false);
+    await hero.getByRole("link", { name: "Explore safaris" }).click();
+    await expect(page).toHaveURL(/\/safaris$/);
+  });
+
+  test("desktop, reduced motion, and data saver make no video request", async ({ page }) => {
+    const videos = mediaRequests(page);
+    await page.setViewportSize({ width: 701, height: 900 });
+    await page.goto("/");
+    const opener = page.getByRole("button", { name: "Open navigation" });
+    await opener.click();
+    await expect(page.getByRole("dialog", { name: "Explore Tanzania" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".home-hero video")).toHaveCount(0);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    await expect(page.locator(".home-hero")).toHaveAttribute("data-hero-settled", "");
+    await expect(page.locator(".home-hero video")).toHaveCount(0);
+
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "connection", {
+        configurable: true,
+        value: Object.assign(new EventTarget(), { saveData: true }),
+      });
+    });
+    await page.reload();
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect(page.locator(".home-hero")).toHaveAttribute("data-hero-settled", "");
+    await expect(page.locator(".home-hero video")).toHaveCount(0);
+    expect(videos).toEqual([]);
+  });
+
+  test("the poster is visible when media fails", async ({ page }) => {
+    await page.route(`**${videoSource}`, (route) => route.abort());
+    await Promise.all([
+      page.waitForEvent("requestfailed", (request) => request.url().endsWith(videoSource!)),
+      page.goto("/"),
+    ]);
+    await expect(page.locator(".home-hero video")).toHaveCount(0);
+    await expect(page.locator(".home-hero picture img")).toBeVisible();
+    await expect(page.getByRole("button", { name: /safari video/ })).toHaveCount(0);
+  });
+
+  test("the poster remains when autoplay is unavailable, until the visitor presses Play", async ({ page }) => {
+    await page.addInitScript(() => {
+      // Suppress automatic start while keeping a user-initiated play request available.
+      const observer = new MutationObserver(() => {
+        const video = document.querySelector<HTMLVideoElement>(".home-hero video[autoplay]");
+        if (video) video.autoplay = false;
+      });
+      observer.observe(document, { subtree: true, childList: true });
+    });
+    await page.goto("/");
+    const video = page.locator(".home-hero video");
+    await expect(video).toHaveJSProperty("paused", true);
+    await expect(video).toHaveCSS("opacity", "0");
+    await expect(page.locator(".home-hero picture img")).toBeVisible();
+    await page.getByRole("button", { name: "Play safari video" }).click();
+    await expect(video).toHaveCSS("opacity", "1");
+  });
+});

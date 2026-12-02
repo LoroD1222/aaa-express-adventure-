@@ -1,0 +1,250 @@
+.home-hero .hero-frame {
+  background: transparent;
+}
+
+.home-hero-media,
+.home-hero-art,
+.home-hero-video {
+  position: absolute;
+  inset: 0;
+}
+
+.home-hero-media {
+  z-index: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background: var(--forest);
+  pointer-events: none;
+}
+
+.home-hero-art img,
+.home-hero-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.home-hero-video {
+  z-index: 1;
+  opacity: 0;
+}
+
+.home-hero-video[data-has-frame="true"] {
+  opacity: 1;
+}
+
+.home-hero-media > .shade {
+  z-index: 2;
+}
+
+.home-hero .site-header {
+  pointer-events: none;
+}
+
+.home-hero .site-header > * {
+  pointer-events: auto;
+}
+
+.home-hero-playback {
+  position: absolute;
+  z-index: 3;
+  inset: 17px 73px auto auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #ffffff80;
+  border-radius: 50%;
+  background: #16201ad6;
+  color: var(--white);
+  pointer-events: auto;
+}
+
+.home-hero-playback > span {
+  width: 0;
+  height: 0;
+  margin-left: 3px;
+  border-block: 6px solid transparent;
+  border-left: 9px solid currentColor;
+}
+
+.home-hero-playback[data-playing="true"] > span {
+  width: 12px;
+  height: 13px;
+  margin: 0;
+  border: 0;
+  border-inline: 3px solid currentColor;
+}
+
+@media (min-width: 661px) and (max-width: 700px) {
+  .home-hero-playback {
+    inset: 24px 84px auto auto;
+  }
+}
+
+.home-hero-line,
+.home-hero-line > span {
+  display: block;
+}
+
+.home-hero .home-hero-primary {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background: transparent;
+}
+
+.home-hero-primary::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--forest);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-hero .home-hero-primary:hover {
+    border-color: transparent;
+    background: transparent;
+  }
+  .home-hero-primary:hover::before {
+    background: var(--forest-hover);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .home-hero {
+    --hero-growth: 2.1s .45s cubic-bezier(.42, .05, .36, 1) backwards;
+  }
+
+  .home-hero-media {
+    transform-origin: top center;
+    animation: home-hero-grow var(--hero-growth), home-hero-crop var(--hero-growth);
+  }
+
+  .home-hero .site-header {
+    animation: home-hero-fade 1.25s .45s cubic-bezier(.22, .65, .3, 1) backwards;
+  }
+
+  .home-hero-line {
+    overflow: clip;
+    overflow-clip-margin: .08em;
+  }
+
+  .home-hero-line > span {
+    animation: home-hero-title-in .85s 1.95s cubic-bezier(.25, .6, .25, 1) backwards;
+  }
+
+  .home-hero-line:nth-child(2) > span { animation-delay: 2.15s; }
+
+  .home-hero-lead {
+    animation: home-hero-fade-up .7s 2.65s ease-out backwards;
+  }
+
+  .home-hero-copy > .eyebrow,
+  .home-hero .hero-proof,
+  .home-hero .migration,
+  .home-hero-copy .action.secondary,
+  .home-hero-playback {
+    animation: home-hero-fade .65s 1.75s ease-out backwards;
+  }
+
+  .home-hero-copy > .eyebrow { animation-delay: 1.55s; }
+  .home-hero .migration { animation-delay: 2s; }
+  .home-hero-copy .action.secondary { animation-delay: 3.35s; }
+  .home-hero-playback { animation-delay: .9s; }
+
+  .home-hero-primary::before {
+    animation: home-hero-pill-open .95s 2.9s cubic-bezier(.45, 0, .25, 1) backwards;
+    transition: background-color 160ms ease;
+  }
+
+  .home-hero-label,
+  .home-hero-primary .arrow {
+    animation: home-hero-slide-in .65s 3.12s ease-out backwards;
+  }
+
+  .home-hero-primary .arrow { animation-delay: 3.5s; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .home-hero-primary .arrow { transition: translate 160ms ease; }
+    .home-hero-primary:hover .arrow { translate: 2px -2px; }
+  }
+
+  .home-hero:is([data-hero-settled], :has(:focus-visible, .mobile-menu[open], .nav-item[data-open="true"])) :is(
+    .hero-frame, .home-hero-media, .site-header, .home-hero-line > span, .home-hero-lead,
+    .home-hero-copy > .eyebrow, .hero-proof, .migration, .home-hero-copy .action.secondary,
+    .home-hero-playback, .home-hero-label, .home-hero-primary .arrow
+  ),
+  .home-hero:is([data-hero-settled], :has(:focus-visible, .mobile-menu[open], .nav-item[data-open="true"])) .home-hero-primary::before {
+    animation: none;
+  }
+
+  #main [data-scroll-reveal="pending"]:not(:focus-within) {
+    opacity: 0;
+  }
+
+  #main [data-scroll-reveal="entered"]:not(:focus-within) {
+    animation: home-scroll-reveal .85s var(--reveal-delay, 0ms) cubic-bezier(.22, .68, .3, 1) backwards;
+  }
+}
+
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .home-hero .hero-frame {
+    transform-origin: top center;
+    animation: home-hero-grow var(--hero-growth);
+  }
+
+  .home-hero .home-hero-media {
+    animation: home-hero-crop var(--hero-growth);
+  }
+
+  .home-hero:is([data-hero-settled], :has(:focus-visible, .mobile-menu[open])) :is(.hero-frame, .home-hero-media) {
+    animation: none;
+  }
+}
+
+@keyframes home-hero-grow {
+  from { transform: scale(.74); }
+  to { transform: scale(1); }
+}
+
+@keyframes home-hero-crop {
+  from { clip-path: inset(0 0 16% round var(--radius-large)); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes home-hero-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes home-hero-title-in {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes home-hero-fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes home-hero-pill-open {
+  from { clip-path: inset(0 calc(100% - 52px) 0 0 round 999px); opacity: 0; }
+  22% { opacity: 1; }
+  to { clip-path: inset(0 round 999px); opacity: 1; }
+}
+
+@keyframes home-hero-slide-in {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes home-scroll-reveal {
+  from { opacity: 0; translate: 0 22px; }
+  to { opacity: 1; translate: 0 0; }
+}
