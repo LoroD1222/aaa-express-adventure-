@@ -11,7 +11,7 @@ export const tripTypes = [
 ] as const;
 export const lodgeTypes = ["Budget", "Mid-range", "Luxury"] as const;
 export const partyTypes = ["Solo", "Couple", "Family", "Group"] as const;
-export const contactMethods = ["Email", "WhatsApp", "Phone"] as const;
+export const contactMethods = ["Email", "WhatsApp"] as const;
 export const climbStyles = ["Group climb", "Private climb", "Not sure yet"] as const;
 export const budgetRanges = ["Under $2,500", "$2,500–$4,000", "$4,000–$6,000", "$6,000+"] as const;
 const optionalDate = z.string().check(
@@ -70,7 +70,8 @@ export const inquirySchema = z.object({
     climb: z.enum(climbStyles).optional(),
     budget: z.number().positive().optional(),
     budgetRange: z.enum(budgetRanges).optional(),
-    contact: z.enum(contactMethods),
+    // In-flight forms opened before the contact options changed can still submit.
+    contact: z.enum([...contactMethods, "Phone"]),
   }).optional(),
 }).superRefine((input, context) => {
   if (input.planning?.departure && input.arrival && input.planning.departure < input.arrival) {

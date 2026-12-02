@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { callingRegions } from "../../lib/calling-codes";
 import { todayInArusha } from "../../lib/booking-date";
 import { advanceInquiry, openInquiryDates } from "./inquiry-steps";
 
@@ -25,8 +26,7 @@ async function fill(page: Page) {
   await fillContact(page);
 }
 async function fillContact(page: Page) {
-  await page.getByLabel(/^First name/).fill("Playwright");
-  await page.getByLabel(/^Last name/).fill("Test");
+  await page.getByLabel(/^Full name/).fill(data.name);
   await page.getByLabel(/^Email/).fill(data.email);
   await page.getByLabel(/^Country/).fill(data.country);
   await page.getByRole("checkbox").check();
@@ -41,7 +41,7 @@ test("form blocks required and invalid email values", async ({ page }) => {
   await advanceInquiry(page, 8);
   const send = page.getByRole("button", { name: "Send my inquiry" });
   await send.click();
-  await expect(page.getByLabel(/^First name/)).toBeFocused();
+  await expect(page.getByLabel(/^Full name/)).toBeFocused();
   await fillContact(page);
   const email = page.getByLabel(/^Email/);
   await email.fill("invalid");
@@ -53,6 +53,38 @@ test("form blocks required and invalid email values", async ({ page }) => {
     ),
   ).toBe(true);
 });
+test("the calling code picker has flagged countries and supports keyboard selection", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/inquiry?trip=kilimanjaro-machame");
+  await advanceInquiry(page, 8);
+  const form = page.getByRole("form", { name: "Book your Tanzania trip" });
+  await expect(form.getByLabel(/^Last name/)).toHaveCount(0);
+  await expect(form.getByRole("button", { name: "Phone", exact: true })).toHaveCount(0);
+  const picker = form.getByRole("button", { name: /^Calling code/ });
+  await picker.click();
+  const panel = await form.getByRole("dialog", { name: "Choose a calling code" }).boundingBox();
+  expect(panel!.x).toBeGreaterThanOrEqual(0);
+  expect(panel!.x + panel!.width).toBeLessThanOrEqual(320);
+  const list = form.getByRole("listbox", { name: "Country calling codes" });
+  await expect(list.getByRole("option")).toHaveCount(callingRegions.length);
+  const tanzania = list.getByRole("option", { name: "Tanzania +255", exact: true });
+  await expect(tanzania.locator(".calling-code-flag")).toHaveCSS("background-image", /calling-flags\.webp/);
+  const search = form.getByRole("combobox", { name: "Search country or calling code" });
+  await expect(search).toBeFocused();
+  await search.fill("+1");
+  await expect(list.getByRole("option", { name: "United States +1", exact: true })).toBeAttached();
+  await expect(list.getByRole("option", { name: "Canada +1", exact: true })).toBeAttached();
+  await search.fill("Zimbabwe");
+  await search.press("Enter");
+  await expect(picker).toHaveAccessibleName("Calling code, Zimbabwe +263");
+  await expect(picker.locator(".calling-code-flag")).toBeVisible();
+  await expect(picker).toBeFocused();
+  await picker.click();
+  await search.press("Escape");
+  await expect(list).toHaveCount(0);
+  await expect(picker).toBeFocused();
+});
+
 test("form waits for delivery confirmation and preserves the details on failure", async ({
   page,
 }) => {
@@ -235,21 +267,22 @@ test("the eight-step inquiry retains answers, supports review edits and submits 
   await advanceInquiry(page, 8);
   await expect(page.getByRole("progressbar")).toHaveAttribute("value", "8");
   await expect(form.locator(".inquiry-review")).toContainText("Wildlife safari, Kilimanjaro trek");
-  await form.getByLabel(/^First name/).fill("Playwright");
-  await form.getByLabel(/^Last name/).fill("Test");
+  await form.getByLabel(/^Full name/).fill(data.name);
   await form.getByRole("button", { name: "Edit budget", exact: true }).click();
   await form.getByLabel("Budget per person in USD (optional)").fill("2100");
   await form.getByRole("button", { name: "Review answers", exact: true }).click();
   await expect(form.locator(".inquiry-review")).toContainText(/2,100/);
-  await expect(form.getByLabel(/^First name/)).toHaveValue("Playwright");
-  await expect(form.getByLabel(/^Last name/)).toHaveValue("Test");
+  await expect(form.getByLabel(/^Full name/)).toHaveValue(data.name);
   await form.getByLabel(/^Email/).fill(data.email);
   await form.getByLabel(/^Country/).fill(data.country);
   await form.getByRole("button", { name: "WhatsApp", exact: true }).click();
   await form.getByRole("checkbox").check();
   await form.getByRole("button", { name: "Send my inquiry" }).click();
   await expect(form.getByLabel("Phone / WhatsApp")).toBeFocused();
-  await form.getByLabel("Calling code").selectOption("+1");
+  await form.getByRole("button", { name: /^Calling code/ }).click();
+  const countrySearch = form.getByRole("combobox", { name: "Search country or calling code" });
+  await countrySearch.fill("United States");
+  await countrySearch.press("Enter");
   await form.getByLabel("Phone / WhatsApp").fill("2025550123");
   await capture(page, "wizard-review");
   await page.route("**/api/inquiry", (route) => route.fulfill({ status: 201, json: { sent: true } }));

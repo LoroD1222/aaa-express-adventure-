@@ -24,8 +24,7 @@ async function capture(page: Page, name: string, dialog = true) {
 }
 
 async function fillInquiry(page: Page) {
-  await page.getByLabel(/^First name/).fill("Calendar");
-  await page.getByLabel(/^Last name/).fill("Audit");
+  await page.getByLabel(/^Full name/).fill("Calendar Audit");
   await page.locator('input[name="email"]').fill("calendar@example.com");
   await page.getByLabel(/^Country/).fill("Tanzania");
   await page.getByRole("checkbox").check();

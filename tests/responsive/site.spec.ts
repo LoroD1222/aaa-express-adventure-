@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { viewports } from "../../lib/routes";
 
-for (const viewport of viewports)
+for (const viewport of [...viewports, { width: 881, height: 900 }])
   test(
     "home and inquiry fit " + viewport.width + "×" + viewport.height,
     async ({ page }) => {

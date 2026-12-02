@@ -114,9 +114,15 @@ export function Navigation() {
       }}
     >
       <Brand eager />
-      <nav className="desktop-nav" aria-label="Main navigation">
+      <nav
+        className="desktop-nav"
+        aria-label="Main navigation"
+        onBlur={(event) => {
+          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenu("");
+        }}
+      >
         {nav.map((item) => (
-          <div className="nav-item" key={item.href}>
+          <div className="nav-item" key={item.href} data-open={menu === item.href}>
             <Link
               prefetch={false}
               aria-current={
@@ -142,7 +148,7 @@ export function Navigation() {
                     setMenu(menu === item.href ? "" : item.href);
                   }}
                 >
-                  ⌄
+                  <span className="nav-chevron" aria-hidden="true" />
                 </button>
                 <ul
                   className="nav-popover"

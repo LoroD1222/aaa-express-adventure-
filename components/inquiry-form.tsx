@@ -3,6 +3,7 @@
 import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { formatInquiryPhone, type CallingRegion } from "@/lib/calling-codes";
 import {
   budgetRanges,
   climbStyles,
@@ -15,6 +16,7 @@ import {
 } from "@/lib/inquiry";
 import { email, whatsapp } from "@/lib/site";
 import { BookingCalendar } from "./booking-calendar";
+import { CallingCodePicker } from "./calling-code-picker";
 import { Arrow } from "./ui";
 
 type FieldErrors = Record<string, string[] | undefined>;
@@ -124,11 +126,6 @@ const calendarMonths = Array.from({ length: 12 }, (_, month) =>
 );
 const flexibilityChoices = ["Exact dates", "± 1 day", "± 2 days", "± 3 days", "± 7 days"] as const;
 const flexibilityDays = [0, 1, 2, 3, 7];
-const callingCodes = [
-  ["Tanzania", "+255"], ["Kenya", "+254"], ["US / Canada", "+1"], ["UK", "+44"],
-  ["France", "+33"], ["Germany", "+49"], ["Netherlands", "+31"], ["Italy", "+39"],
-  ["Spain", "+34"], ["South Africa", "+27"], ["Australia", "+61"], ["India", "+91"],
-] as const;
 const featuredExperiences = [
   ["Wildlife safari", ["safari.jpg"]],
   ["Kilimanjaro trek", ["kilimanjaro.jpg"]],
@@ -274,7 +271,8 @@ export function InquiryForm({
   const [exactDays, setExactDays] = useState(initial.days === undefined ? undefined : String(initial.days));
   const [climb, setClimb] = useState<Planning["climb"]>();
   const [budgetChoice, setBudgetChoice] = useState<BudgetChoice>();
-  const [contact, setContact] = useState<Planning["contact"]>("Email");
+  const [contact, setContact] = useState<(typeof contactMethods)[number]>("Email");
+  const [callingRegion, setCallingRegion] = useState<CallingRegion>();
   const [review, setReview] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>();
@@ -414,12 +412,10 @@ export function InquiryForm({
       return;
     }
     const str = (key: string) => String(data.get(key) || "");
-    const phone = str("phone").trim();
-    const dialCode = str("callingCode");
     const values = {
-      name: [str("givenName").trim(), str("familyName").trim()].filter(Boolean).join(" "),
+      name: str("name"),
       email: str("email"),
-      phone: phone && dialCode && !phone.startsWith("+") ? dialCode + " " + phone : phone,
+      phone: formatInquiryPhone(str("phone"), callingRegion),
       country: str("country"),
       type: experiences[0], arrival: dateIsSpecific ? arrival : "", days: Number(str("days")),
       adults: Number(str("adults")), children: Number(str("children")), lodge, message: str("message"),
@@ -723,34 +719,26 @@ export function InquiryForm({
           </dl>
         </section>
         <h4>Your contact details</h4>
-        <div className="fields-two">
-          <label>First name <span aria-hidden="true">*</span>
-            <input name="givenName" autoComplete="given-name" required maxLength={100} {...attributes("name")} />
+        <div className="fields-two inquiry-contact-fields">
+          <label>Full name <span aria-hidden="true">*</span>
+            <input name="name" autoComplete="name" required maxLength={100} {...attributes("name")} />
             {fieldError("name")}
-          </label>
-          <label>Last name
-            <input name="familyName" autoComplete="family-name" maxLength={100} />
           </label>
           <label>Email <span aria-hidden="true">*</span>
             <input name="email" type="email" autoComplete="email" required maxLength={254} {...attributes("email")} />
             {fieldError("email")}
           </label>
-          <div className="inquiry-phone">
-            <label>Calling code
-              <select name="callingCode" autoComplete="tel-country-code" defaultValue="">
-                <option value="">Select code</option>
-                {callingCodes.map(([country, code]) => <option key={code} value={code}>{country} {code}</option>)}
-              </select>
-            </label>
-            <label>Phone / WhatsApp
-              <input name="phone" type="tel" autoComplete="tel" required={contact !== "Email"} maxLength={35} {...attributes("phone")} />
-              {fieldError("phone")}
-            </label>
-          </div>
           <label>Country <span aria-hidden="true">*</span>
             <input name="country" autoComplete="country-name" required minLength={2} maxLength={85} placeholder="Your country" {...attributes("country")} />
             {fieldError("country")}
           </label>
+          <div className="inquiry-phone">
+            <CallingCodePicker value={callingRegion} onChange={setCallingRegion} />
+            <label>Phone / WhatsApp
+              <input name="phone" type="tel" autoComplete="tel" required={contact === "WhatsApp"} maxLength={35} {...attributes("phone")} />
+              {fieldError("phone")}
+            </label>
+          </div>
         </div>
         <h4>How should we contact you?</h4>
         <InquiryOptions label="Preferred contact method" options={contactMethods} selected={contact} onSelect={setContact} />
