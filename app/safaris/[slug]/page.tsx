@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import "./itinerary.css";
 import { Gallery } from "@/components/gallery";
 import { Itinerary } from "@/components/itinerary";
@@ -12,7 +13,7 @@ import {
   Photo,
   Promo,
 } from "@/components/ui";
-import { tripItinerary } from "@/lib/itinerary";
+import { itineraryPhotography, tripItinerary } from "@/lib/itinerary";
 import { BreadcrumbSchema, JsonLd, seo } from "@/lib/seo";
 import {
   asset,
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const t = trips.find((x) => x.slug === slug);
   if (!t) return {};
-  return seo(t.title, t.description, tripPath(t), tripImage(t));
+  return seo(t.title, t.description, tripPath(t), tripImage(t), t.alt);
 }
 const inclusions = [
   [
@@ -68,6 +69,9 @@ export default async function TripPage({ params }: Props) {
   const t = trips.find((x) => x.slug === slug);
   if (!t) notFound();
   const detail = t.slug === riverTrip.slug;
+  const photography = itineraryPhotography[t.slug];
+  const overview = photography?.overview;
+  const inclusionPhoto = photography?.inclusions;
   const href = "/inquiry?trip=" + t.slug;
   const related = detail
     ? [trips[0], trips[6], trips[3], trips[4], trips[2]]
@@ -108,6 +112,7 @@ export default async function TripPage({ params }: Props) {
       <Hero
         node="75:311"
         image={tripImage(t)}
+        imageAlt={t.alt}
         title={t.title}
         description={t.description}
         crumb={t.title}
@@ -164,8 +169,8 @@ export default async function TripPage({ params }: Props) {
             </Action>
           </div>
           <Gallery
-            images={detail ? galleryPhotos : [tripImage(t)]}
-            labels={detail ? labels : [t.alt]}
+            images={overview?.map(({ src }) => src) ?? (detail ? galleryPhotos : [tripImage(t)])}
+            labels={overview?.map(({ alt }) => alt) ?? (detail ? labels : [t.alt])}
           />
         </div>
       </section>
@@ -184,6 +189,7 @@ export default async function TripPage({ params }: Props) {
         }
       />
       <Itinerary
+        title={t.title}
         quoteHref={href}
         whatsappHref={whatsapp("Hello AAA Express Adventure, please tell me more about " + t.title + ".")}
         plan={tripItinerary(t)}
@@ -201,11 +207,11 @@ export default async function TripPage({ params }: Props) {
             <p>Ask your planner to confirm each item in your written quote.</p>
             <div className="photo-box">
               <Photo
-                src={detail ? asset("82:496", "imgPhoto") : tripImage(t)}
+                src={inclusionPhoto?.src ?? (detail ? asset("82:496", "imgPhoto") : tripImage(t))}
                 alt={
-                  detail
+                  inclusionPhoto?.alt ?? (detail
                     ? "AAA Express Adventure guests and guides on safari"
-                    : t.alt
+                    : t.alt)
                 }
               />
             </div>
@@ -263,16 +269,17 @@ export default async function TripPage({ params }: Props) {
         <ReviewList limit={4} node="78:335" />
       </div>
       <TripCarousel
-        items={related.map((r, i) =>
-          detail && i < 4
-            ? { ...r, photo: asset("78:458", "imgPhotoTour" + (i || "")) }
-            : r,
-        )}
+        items={related}
         title="You might also like"
         eyebrow="Related trips"
         footer={false}
       />
       <Faq items={tripFaq} />
+      {photography && (
+        <p className="wrap itinerary-photo-credit-link">
+          <Link href={"/photo-credits#" + t.slug}>Photo credits</Link>
+        </p>
+      )}
     </SiteMain>
   );
 }

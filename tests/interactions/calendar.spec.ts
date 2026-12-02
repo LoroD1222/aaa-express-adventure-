@@ -161,9 +161,11 @@ test("passes the planner's selected month to the inquiry and keeps the arrival d
   await expect(month).toHaveValue((startingYear + 1) + "-02");
   await quote.click();
   await expect(page).toHaveURL(new RegExp("month=" + (startingYear + 1) + "-02"));
+  await advanceInquiry(page, 3);
+  await expect(page.getByRole("group", { name: "Travel month", exact: true })
+    .getByRole("button", { name: "February", exact: true })).toHaveAttribute("aria-pressed", "true");
   await openInquiryDates(page);
   await expect(page.getByLabel("Arrival date", { exact: true })).toHaveValue("");
-  await expect(page.locator('textarea[name="message"]')).toHaveValue(new RegExp("Travel month: " + (startingYear + 1) + "-02"));
   await page.getByRole("button", { name: "Open calendar" }).click();
   await expect(page.getByRole("grid")).toHaveAccessibleName("February " + (startingYear + 1));
 });

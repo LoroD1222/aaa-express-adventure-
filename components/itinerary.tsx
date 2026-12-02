@@ -1,29 +1,99 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import type { ItineraryPlan } from "@/lib/itinerary";
+import type { ItineraryPlan, ItineraryStop } from "@/lib/itinerary";
 import { ItineraryAccommodation } from "./itinerary-accommodation";
 import { TripPlanIcon } from "./itinerary-icons";
 import { SafariRouteMap } from "./safari-route-map";
 import { Action, Eyebrow, Photo } from "./ui";
 
+function RouteStops({ stops, selected, onSelect, expanded = false }: {
+  stops: ItineraryStop[];
+  selected: number;
+  onSelect: (index: number) => void;
+  expanded?: boolean;
+}) {
+  const list = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    if (!expanded || !list.current) return;
+    const row = list.current.querySelector('[aria-pressed="true"]');
+    if (!row) return;
+    const viewport = list.current.getBoundingClientRect();
+    const bounds = row.getBoundingClientRect();
+    list.current.scrollTop += bounds.top < viewport.top
+      ? bounds.top - viewport.top
+      : Math.max(0, bounds.bottom - viewport.bottom);
+  }, [expanded, selected]);
+
+  return (
+    <ol ref={list} role="list" aria-label="Route stops">
+      {stops.map((stop, index) => (
+        <li key={index}>
+          <button
+            type="button"
+            className="itinerary-stop"
+            aria-pressed={index === selected}
+            onClick={() => onSelect(index)}
+          >
+            <span className="itinerary-stop-number" aria-hidden={!expanded}>{index + 1}</span>
+            <span>
+              <small>{stop.label}</small>
+              <strong>{stop.name}</strong>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function RouteStopActions({ stop, onExplore }: {
+  stop: ItineraryStop;
+  onExplore: () => void;
+}) {
+  return (
+    <div className="itinerary-stop-actions">
+      <button type="button" className="itinerary-text-button" onClick={onExplore}>
+        View {stop.label.toLowerCase()} →
+      </button>
+      {stop.href && <Link href={stop.href}>About the destination</Link>}
+    </div>
+  );
+}
+
 export function Itinerary({
+  title,
   quoteHref,
   whatsappHref,
   plan,
 }: {
+  title: string;
   quoteHref: string;
   whatsappHref: string;
   plan: ItineraryPlan;
 }) {
   const { days, stops, duration, initialDays } = plan;
   const id = useId();
+  const mapDialog = useRef<HTMLDialogElement>(null);
+  const closeDialogButton = useRef<HTMLButtonElement>(null);
   const [selection, setSelection] = useState({ index: Math.max(days[0]?.stopIndex ?? 0, 0), openPopup: false });
+  const [fullRouteSelection, setFullRouteSelection] = useState<typeof selection>();
   const [opened, setOpened] = useState(() => new Set(initialDays));
   const selectedStop = stops[selection.index];
+  const fullRouteStop = fullRouteSelection && stops[fullRouteSelection.index];
   const allOpen = opened.size === days.length;
+
+  function openFullRoute(event: MouseEvent<HTMLButtonElement>) {
+    const dialog = mapDialog.current;
+    if (!dialog || dialog.open) return;
+    event.currentTarget.focus({ preventScroll: true });
+    dialog.showModal();
+    closeDialogButton.current?.focus();
+    setFullRouteSelection({ index: selection.index, openPopup: false });
+  }
 
   function toggleDay(index: number) {
     const isOpen = opened.has(index);
@@ -48,6 +118,12 @@ export function Itinerary({
     });
   }
 
+  function exploreFullRouteStop(index: number) {
+    mapDialog.current?.close();
+    setSelection({ index, openPopup: false });
+    exploreStop(index);
+  }
+
   return (
     <section className="section tone" id="itinerary" data-section="itinerary">
       <div className="wrap">
@@ -63,35 +139,14 @@ export function Itinerary({
                 <SafariRouteMap
                   stops={stops}
                   selection={selection}
-                  onSelect={(index) => setSelection({ index, openPopup: false })}
+                  onSelect={(index) => setSelection({ index, openPopup: true })}
                   onExplore={exploreStop}
+                  fullRoute={{ id: id + "-route-map", onOpen: openFullRoute }}
                 />
                 <div className="itinerary-route-list">
                   <p className="itinerary-map-note">Route lines show the order of stops.</p>
-                  <ol aria-label="Route stops">
-                    {stops.map((stop, index) => (
-                      <li key={index}>
-                        <button
-                          type="button"
-                          className="itinerary-stop"
-                          aria-pressed={index === selection.index}
-                          onClick={() => setSelection({ index, openPopup: true })}
-                        >
-                          <span className="itinerary-stop-number" aria-hidden="true">{index + 1}</span>
-                          <span>
-                            <small>{stop.label}</small>
-                            <strong>{stop.name}</strong>
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ol>
-                  <div className="itinerary-stop-actions">
-                    <button type="button" className="itinerary-text-button" onClick={() => exploreStop(selection.index)}>
-                      View {selectedStop.label.toLowerCase()} →
-                    </button>
-                    {selectedStop.href && <Link href={selectedStop.href}>About the destination</Link>}
-                  </div>
+                  <RouteStops stops={stops} selected={selection.index} onSelect={(index) => setSelection({ index, openPopup: true })} />
+                  <RouteStopActions stop={selectedStop} onExplore={() => exploreStop(selection.index)} />
                 </div>
               </div>
             )}
@@ -162,6 +217,61 @@ export function Itinerary({
           )}
         </div>
       </div>
+      {selectedStop && (
+        <dialog
+          id={id + "-route-map"}
+          ref={mapDialog}
+          className="itinerary-map-dialog"
+          aria-labelledby={id + "-route-title"}
+          onClose={() => {
+            if (!mapDialog.current?.open) setFullRouteSelection(undefined);
+          }}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) event.currentTarget.close();
+          }}
+        >
+          <header className="itinerary-map-header">
+            <h3 id={id + "-route-title"}>{title}</h3>
+            <button
+              ref={closeDialogButton}
+              type="button"
+              className="itinerary-map-close"
+              aria-label="Close route map"
+              onClick={() => mapDialog.current?.close()}
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </header>
+          {fullRouteSelection && fullRouteStop && (
+            <div className="itinerary-map-layout">
+              <SafariRouteMap
+                stops={stops}
+                selection={fullRouteSelection}
+                onSelect={(index) => setFullRouteSelection({ index, openPopup: true })}
+                onExplore={exploreFullRouteStop}
+                expanded
+              />
+              <div className="itinerary-route-list">
+                <h4>Route stops</h4>
+                <RouteStops
+                  stops={stops}
+                  selected={fullRouteSelection.index}
+                  onSelect={(index) => setFullRouteSelection({ index, openPopup: true })}
+                  expanded
+                />
+                <section className="itinerary-stop-detail" aria-label="Selected stop">
+                  <small>{fullRouteStop.label}</small>
+                  <h4 aria-live="polite">{fullRouteStop.name}</h4>
+                  {days[fullRouteStop.dayIndex].description.split("\n\n").map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
+                  <RouteStopActions stop={fullRouteStop} onExplore={() => exploreFullRouteStop(fullRouteSelection.index)} />
+                </section>
+              </div>
+            </div>
+          )}
+        </dialog>
+      )}
     </section>
   );
 }

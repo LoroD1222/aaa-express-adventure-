@@ -694,7 +694,15 @@ img {
   padding-top: 5px;
 }
 .migration-seasons span.active {
-  border-color: #fff;
+  position: relative;
+}
+.migration-seasons span.active::before {
+  content: "";
+  position: absolute;
+  inset: -4px 0 auto;
+  height: 4px;
+  background: #fff;
+  transform-origin: left;
 }
 .migration-seasons small {
   display: block;
@@ -4896,14 +4904,18 @@ body:has(.mobile-menu[open], .lightbox[open]) {
   .mobile-toggle:hover {
     background: #ffffff27;
   }
-  :is(.faq-list, .itinerary-list, .home-faq) summary:hover,
+  :is(.faq-list, .itinerary-list) summary:hover,
   .gallery-thumbs button:not([aria-pressed="true"]):hover,
   :is(.catalog-selectors, .catalog-results) select:hover,
   .inquiry-card :is(input, textarea):not([type="checkbox"]):not([aria-invalid="true"]):hover {
     border-color: var(--forest);
   }
-  :is(.faq-list, .itinerary-list, .home-faq) summary:hover {
+  :is(.faq-list, .itinerary-list) summary:hover {
     background: var(--cream);
+  }
+  .home-faq details:has(> summary:hover) {
+    background: #303d32f2;
+    border-color: #ffffff70;
   }
   :is(.brand, .inline-promo a, .itinerary-aside a, .inquiry-aside a:not(.action), .privacy-copy a):hover {
     text-decoration: underline;
@@ -4923,11 +4935,14 @@ body:has(.mobile-menu[open], .lightbox[open]) {
 
 :is(.planner-pills, .lodge-pills, .season-months, .stepper) button:not(:disabled):not([aria-pressed="true"]):active,
 .booking-calendar button:not(:disabled):not([aria-selected="true"] button):active,
-:is(.faq-list, .itinerary-list, .home-faq) summary:active,
+:is(.faq-list, .itinerary-list) summary:active,
 .pill-button:not([aria-pressed="true"]):active,
 .circle:not(.primary):not(:disabled):active {
   background: var(--sand);
   color: var(--forest);
+}
+.home-faq details:has(> summary:active) {
+  background: #28352bf2;
 }
 .primary:not(:disabled):active {
   background: var(--forest-hover);

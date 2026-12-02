@@ -46,6 +46,31 @@ test("primary and planner buttons keep their size and give mouse and keyboard fe
   await capture(decrease, "stepper-disabled");
 });
 
+test("homepage FAQ cards keep their dark styling on hover and press", async ({ page }) => {
+  await page.setViewportSize({ width: 567, height: 1065 });
+  await page.goto("/#faq");
+  const faq = page.locator(".home-faq");
+  for (const question of ["When should I go?", "What does it cost?", "Can I add Zanzibar?"]) {
+    const card = faq.locator("details").filter({ has: page.locator("summary", { hasText: question }) });
+    const summary = card.locator("summary");
+    const initial = await background(card);
+    await summary.hover();
+    await expect(card).not.toHaveCSS("background-color", initial);
+    await expect(summary).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(summary).toHaveCSS("color", "rgb(255, 255, 255)");
+    await page.mouse.down();
+    try {
+      await expect(summary).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(summary).toHaveCSS("color", "rgb(255, 255, 255)");
+    } finally {
+      await page.mouse.up();
+    }
+    await expect(card).toHaveJSProperty("open", false);
+    await summary.press("Enter");
+    await expect(card).toHaveJSProperty("open", true);
+  }
+});
+
 test("desktop navigation option and footer links show feedback and lead to their destinations", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main navigation" });

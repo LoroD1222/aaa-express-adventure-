@@ -15,7 +15,7 @@ import {
   trips,
   whatsapp,
 } from "@/lib/site";
-import { lodgeTypes, tripTypes, type Prefill } from "@/lib/inquiry";
+import { destinationsMaxLength, lodgeTypes, tripTypes, type Prefill } from "@/lib/inquiry";
 
 export const metadata = seo(
   "Plan Your Tanzania Trip",
@@ -77,13 +77,8 @@ export default async function InquiryPage({
     days: number("days", 60) || trip?.days,
     adults: number("adults", 30),
     lodge: lodgeTypes.find((t) => t === get("lodge")),
-    message: [
-      trip && "Trip: " + trip.title,
-      get("parks") && "Destinations: " + get("parks").slice(0, 180),
-      preferredMonth && "Travel month: " + preferredMonth,
-    ]
-      .filter(Boolean)
-      .join("\n"),
+    destinations: get("parks").replace(/\s+/g, " ").trim().slice(0, destinationsMaxLength),
+    message: trip && "Trip: " + trip.title,
   };
   return (
     <SiteMain>

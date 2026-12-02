@@ -6,6 +6,7 @@ export function seo(
   description: string,
   path: string,
   image = asset("9:69", "imgHeroImage"),
+  imageAlt = "AAA Express Adventure in Tanzania",
 ): Metadata {
   return {
     title,
@@ -18,7 +19,7 @@ export function seo(
       siteName: company,
       type: "website",
       locale: "en_TZ",
-      images: [{ url: image, alt: "AAA Express Adventure in Tanzania" }],
+      images: [{ url: image, alt: imageAlt }],
     },
     twitter: {
       card: "summary_large_image",

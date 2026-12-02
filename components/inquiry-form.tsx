@@ -8,6 +8,7 @@ import {
   budgetRanges,
   climbStyles,
   contactMethods,
+  destinationsMaxLength,
   inquirySchema,
   lodgeTypes,
   partyTypes,
@@ -139,11 +140,12 @@ const travelerPhotos = {
   Group: ["group.jpg", "50% 52%"],
 } as const;
 const knownFieldSteps: Record<string, number> = {
-  type: 0, adults: 1, children: 1, timing: 2, arrival: 2, departure: 2, days: 3, lodge: 4, message: 6,
+  type: 0, adults: 1, children: 1, timing: 2, arrival: 2, departure: 2, days: 3, lodge: 4, destinations: 6, message: 6,
 };
 
 type Planning = NonNullable<Inquiry["planning"]>;
 type BudgetChoice = (typeof budgetRanges)[number] | "Enter an amount" | "Not sure yet";
+type ReviewItem = { label: string; answer: string; step: number };
 
 function InquiryPhotoOption({
   label, photo: [file, position], selected, onClick, expanded, controls,
@@ -273,7 +275,7 @@ export function InquiryForm({
   const [budgetChoice, setBudgetChoice] = useState<BudgetChoice>();
   const [contact, setContact] = useState<(typeof contactMethods)[number]>("Email");
   const [callingRegion, setCallingRegion] = useState<CallingRegion>();
-  const [review, setReview] = useState<string[]>([]);
+  const [review, setReview] = useState<ReviewItem[]>([]);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>();
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -363,7 +365,7 @@ export function InquiryForm({
     const dates = dateIsSpecific && arrival
       ? [arrival, departure].filter(Boolean).join(" to ") + (flexibility ? " (±" + flexibility + " days)" : "")
       : planning.timing;
-    setReview([
+    const answers: ReviewItem[] = [
       experiences.join(", "),
       [party, adults + (adults === "1" ? " adult" : " adults"), children + (children === "1" ? " child" : " children")].filter(Boolean).join(" · "),
       dates,
@@ -373,7 +375,12 @@ export function InquiryForm({
         ? new Intl.NumberFormat("en", { style: "currency", currency: "USD", currencyDisplay: "code", maximumFractionDigits: 2 }).format(planning.budget) + " per person"
         : planning.budgetRange ? planning.budgetRange + " USD per person" : "Not decided",
       String(data.get("message") || "").trim() || "No notes added",
-    ]);
+    ].map((answer, index) => ({ label: steps[index], answer, step: index }));
+    const destinations = String(data.get("destinations") || "").trim();
+    if (destinations) {
+      answers.splice(1, 0, { label: "Destinations", answer: destinations, step: knownFieldSteps.destinations });
+    }
+    setReview(answers);
   }
 
   function showErrors(fieldErrors: FieldErrors) {
@@ -418,7 +425,8 @@ export function InquiryForm({
       phone: formatInquiryPhone(str("phone"), callingRegion),
       country: str("country"),
       type: experiences[0], arrival: dateIsSpecific ? arrival : "", days: Number(str("days")),
-      adults: Number(str("adults")), children: Number(str("children")), lodge, message: str("message"),
+      adults: Number(str("adults")), children: Number(str("children")), lodge,
+      destinations: str("destinations").trim() || undefined, message: str("message"),
       consent: data.has("consent"), website: str("website"), planning: readPlanning(data),
     };
     const hash = JSON.stringify(values);
@@ -682,7 +690,12 @@ export function InquiryForm({
 
       <fieldset hidden={step !== 6} aria-labelledby="inquiry-step-6" className="inquiry-step">
         {title(6)}
-        <p className="muted inquiry-step-intro">Share a place, experience, or occasion you’d like us to plan around.</p>
+        <p className="muted inquiry-step-intro">Share where you’d like to go and anything else we should plan around.</p>
+        <label>
+          Destinations <span className="muted" aria-hidden="true">(optional)</span>
+          <input name="destinations" type="text" maxLength={destinationsMaxLength} defaultValue={initial.destinations} {...attributes("destinations")} />
+          {fieldError("destinations")}
+        </label>
         <label className="inquiry-notes-field">
           Trip notes <span className="muted" aria-hidden="true">(optional)</span>
           <textarea name="message" rows={5} maxLength={2500} placeholder="Tell us what you’d love to see, special occasions, dietary needs…" defaultValue={initial.message} {...attributes("message")} />
@@ -698,20 +711,20 @@ export function InquiryForm({
             <Image src="/inquiry/line-safari.svg" alt="" width={66} height={45} />
           </div>
           <dl className="inquiry-review">
-            {review.map((answer, index) => (
-              <div key={steps[index]}>
+            {review.map(({ label, answer, step: destination }) => (
+              <div key={label}>
                 <dt>
                   <button
                     type="button" className="inquiry-edit"
-                    aria-label={"Edit " + steps[index].toLowerCase()}
+                    aria-label={"Edit " + label.toLowerCase()}
                     onClick={() => {
                       setEditFromReview(true);
-                      goToStep(index);
+                      goToStep(destination);
                     }}
                   >
                     <span aria-hidden="true">✎</span>
                   </button>
-                  {steps[index]}
+                  {label}
                 </dt>
                 <dd>{answer}</dd>
               </div>

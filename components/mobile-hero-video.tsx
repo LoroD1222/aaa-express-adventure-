@@ -31,7 +31,6 @@ export function MobileHeroVideo({ src }: { src: string }) {
 function HeroVideo({ src }: { src: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const cancelReveal = useRef<(() => void) | null>(null);
-  const [playing, setPlaying] = useState(false);
   const [hasFrame, setHasFrame] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -55,46 +54,26 @@ function HeroVideo({ src }: { src: string }) {
     }
   }
 
-  function togglePlayback() {
-    const clip = video.current;
-    if (!clip) return;
-    if (clip.paused) void clip.play().catch(() => setPlaying(!clip.paused));
-    else clip.pause();
-  }
-
   if (failed) return null;
 
   return (
-    <>
-      <video
-        ref={video}
-        className="home-hero-video"
-        aria-hidden="true"
-        data-has-frame={hasFrame}
-        src={src}
-        muted
-        autoPlay
-        loop
-        playsInline
-        preload="none"
-        onPlay={() => setPlaying(true)}
-        onPlaying={(event) => revealFirstFrame(event.currentTarget)}
-        onPause={() => setPlaying(false)}
-        onError={() => {
-          cancelReveal.current?.();
-          cancelReveal.current = null;
-          setFailed(true);
-        }}
-      />
-      <button
-        className="home-hero-playback"
-        type="button"
-        aria-label={playing ? "Pause safari video" : "Play safari video"}
-        data-playing={playing}
-        onClick={togglePlayback}
-      >
-        <span aria-hidden="true" />
-      </button>
-    </>
+    <video
+      ref={video}
+      className="home-hero-video"
+      aria-hidden="true"
+      data-has-frame={hasFrame}
+      src={src}
+      muted
+      autoPlay
+      loop
+      playsInline
+      preload="none"
+      onPlaying={(event) => revealFirstFrame(event.currentTarget)}
+      onError={() => {
+        cancelReveal.current?.();
+        cancelReveal.current = null;
+        setFailed(true);
+      }}
+    />
   );
 }

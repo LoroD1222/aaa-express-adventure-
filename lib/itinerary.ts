@@ -1,6 +1,13 @@
 import { asset, destinationImage, destinations, type Trip } from "./site";
 import publishedItineraries from "./live-itineraries.json" with { type: "json" };
+import tripPhotography from "./itinerary-photography.json" with { type: "json" };
 import { lemoshoCampsite, placePhotos, stayExamples, tripCoverPhotos, type ItineraryPhoto } from "./itinerary-photos";
+
+export const itineraryPhotography: Partial<Record<string, {
+  overview?: ItineraryPhoto[];
+  inclusions?: ItineraryPhoto;
+  days?: (ItineraryPhoto | null)[];
+}>> = tripPhotography;
 export type { ItineraryPhoto } from "./itinerary-photos";
 
 type Coordinate = readonly [latitude: number, longitude: number];
@@ -152,9 +159,6 @@ function itineraryDayPhoto(trip: Trip, day: PublishedDay, dayIndex: number): Iti
 }
 
 function itineraryStayPhotos(trip: Trip, day: PublishedDay, dayIndex: number): ItineraryPhoto[] {
-  if (trip.slug === riverSlug && dayIndex === 0) {
-    return [{ src: asset("76:324", "imgLodgePhotoCarousel"), alt: "Scenery around the Arusha lodge" }];
-  }
   if (trip.slug === "tarangire-serengeti-ngorongoro") {
     if (dayIndex === 0) return [stayExamples.tarangire];
     if (dayIndex === 2) return [stayExamples.ngorongoro];
@@ -190,7 +194,7 @@ export function tripItinerary(trip: Trip) {
       meals: day.meals,
       stayPhotos: itineraryStayPhotos(trip, day, dayIndex),
       stayOptions,
-      photo: itineraryDayPhoto(trip, day, dayIndex),
+      photo: itineraryPhotography[trip.slug]?.days?.[dayIndex] ?? itineraryDayPhoto(trip, day, dayIndex),
       stopIndex: points.length ? firstStop + Math.max(destinationStop, 0) : -1,
     };
   });

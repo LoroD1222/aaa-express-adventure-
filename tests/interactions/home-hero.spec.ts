@@ -40,9 +40,15 @@ test("the mobile intro preserves layout and the planner reveals once", async ({ 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const frame = page.locator(".home-hero .hero-frame");
+  const migration = frame.getByRole("link", { name: /Great migration/i });
   await expect(frame).toHaveCSS("animation-name", "home-hero-grow");
+  await expect(migration).toHaveCSS("animation-name", "home-hero-fade-up");
+  await expect.poll(() => migration.locator(".active").evaluate((season) =>
+    getComputedStyle(season, "::before").animationName,
+  )).toBe("home-hero-season-fill");
   const originalSize = await frame.evaluate((element: HTMLElement) => [element.offsetWidth, element.offsetHeight]);
   await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 320);
+  await expect(migration).toHaveCSS("opacity", "1");
   await expect(page.locator(".home-hero-primary .arrow")).toHaveCSS("opacity", "1");
   await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 320);
   expect(await frame.evaluate((element: HTMLElement) => [element.offsetWidth, element.offsetHeight])).toEqual(originalSize);
@@ -105,7 +111,7 @@ test.describe("configured mobile footage", () => {
   test.skip(!videoSource, "The video was disabled for this build.");
   test.use({ reducedMotion: "no-preference", viewport: { width: 700, height: 900 } });
 
-  test("the poster stays until the first presented frame, and Play and Pause work", async ({ page }) => {
+  test("the poster stays until autoplay presents the first frame", async ({ page }) => {
     await page.addInitScript(() => {
       const requestFrame = HTMLVideoElement.prototype.requestVideoFrameCallback;
       HTMLVideoElement.prototype.requestVideoFrameCallback = function (callback) {
@@ -133,10 +139,8 @@ test.describe("configured mobile footage", () => {
       if ("releaseHeroFrame" in window && typeof window.releaseHeroFrame === "function") window.releaseHeroFrame();
     });
     await expect(video).toHaveCSS("opacity", "1");
-    await hero.getByRole("button", { name: "Pause safari video" }).click();
-    await expect(video).toHaveJSProperty("paused", true);
-    await hero.getByRole("button", { name: "Play safari video" }).click();
     await expect(video).toHaveJSProperty("paused", false);
+    await expect(hero.getByRole("button", { name: /safari video/i })).toHaveCount(0);
     await hero.getByRole("link", { name: "Explore safaris" }).click();
     await expect(page).toHaveURL(/\/safaris$/);
   });
@@ -156,6 +160,7 @@ test.describe("configured mobile footage", () => {
     await page.reload();
     await expect(page.locator(".home-hero")).toHaveAttribute("data-hero-settled", "");
     await expect(page.locator(".home-hero video")).toHaveCount(0);
+    await expect(page.locator(".home-hero .migration")).toHaveCSS("animation-name", "none");
 
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "connection", {
@@ -181,9 +186,9 @@ test.describe("configured mobile footage", () => {
     await expect(page.getByRole("button", { name: /safari video/ })).toHaveCount(0);
   });
 
-  test("the poster remains when autoplay is unavailable, until the visitor presses Play", async ({ page }) => {
+  test("the poster remains when autoplay is unavailable", async ({ page }) => {
     await page.addInitScript(() => {
-      // Suppress automatic start while keeping a user-initiated play request available.
+      // Simulate a browser that does not start the video automatically.
       const observer = new MutationObserver(() => {
         const video = document.querySelector<HTMLVideoElement>(".home-hero video[autoplay]");
         if (video) video.autoplay = false;
@@ -195,7 +200,5 @@ test.describe("configured mobile footage", () => {
     await expect(video).toHaveJSProperty("paused", true);
     await expect(video).toHaveCSS("opacity", "0");
     await expect(page.locator(".home-hero picture img")).toBeVisible();
-    await page.getByRole("button", { name: "Play safari video" }).click();
-    await expect(video).toHaveCSS("opacity", "1");
   });
 });

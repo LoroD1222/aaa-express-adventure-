@@ -24,6 +24,7 @@ export function Hero({
   parent,
   size = "standard",
   image,
+  imageAlt = "",
   eyebrow,
   pretitle,
   children,
@@ -36,6 +37,7 @@ export function Hero({
   parent?: [string, string];
   size?: string;
   image?: string;
+  imageAlt?: string;
   eyebrow?: string;
   pretitle?: ReactNode;
   children?: ReactNode;
@@ -50,7 +52,7 @@ export function Hero({
         <div className="page-hero-media">
           <Photo
             src={image || asset(node, "imgHeroImage")}
-            alt=""
+            alt={imageAlt}
             sizes="100vw"
             eager
           />

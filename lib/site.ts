@@ -1,5 +1,8 @@
 import publishedTrips from "./live-trips.json" with { type: "json" };
-import { tripCoverPhotos } from "./itinerary-photos";
+import tripPhotographyCovers from "./itinerary-photography-covers.json" with { type: "json" };
+import { tripCoverPhotos, type ItineraryPhoto } from "./itinerary-photos";
+
+const itineraryCovers: Partial<Record<string, ItineraryPhoto>> = tripPhotographyCovers;
 
 export const origin = "https://www.aaaexpressadventure.com";
 export const company = "AAA Express Adventure Ltd";
@@ -381,7 +384,7 @@ export const trips: Trip[] = [
   }),
   ...additionalTrips,
 ].map((trip) => {
-  const cover = tripCoverPhotos[trip.slug];
+  const cover = itineraryCovers[trip.slug] ?? tripCoverPhotos[trip.slug];
   if (cover) return { ...trip, image: cover.src, alt: cover.alt };
   if (trip.image || originalTripSlugs.has(trip.slug)) return trip;
   const destination = destinations.find(({ slug }) => slug === trip.parks[0]);

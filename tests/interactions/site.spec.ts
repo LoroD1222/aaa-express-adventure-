@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { inquirySchema, inquiryText } from "../../lib/inquiry";
 import { riverTrip, tripPath, trips } from "../../lib/site";
 import { figmaRoutes } from "../../lib/routes";
 import { advanceInquiry } from "./inquiry-steps";
@@ -41,21 +42,30 @@ test("mobile drawer, submenu and navigation", async ({ page }) => {
   ).toHaveAttribute("aria-pressed", "true");
 });
 
-test("trip planner updates route, trip size, budget and inquiry prefill", async ({
+test("the trip planner carries its choices through the inquiry to the email", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const planner = page.locator(".planner");
+  await planner.getByRole("button", { name: /Ngorongoro/ }).click();
   await planner.getByRole("button", { name: "Tarangire", exact: true }).click();
+  await planner.getByRole("button", { name: "Zanzibar", exact: true }).click();
   await expect(
     planner.getByRole("button", { name: /Tarangire/ }),
   ).toHaveAttribute("aria-pressed", "true");
   await planner.getByRole("button", { name: "Increase days" }).click();
   await planner.getByRole("button", { name: "Increase travellers" }).click();
   await planner.getByRole("button", { name: "Luxury", exact: true }).click();
+  const month = planner.getByLabel("Travel month", { exact: true });
+  const nextYear = Number((await month.inputValue()).slice(0, 4)) + 1;
+  await month.fill(nextYear + "-02");
   await planner.getByRole("link", { name: "Get free quote" }).click();
   await advanceInquiry(page, 2);
   await expect(page.getByRole("spinbutton", { name: "Adults", exact: true })).toHaveValue("3");
+  await advanceInquiry(page, 3);
+  const months = page.getByRole("group", { name: "Travel month", exact: true });
+  await expect(months.getByRole("button", { name: "February", exact: true })).toHaveAttribute("aria-pressed", "true");
   await advanceInquiry(page, 4);
   await expect(page.getByLabel("Number of days")).toHaveValue("5");
   await advanceInquiry(page, 5);
@@ -63,7 +73,41 @@ test("trip planner updates route, trip size, budget and inquiry prefill", async 
     page.getByRole("button", { name: "Luxury", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   await advanceInquiry(page, 7);
-  await expect(page.getByRole("textbox", { name: "Trip notes", exact: true })).toHaveValue(/Tarangire/);
+  const destinations = "Serengeti, Tarangire, Zanzibar";
+  const notes = "Please include a beach stay.";
+  await expect(page.getByRole("textbox", { name: "Destinations", exact: true })).toHaveValue(destinations);
+  await page.getByRole("textbox", { name: "Trip notes", exact: true }).fill(notes);
+  await advanceInquiry(page, 8);
+
+  const review = page.locator(".inquiry-review");
+  await expect(review).toContainText(destinations);
+  await expect(review).toContainText("February " + nextYear);
+  await review.getByRole("button", { name: "Edit travel dates" }).click();
+  await months.getByRole("button", { name: "March", exact: true }).click();
+  await page.getByRole("button", { name: "Review answers" }).click();
+  await expect(review).toContainText("March " + nextYear);
+
+  await page.getByLabel(/^Full name/).fill("Playwright Test");
+  await page.getByLabel(/^Email/).fill("traveller@example.com");
+  await page.getByLabel(/^Country/).fill("Tanzania");
+  await page.getByRole("checkbox").check();
+  await page.route("**/api/inquiry", (route) => route.fulfill({ status: 201, json: { sent: true } }));
+  const response = page.waitForResponse("**/api/inquiry");
+  await page.getByRole("button", { name: "Send my inquiry" }).click();
+  const inquiry = inquirySchema.parse((await response).request().postDataJSON());
+  expect(inquiry).toMatchObject({ destinations, days: 5, adults: 3, lodge: "Luxury", message: notes });
+  const emailText = inquiryText(inquiry);
+  expect(emailText.split("\n")).toEqual(expect.arrayContaining([
+    "Destinations: " + destinations,
+    "Travel timing: March " + nextYear,
+    "Days: 5",
+    "Adults: 3",
+    "Accommodation: Luxury",
+    notes,
+  ]));
+  expect(emailText).not.toContain("February");
+  expect(emailText).not.toContain("Flexible");
+  await expect(page.getByRole("status")).toContainText("Your inquiry was sent");
 });
 
 test("catalog filters, sorts, and opens a catalog trip", async ({ page }) => {

@@ -3,10 +3,12 @@ import { expect, test } from "@playwright/test";
 test("the safari map, route list and day panels share a selected stop", async ({ page }) => {
   await page.goto("/safaris/tarangire-serengeti-ngorongoro#itinerary");
   const itinerary = page.locator("#itinerary");
-  const map = itinerary.getByRole("region", { name: "Interactive trip route map" });
-  await expect(itinerary.locator('[data-map-ready="true"]')).toBeVisible();
+  const routeCard = itinerary.locator(".itinerary-route-card");
+  const map = routeCard.getByRole("region", { name: "Interactive trip route map" });
+  await expect(routeCard.locator('[data-map-ready="true"]')).toBeVisible();
+  await expect(itinerary.getByRole("dialog")).toHaveCount(0);
   await expect(map.locator(".itinerary-pin")).toHaveCount(4);
-  const stops = itinerary.getByRole("list", { name: "Route stops" });
+  const stops = routeCard.getByRole("list", { name: "Route stops" });
   await expect(stops.getByRole("listitem")).toHaveCount(6);
   await stops.getByRole("button", { name: "Day 2 Serengeti National Park" }).click();
   await expect(map.locator(".leaflet-popup-content strong")).toHaveText("Serengeti National Park");
@@ -31,8 +33,38 @@ test("the safari map, route list and day panels share a selected stop", async ({
   await expect(map.locator(".itinerary-pin.is-active")).toHaveAttribute("aria-label", /Ngorongoro Crater/);
   await map.getByRole("button", { name: /Map stop 1.*Arusha/ }).click();
   await expect(stops.getByRole("button", { name: "Day 1 Arusha" })).toHaveAttribute("aria-pressed", "true");
-  await itinerary.getByRole("button", { name: "Show full route" }).click();
-  await expect(map.locator(".leaflet-popup")).toHaveCount(0);
+  const showFullRoute = routeCard.getByRole("button", { name: "Show full route" });
+  const mapSize = await map.boundingBox();
+  await showFullRoute.press("Enter");
+  const dialog = itinerary.getByRole("dialog", { name: /Tarangire, Serengeti/ });
+  await expect(dialog.getByRole("button", { name: "Close route map" })).toBeFocused();
+  await expect(dialog.locator('[data-map-ready="true"]')).toBeVisible();
+  const fullMap = dialog.getByRole("region", { name: "Interactive trip route map" });
+  const fullStops = dialog.getByRole("list", { name: "Route stops" });
+  const detail = dialog.getByRole("region", { name: "Selected stop" });
+  await expect(fullMap.locator(".itinerary-map-route")).toHaveAttribute("stroke-dasharray", "12 10");
+  await expect(fullMap.locator(".itinerary-pin")).toHaveCount(6);
+  for (const marker of await fullMap.locator(".itinerary-pin").all()) {
+    await expect(marker).toBeInViewport({ ratio: 1 });
+  }
+  await fullStops.getByRole("button", { name: /Day 2 Serengeti National Park/ }).click();
+  const popup = fullMap.locator(".leaflet-popup-content");
+  await expect(popup.locator("strong")).toHaveText("Serengeti National Park");
+  await expect(fullMap.locator(".leaflet-popup")).toBeInViewport({ ratio: 1 });
+  await expect(fullMap.getByRole("button", { name: /Map stop 3: Serengeti/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(detail.getByRole("link", { name: "About the destination" })).toHaveAttribute("href", "/destinations/serengeti");
+  expect((await detail.locator("p").allTextContents()).join(" ").length).toBeGreaterThan((await popup.locator("p").innerText()).length);
+  await fullMap.getByRole("button", { name: "Map stop 6: Arusha, Day 4" }).press("Space");
+  await expect(fullStops.getByRole("button", { name: /Day 4 Arusha/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(detail.getByText("Day 4", { exact: true })).toBeVisible();
+  await dialog.getByRole("button", { name: "Reset view" }).click();
+  await expect(fullMap.locator(".leaflet-popup")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(showFullRoute).toBeFocused();
+  expect((await map.boundingBox())?.height).toBe(mapSize?.height);
+  await expect(map.locator(".itinerary-pin")).toHaveCount(4);
+  await expect(stops.getByRole("button", { name: "Day 1 Arusha" })).toHaveAttribute("aria-pressed", "true");
   await expect(itinerary.getByRole("link", { name: "Request a quote" })).toHaveAttribute("href", "/inquiry?trip=tarangire-serengeti-ngorongoro");
 });
 
@@ -44,6 +76,7 @@ test("published stays display matched photos or the available accommodation text
   await expect(firstStay.getByText("Farm of Dreams Lodge", { exact: true })).toBeVisible();
   const cover = firstStay.getByRole("img", { name: "Farm of Dreams Lodge", exact: true });
   await expect(cover).toBeVisible();
+  await cover.scrollIntoViewIfNeeded();
   await expect.poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   await firstStay.getByRole("button", { name: "Next photo", exact: true }).click();
   await expect(firstStay.getByRole("img", { name: "Pool at Farm of Dreams Lodge" })).toBeVisible();
@@ -57,14 +90,15 @@ test("published stays display matched photos or the available accommodation text
 test("day trips use the matching activity or park photo", async ({ page }) => {
   const trips = [
     ["materuni-day-trip", "Materuni Falls cascading through green forest"],
-    ["chemka-hot-springs-day-trip", "Turquoise water at Chemka Hot Springs"],
-    ["nyerere-fly-in-day-trip", "Elephants at the water's edge in the Nyerere and Selous area"],
+    ["chemka-hot-springs-day-trip", /Chemka|Kikuletwa/i],
+    ["nyerere-fly-in-day-trip", /Nyerere|Selous|Rufiji/i],
     ["arusha-coffee-plantation-tour", "Ripening coffee cherries on a branch"],
   ] as const;
   for (const [slug, alt] of trips) {
     await page.goto("/safaris/" + slug + "#itinerary");
-    const photo = page.locator(".itinerary-day-photo").getByRole("img", { name: alt, exact: true });
+    const photo = page.locator(".itinerary-day-photo").getByRole("img", { name: alt });
     await expect(photo).toBeVisible();
+    await photo.scrollIntoViewIfNeeded();
     await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   }
 });
@@ -76,8 +110,9 @@ test.describe("touch route map", () => {
     await page.route("https://tile.openstreetmap.org/**", (route) => route.abort("failed"));
     await page.goto("/safaris/kilimanjaro-machame#itinerary");
     const itinerary = page.locator("#itinerary");
-    const map = itinerary.getByRole("region", { name: "Interactive trip route map" });
-    await expect(itinerary.locator('[data-map-ready="true"][data-local-map="true"]')).toBeVisible();
+    const routeCard = itinerary.locator(".itinerary-route-card");
+    const map = routeCard.getByRole("region", { name: "Interactive trip route map" });
+    await expect(routeCard.locator('[data-map-ready="true"][data-local-map="true"]')).toBeVisible();
     await expect(map.locator(".leaflet-local-geography-pane path").first()).toBeAttached();
     await expect(map.locator(".itinerary-pin")).toHaveCount(9);
 
@@ -93,6 +128,17 @@ test.describe("touch route map", () => {
     await itinerary.getByRole("button", { name: "Day 6 Uhuru Peak" }).tap();
     await map.getByRole("button", { name: /Explore this stop/ }).tap();
     await expect(itinerary.locator('[data-itinerary-day="6"]')).toHaveJSProperty("open", true);
+    await routeCard.getByRole("button", { name: "Show full route" }).tap();
+    const dialog = itinerary.getByRole("dialog");
+    await expect(dialog.locator('[data-map-ready="true"][data-local-map="true"]')).toBeVisible();
+    const fullMap = dialog.getByRole("region", { name: "Interactive trip route map" });
+    const mapBox = (await fullMap.boundingBox())!;
+    const sidebarBox = (await dialog.getByRole("list", { name: "Route stops" }).boundingBox())!;
+    expect(sidebarBox.y).toBeGreaterThan(mapBox.y + mapBox.height);
+    await expect(dialog).toBeInViewport({ ratio: 1 });
+    await dialog.getByRole("button", { name: "Close route map" }).tap();
+    await expect(dialog).toBeHidden();
+    await expect(routeCard.getByRole("button", { name: "Show full route" })).toBeFocused();
     await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 390);
   });
 });

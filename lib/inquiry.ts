@@ -14,6 +14,7 @@ export const partyTypes = ["Solo", "Couple", "Family", "Group"] as const;
 export const contactMethods = ["Email", "WhatsApp"] as const;
 export const climbStyles = ["Group climb", "Private climb", "Not sure yet"] as const;
 export const budgetRanges = ["Under $2,500", "$2,500–$4,000", "$4,000–$6,000", "$6,000+"] as const;
+export const destinationsMaxLength = 180;
 const optionalDate = z.string().check(
   z.refine(
     (value) => !value || (Boolean(parseBookingDay(value)) && value >= todayInArusha()),
@@ -49,6 +50,9 @@ export const inquirySchema = z.object({
     .max(30, "Choose up to 30 adults."),
   children: z.number().int().min(0).max(30),
   lodge: z.enum(lodgeTypes, { error: "Choose an accommodation budget." }),
+  destinations: z.string().trim().max(destinationsMaxLength)
+    .refine((value) => !/[\r\n]/.test(value), "Enter destinations on one line.")
+    .optional(),
   message: z
     .string()
     .trim()
@@ -83,15 +87,17 @@ export const inquirySchema = z.object({
 });
 export type Inquiry = z.infer<typeof inquirySchema>;
 export type Prefill = Partial<
-  Pick<Inquiry, "type" | "days" | "adults" | "lodge" | "message">
+  Pick<Inquiry, "type" | "days" | "adults" | "lodge" | "destinations" | "message">
 >;
 
 export function inquiryText(input: Inquiry) {
   const planning = input.planning;
+  const travelDates = input.arrival
+    ? "Arrival date: " + input.arrival
+    : "Travel timing: " + (planning?.timing || "Flexible");
   const details = planning ? [
     "Experiences: " + planning.experiences.join(", "),
     planning.party && "Travel group: " + planning.party,
-    planning.timing && "Travel timing: " + planning.timing,
     planning.departure && "Departure date: " + planning.departure,
     planning.flexibility !== undefined && "Date flexibility: " + (planning.flexibility ? "±" + planning.flexibility + " days" : "Exact dates"),
     planning.durations.length > 0 && "Days by experience: " + planning.durations.map(({ experience, days }) => experience + " " + days).join(", "),
@@ -108,7 +114,8 @@ export function inquiryText(input: Inquiry) {
     "Phone / WhatsApp: " + (input.phone || "Not provided"),
     "Country: " + input.country,
     "Trip type: " + input.type,
-    "Arrival date: " + (input.arrival || "Flexible"),
+    ...(input.destinations ? ["Destinations: " + input.destinations] : []),
+    travelDates,
     "Days: " + input.days,
     "Adults: " + input.adults,
     "Children: " + input.children,

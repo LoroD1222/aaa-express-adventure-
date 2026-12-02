@@ -46,44 +46,6 @@
   pointer-events: auto;
 }
 
-.home-hero-playback {
-  position: absolute;
-  z-index: 3;
-  inset: 17px 73px auto auto;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid #ffffff80;
-  border-radius: 50%;
-  background: #16201ad6;
-  color: var(--white);
-  pointer-events: auto;
-}
-
-.home-hero-playback > span {
-  width: 0;
-  height: 0;
-  margin-left: 3px;
-  border-block: 6px solid transparent;
-  border-left: 9px solid currentColor;
-}
-
-.home-hero-playback[data-playing="true"] > span {
-  width: 12px;
-  height: 13px;
-  margin: 0;
-  border: 0;
-  border-inline: 3px solid currentColor;
-}
-
-@media (min-width: 661px) and (max-width: 700px) {
-  .home-hero-playback {
-    inset: 24px 84px auto auto;
-  }
-}
-
 .home-hero-line,
 .home-hero-line > span {
   display: block;
@@ -147,16 +109,20 @@
 
   .home-hero-copy > .eyebrow,
   .home-hero .hero-proof,
-  .home-hero .migration,
-  .home-hero-copy .action.secondary,
-  .home-hero-playback {
+  .home-hero-copy .action.secondary {
     animation: home-hero-fade .65s 1.75s ease-out backwards;
   }
 
   .home-hero-copy > .eyebrow { animation-delay: 1.55s; }
-  .home-hero .migration { animation-delay: 2s; }
   .home-hero-copy .action.secondary { animation-delay: 3.35s; }
-  .home-hero-playback { animation-delay: .9s; }
+
+  .home-hero .migration {
+    animation: home-hero-fade-up .85s 2.55s cubic-bezier(.22, .68, .3, 1) backwards;
+  }
+
+  .home-hero .migration-seasons .active::before {
+    animation: home-hero-season-fill .6s 2.95s ease-out backwards;
+  }
 
   .home-hero-primary::before {
     animation: home-hero-pill-open .95s 2.9s cubic-bezier(.45, 0, .25, 1) backwards;
@@ -178,8 +144,9 @@
   .home-hero:is([data-hero-settled], :has(:focus-visible, .mobile-menu[open], .nav-item[data-open="true"])) :is(
     .hero-frame, .home-hero-media, .site-header, .home-hero-line > span, .home-hero-lead,
     .home-hero-copy > .eyebrow, .hero-proof, .migration, .home-hero-copy .action.secondary,
-    .home-hero-playback, .home-hero-label, .home-hero-primary .arrow
+    .home-hero-label, .home-hero-primary .arrow
   ),
+  .home-hero:is([data-hero-settled], :has(:focus-visible, .mobile-menu[open], .nav-item[data-open="true"])) .migration-seasons .active::before,
   .home-hero:is([data-hero-settled], :has(:focus-visible, .mobile-menu[open], .nav-item[data-open="true"])) .home-hero-primary::before {
     animation: none;
   }
@@ -231,6 +198,11 @@
 @keyframes home-hero-fade-up {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes home-hero-season-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 @keyframes home-hero-pill-open {
