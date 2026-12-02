@@ -1,0 +1,399 @@
+.itinerary-layout {
+  display: grid;
+  grid-template-columns: minmax(290px, 360px) minmax(0, 1fr);
+  gap: clamp(24px, 3.2vw, 48px);
+  align-items: start;
+}
+
+.itinerary-aside,
+.itinerary-list,
+.itinerary-quote {
+  display: grid;
+  gap: 14px;
+}
+
+.itinerary-route-card,
+.itinerary-list details {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.itinerary-route-card h3 {
+  padding: 18px 20px 16px;
+}
+
+.itinerary-map-shell {
+  position: relative;
+  isolation: isolate;
+  background: var(--sand);
+}
+
+.itinerary-map-canvas {
+  height: clamp(270px, 24vw, 360px);
+  background: color-mix(in srgb, var(--cream), var(--sage) 18%);
+}
+
+.itinerary-map-reset {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 700;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--pill);
+  color: var(--forest);
+  background: var(--white);
+  font-size: 12px;
+  font-weight: 650;
+  box-shadow: var(--shadow);
+}
+
+.itinerary-map-reset:hover,
+.itinerary-stays button:hover,
+.itinerary-meal:hover {
+  background: var(--sand);
+}
+
+.itinerary-map-unavailable {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 20px;
+  text-align: center;
+  color: var(--forest);
+  pointer-events: none;
+}
+
+.itinerary-pin {
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  color: var(--white);
+  background: var(--forest);
+  box-shadow: 0 2px 6px #16201a50;
+  font-weight: 700;
+}
+
+.itinerary-pin span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.itinerary-pin.is-active {
+  color: var(--forest);
+  background: var(--white);
+  border-color: var(--forest);
+  box-shadow: 0 0 0 3px #1f4d2e30;
+}
+
+.itinerary-map-canvas .leaflet-control-zoom a {
+  color: var(--forest);
+}
+
+.itinerary-map-canvas .leaflet-popup-content {
+  color: var(--ink);
+  font: 13px/1.5 Inter, Arial, sans-serif;
+}
+
+.itinerary-map-canvas .leaflet-popup-content p {
+  margin: 5px 0 10px;
+}
+
+.itinerary-map-canvas .leaflet-popup-content button,
+.itinerary-text-button {
+  color: var(--forest);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-weight: 650;
+  min-height: 30px;
+}
+
+.itinerary-route-list {
+  padding: 14px 16px 16px;
+}
+
+.itinerary-map-note {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.itinerary-route-list ol {
+  display: grid;
+  gap: 4px;
+  overflow: auto;
+  max-height: 245px;
+  list-style: none;
+  padding: 3px;
+  margin: -3px;
+}
+
+.itinerary-stop {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: start;
+  gap: 10px;
+  min-height: 54px;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--ink);
+  background: transparent;
+}
+
+.itinerary-stop:hover,
+.itinerary-stop[aria-pressed="true"] {
+  background: var(--cream);
+  border-color: var(--border);
+}
+
+.itinerary-stop-number {
+  display: grid;
+  flex: 0 0 30px;
+  aspect-ratio: 1;
+  place-items: center;
+  background: var(--sand);
+  color: var(--forest);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.itinerary-stop[aria-pressed="true"] .itinerary-stop-number {
+  color: var(--white);
+  background: var(--forest);
+}
+
+.itinerary-stop strong,
+.itinerary-stop small {
+  display: block;
+  line-height: 1.35;
+}
+
+.itinerary-stop strong {
+  font-size: 14px;
+}
+
+.itinerary-stop small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.itinerary-stop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.itinerary-stop-actions a {
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.itinerary-text-button:hover,
+.itinerary-map-canvas .leaflet-popup-content button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.itinerary-quote {
+  padding: 22px;
+  border-radius: var(--radius);
+  background: var(--forest);
+  color: var(--white);
+}
+
+.itinerary-plan-icon {
+  width: 38px;
+  height: 38px;
+}
+
+.itinerary-quote p {
+  color: var(--cream);
+  line-height: 1.6;
+}
+
+.itinerary-quote .action {
+  min-height: 44px;
+}
+
+.itinerary-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.itinerary-toolbar p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.itinerary-list details {
+  scroll-margin-top: 145px;
+}
+
+.itinerary-list summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  list-style: none;
+  cursor: pointer;
+  min-height: 72px;
+  gap: 12px;
+  padding: 14px clamp(12px, 1.7vw, 22px);
+  font: 600 clamp(17px, 1.65vw, 24px)/1.2 Fraunces, Georgia, serif;
+}
+
+.itinerary-list summary small {
+  background: var(--sand);
+  color: var(--forest);
+  border-radius: var(--pill);
+  padding: 6px 11px;
+  white-space: nowrap;
+  font: 650 12px/1.4 Inter, Arial, sans-serif;
+}
+
+.itinerary-list details[open] summary small {
+  color: var(--white);
+  background: var(--forest);
+}
+
+.itinerary-chevron {
+  transition: transform 180ms ease;
+}
+
+.itinerary-list details[open] .itinerary-chevron {
+  transform: rotate(180deg);
+}
+
+.itinerary-day {
+  display: grid;
+  gap: 18px;
+  padding: 2px clamp(12px, 1.7vw, 22px) 22px;
+}
+
+.itinerary-day-photo {
+  position: relative;
+  aspect-ratio: 2.55;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--sand);
+}
+
+.itinerary-day-photo img {
+  object-fit: cover;
+}
+
+.itinerary-day p {
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.itinerary-day h4 {
+  margin: 0 0 5px;
+  color: var(--forest);
+  font-size: 14px;
+}
+
+.itinerary-accommodation {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--cream);
+}
+
+.itinerary-day-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.itinerary-day-meta h4,
+.itinerary-meal,
+.itinerary-stays button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.itinerary-day-meta h4 {
+  margin: 0;
+}
+
+.itinerary-meal,
+.itinerary-stays button {
+  padding: 7px 10px;
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-radius: var(--pill);
+  color: var(--forest);
+  background: var(--white);
+  text-align: start;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.itinerary-stays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.itinerary-stays button[aria-pressed="true"] {
+  border-color: var(--forest);
+  background: var(--sand);
+}
+
+.itinerary-meal-note,
+.itinerary-stay-description {
+  font-size: 13px;
+}
+
+.itinerary-stay-description {
+  flex-basis: 100%;
+}
+
+@media (min-width: 861px) and (min-height: 860px) {
+  .itinerary-aside {
+    position: sticky;
+    top: 130px;
+  }
+
+  .itinerary-route-list ol {
+    max-height: 182px;
+  }
+}
+
+@media (max-width: 860px) {
+  .itinerary-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .itinerary-route-list ol {
+    max-height: 150px;
+  }
+
+  .itinerary-day-photo {
+    aspect-ratio: 1.9;
+  }
+}

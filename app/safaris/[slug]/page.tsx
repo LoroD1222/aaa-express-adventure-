@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import "./itinerary.css";
 import { Gallery } from "@/components/gallery";
 import { Itinerary } from "@/components/itinerary";
 import { ReviewList, TripCarousel } from "@/components/catalog";
@@ -11,6 +12,7 @@ import {
   Photo,
   Promo,
 } from "@/components/ui";
+import { tripItinerary } from "@/lib/itinerary";
 import { BreadcrumbSchema, JsonLd, seo } from "@/lib/seo";
 import {
   asset,
@@ -21,6 +23,7 @@ import {
   tripImage,
   tripPath,
   trips,
+  whatsapp,
 } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -180,7 +183,11 @@ export default async function TripPage({ params }: Props) {
             : [t.activity, t.stay, t.type, t.days + " days"]
         }
       />
-      <Itinerary trip={t} detail={detail} />
+      <Itinerary
+        quoteHref={href}
+        whatsappHref={whatsapp("Hello AAA Express Adventure, please tell me more about " + t.title + ".")}
+        plan={tripItinerary(t)}
+      />
       <section id="inclusions" className="section" data-section="inclusions">
         <div className="wrap split inclusions-layout">
           <div className="copy">
