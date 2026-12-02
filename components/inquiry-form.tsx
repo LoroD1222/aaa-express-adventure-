@@ -1,9 +1,10 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  budgetRanges,
   climbStyles,
   contactMethods,
   inquirySchema,
@@ -70,17 +71,64 @@ function TravellerCount({
 const steps = [
   "Experiences", "Travelers", "Travel dates", "Trip length", "Accommodation", "Budget", "Trip notes", "Review and send",
 ] as const;
+const questions = [
+  "What would you like to experience?",
+  "Travelers",
+  "When are you planning to travel?",
+  "How much time would you like?",
+  "Choose your accommodation",
+  "What’s your budget per person?",
+  "Tell us about your ideal trip",
+  "Review and send",
+] as const;
 const finalStep = steps.length - 1;
-const durationChoices: Partial<Record<Inquiry["type"], readonly string[]>> = {
-  "Wildlife safari": ["2–3 days", "4–6 days", "7–9 days", "10+ days"],
-  "Kilimanjaro trek": ["5 days", "6 days", "7 days", "8 days"],
-  "Beach holiday": ["2–5 days", "6–9 days", "10+ days"],
+type ChoiceCard = { value: string; detail?: string };
+const durationChoices: Partial<Record<Inquiry["type"], {
+  image: string;
+  choices: readonly (ChoiceCard & { days: number })[];
+}>> = {
+  "Wildlife safari": { image: "line-safari", choices: [
+    { value: "2–3 days", days: 2, detail: "A short safari" },
+    { value: "4–6 days", days: 4, detail: "Explore the highlights" },
+    { value: "7–9 days", days: 7, detail: "More time in the parks" },
+    { value: "10+ days", days: 10, detail: "An extended safari" },
+  ] },
+  "Kilimanjaro trek": { image: "line-mountain", choices: [
+    { value: "5 days", days: 5, detail: "A shorter trek" },
+    { value: "6 days", days: 6, detail: "An extra day on the mountain" },
+    { value: "7 days", days: 7, detail: "More time to acclimatize" },
+    { value: "8 days", days: 8, detail: "A longer trek" },
+  ] },
+  "Beach holiday": { image: "line-beach", choices: [
+    { value: "2–5 days", days: 2, detail: "A short beach stay" },
+    { value: "6–9 days", days: 6, detail: "Take time to unwind" },
+    { value: "10+ days", days: 10, detail: "A longer island stay" },
+  ] },
+  "Cultural tour": { image: "line-compass", choices: [
+    { value: "1 day", days: 1, detail: "A day out" },
+    { value: "2–5 days", days: 2, detail: "Explore at an easy pace" },
+    { value: "6+ days", days: 6, detail: "Make time for more stops" },
+  ] },
+  "Day trip": { image: "line-compass", choices: [
+    { value: "1 day", days: 1, detail: "A full day to explore" },
+  ] },
 };
-const durationArt: Partial<Record<Inquiry["type"], string>> = {
-  "Wildlife safari": "line-safari",
-  "Kilimanjaro trek": "line-mountain",
-  "Beach holiday": "line-beach",
+const accommodationDetails: Record<Inquiry["lodge"], string> = {
+  Budget: "Simple camps and stays",
+  "Mid-range": "Comfortable lodges and camps",
+  Luxury: "Premium lodges and camps",
 };
+const monthNames = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" });
+const calendarMonths = Array.from({ length: 12 }, (_, month) =>
+  monthNames.format(new Date(Date.UTC(2000, month, 1))),
+);
+const flexibilityChoices = ["Exact dates", "± 1 day", "± 2 days", "± 3 days", "± 7 days"] as const;
+const flexibilityDays = [0, 1, 2, 3, 7];
+const callingCodes = [
+  ["Tanzania", "+255"], ["Kenya", "+254"], ["US / Canada", "+1"], ["UK", "+44"],
+  ["France", "+33"], ["Germany", "+49"], ["Netherlands", "+31"], ["Italy", "+39"],
+  ["Spain", "+34"], ["South Africa", "+27"], ["Australia", "+61"], ["India", "+91"],
+] as const;
 const featuredExperiences = [
   ["Wildlife safari", ["safari.jpg"]],
   ["Kilimanjaro trek", ["kilimanjaro.jpg"]],
@@ -94,11 +142,11 @@ const travelerPhotos = {
   Group: ["group.jpg", "50% 52%"],
 } as const;
 const knownFieldSteps: Record<string, number> = {
-  type: 0, adults: 1, children: 1, arrival: 2, departure: 2, days: 3, lodge: 4, message: 6,
+  type: 0, adults: 1, children: 1, timing: 2, arrival: 2, departure: 2, days: 3, lodge: 4, message: 6,
 };
 
 type Planning = NonNullable<Inquiry["planning"]>;
-type Timing = "Flexible" | "Specific dates" | "Year in mind";
+type BudgetChoice = (typeof budgetRanges)[number] | "Enter an amount" | "Not sure yet";
 
 function InquiryPhotoOption({
   label, photo: [file, position], selected, onClick, expanded, controls,
@@ -132,18 +180,18 @@ function InquiryPhotoOption({
 }
 
 function InquiryOptions<T extends string>({
-  label, options, selected, onSelect, lodges = false, describedBy,
+  label, options, selected, onSelect, describedBy, disabledOptions,
 }: {
   label: string;
   options: readonly T[];
   selected?: T | readonly T[];
   onSelect: (value: T) => void;
-  lodges?: boolean;
   describedBy?: string;
+  disabledOptions?: readonly T[];
 }) {
   return (
     <div
-      className={lodges ? "lodge-pills inquiry-lodges" : "filters"}
+      className="inquiry-options"
       role="group"
       aria-label={label}
       aria-describedby={describedBy}
@@ -152,13 +200,42 @@ function InquiryOptions<T extends string>({
         <button
           key={option}
           type="button"
-          className={lodges ? undefined : "pill-button"}
           aria-pressed={Array.isArray(selected) ? selected.includes(option) : selected === option}
+          disabled={disabledOptions?.includes(option)}
           onClick={() => onSelect(option)}
         >
           {option}
         </button>
       ))}
+    </div>
+  );
+}
+
+function InquiryChoiceCards<T extends string>({
+  label, options, selected, onSelect, image,
+}: {
+  label: string;
+  options: readonly (ChoiceCard & { value: T })[];
+  selected?: T;
+  onSelect: (value: T) => void;
+  image?: string;
+}) {
+  const groupId = useId();
+  return (
+    <div className="inquiry-choice-cards" role="group" aria-label={label}>
+      {options.map(({ value, detail }, index) => {
+        const id = groupId + "-" + index;
+        return (
+          <button key={value} type="button" aria-pressed={selected === value}
+            aria-labelledby={id} aria-describedby={detail ? id + "-detail" : undefined}
+            onClick={() => onSelect(value)}
+          >
+            {image && <Image src={"/inquiry/" + image + ".svg"} alt="" width={84} height={56} />}
+            <strong id={id}>{value}</strong>
+            {detail && <span id={id + "-detail"}>{detail}</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -172,6 +249,9 @@ export function InquiryForm({
   today: string;
   preferredMonth?: string;
 }) {
+  const year = Number(today.slice(0, 4));
+  const yearOptions = [year, year + 1, year + 2].map(String);
+  const preferredYear = preferredMonth?.slice(0, 4);
   const [step, setStep] = useState(0);
   const [editFromReview, setEditFromReview] = useState(false);
   const [experiences, setExperiences] = useState<Inquiry["type"][]>([initial.type || "Wildlife safari"]);
@@ -182,13 +262,18 @@ export function InquiryForm({
   const [party, setParty] = useState<Planning["party"]>();
   const [adults, setAdults] = useState(String(initial.adults || 2));
   const [children, setChildren] = useState("0");
-  const [timing, setTiming] = useState<Timing>("Flexible");
-  const [travelYear, setTravelYear] = useState(Number(today.slice(0, 4)));
+  const [timing, setTiming] = useState(preferredYear
+    ? (yearOptions.includes(preferredYear) ? preferredYear : "Other year")
+    : "Flexible");
+  const [otherYear, setOtherYear] = useState(preferredYear || String(year + 3));
+  const [travelMonth, setTravelMonth] = useState(preferredMonth || "");
   const [arrival, setArrival] = useState("");
   const [departure, setDeparture] = useState("");
   const [flexibility, setFlexibility] = useState(0);
   const [durations, setDurations] = useState<Partial<Record<Inquiry["type"], string>>>({});
+  const [exactDays, setExactDays] = useState(initial.days === undefined ? undefined : String(initial.days));
   const [climb, setClimb] = useState<Planning["climb"]>();
+  const [budgetChoice, setBudgetChoice] = useState<BudgetChoice>();
   const [contact, setContact] = useState<Planning["contact"]>("Email");
   const [review, setReview] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -198,9 +283,18 @@ export function InquiryForm({
   const form = useRef<HTMLFormElement>(null);
   const focusHeading = useRef(false);
   const inFlight = useRef(false);
-  const year = Number(today.slice(0, 4));
   const hasClimb = experiences.includes("Kilimanjaro trek");
   const dateIsSpecific = timing === "Specific dates";
+  const selectedYear = timing === "Other year" ? otherYear : timing;
+  const isMonthChoice = timing !== "Specific dates" && timing !== "Flexible";
+  const currentMonth = today.slice(0, 7);
+  const monthIsSelected = travelMonth.startsWith(selectedYear + "-") && travelMonth >= currentMonth;
+  const monthLabel = monthIsSelected ? calendarMonths[Number(travelMonth.slice(5)) - 1] : undefined;
+  const dateMonth = (monthIndex: number) => selectedYear + "-" + String(monthIndex + 1).padStart(2, "0");
+  const estimatedDays = experiences.reduce((total, experience) => {
+    const duration = durationChoices[experience]?.choices.find((option) => option.value === durations[experience]);
+    return total + (duration?.days ?? 0);
+  }, 0);
   const succeeded = feedback?.kind === "success";
 
   useLayoutEffect(() => {
@@ -213,6 +307,12 @@ export function InquiryForm({
     focusHeading.current = true;
     setFeedback(undefined);
     setStep(destination);
+  }
+
+  function clearTimingError() {
+    if (!errors.timing) return;
+    setErrors((previous) => ({ ...previous, timing: undefined }));
+    setFeedback(undefined);
   }
 
   function toggleExperience(experience: Inquiry["type"]) {
@@ -246,7 +346,7 @@ export function InquiryForm({
     return {
       experiences,
       party,
-      timing: timing === "Year in mind" ? String(travelYear) : timing === "Flexible" && preferredMonth ? "Around " + preferredMonth : timing,
+      timing: monthLabel && isMonthChoice ? monthLabel + " " + selectedYear : timing,
       departure: dateIsSpecific ? departure : "",
       flexibility: dateIsSpecific ? flexibility : undefined,
       durations: experiences.flatMap((experience) => {
@@ -254,7 +354,8 @@ export function InquiryForm({
         return days ? [{ experience, days }] : [];
       }),
       climb: hasClimb ? climb : undefined,
-      budget: budget ? Number(budget) : undefined,
+      budget: budgetChoice === "Enter an amount" && budget ? Number(budget) : undefined,
+      budgetRange: budgetChoice !== "Enter an amount" && budgetChoice !== "Not sure yet" ? budgetChoice : undefined,
       contact,
     };
   }
@@ -270,7 +371,9 @@ export function InquiryForm({
       dates,
       String(data.get("days")) + " days" + (planning.durations.length ? " · " + planning.durations.map(({ experience, days }) => experience + " " + days).join(", ") : ""),
       [lodge, planning.climb].filter(Boolean).join(" · "),
-      planning.budget ? new Intl.NumberFormat("en", { style: "currency", currency: "USD", currencyDisplay: "code", maximumFractionDigits: 2 }).format(planning.budget) + " per person" : "Not decided",
+      planning.budget
+        ? new Intl.NumberFormat("en", { style: "currency", currency: "USD", currencyDisplay: "code", maximumFractionDigits: 2 }).format(planning.budget) + " per person"
+        : planning.budgetRange ? planning.budgetRange + " USD per person" : "Not decided",
       String(data.get("message") || "").trim() || "No notes added",
     ]);
   }
@@ -299,6 +402,10 @@ export function InquiryForm({
         showErrors({ type: ["Choose at least one experience or select Not sure yet."] });
         return;
       }
+      if (step === 2 && isMonthChoice && !monthIsSelected) {
+        showErrors({ timing: ["Choose a travel month."] });
+        return;
+      }
       const destination = editFromReview ? finalStep : step + 1;
       if (destination === finalStep) reviewAnswers(data);
       setEditFromReview(false);
@@ -307,8 +414,13 @@ export function InquiryForm({
       return;
     }
     const str = (key: string) => String(data.get(key) || "");
+    const phone = str("phone").trim();
+    const dialCode = str("callingCode");
     const values = {
-      name: str("name"), email: str("email"), phone: str("phone"), country: str("country"),
+      name: [str("givenName").trim(), str("familyName").trim()].filter(Boolean).join(" "),
+      email: str("email"),
+      phone: phone && dialCode && !phone.startsWith("+") ? dialCode + " " + phone : phone,
+      country: str("country"),
       type: experiences[0], arrival: dateIsSpecific ? arrival : "", days: Number(str("days")),
       adults: Number(str("adults")), children: Number(str("children")), lodge, message: str("message"),
       consent: data.has("consent"), website: str("website"), planning: readPlanning(data),
@@ -356,7 +468,7 @@ export function InquiryForm({
     "aria-describedby": errors[name]?.length ? "error-" + name : undefined,
   });
   const title = (index: number) => (
-    <h3 id={"inquiry-step-" + index} data-step-title tabIndex={-1}>{steps[index]}</h3>
+    <h3 id={"inquiry-step-" + index} data-step-title tabIndex={-1}>{questions[index]}</h3>
   );
 
   return (
@@ -372,7 +484,7 @@ export function InquiryForm({
 
       <fieldset hidden={step !== 0} aria-labelledby="inquiry-step-0" className="inquiry-step">
         {title(0)}
-        <p className="muted">Choose the experiences you’d like to include.</p>
+        <p className="muted inquiry-step-intro">Choose the experiences you’d like to include.</p>
         <div
           className="inquiry-photo-options"
           role="group"
@@ -440,23 +552,44 @@ export function InquiryForm({
 
       <fieldset hidden={step !== 2} aria-labelledby="inquiry-step-2" className="inquiry-step">
         {title(2)}
-        {preferredMonth && <p className="muted">Your planner month is {preferredMonth}.</p>}
         <InquiryOptions
-          label="Travel timing" options={["Flexible", "Specific dates", "Year in mind"] as const}
-          selected={timing} onSelect={setTiming}
+          label="Travel timing" options={["Specific dates", ...yearOptions, "Flexible", "Other year"]}
+          selected={timing} onSelect={(value) => {
+            setTiming(value);
+            clearTimingError();
+          }}
         />
-        {timing === "Year in mind" && (
-          <label>Travel year
-            <input type="number" min={year} max={9999} value={travelYear || ""} required onChange={(event) => setTravelYear(Number(event.target.value))} />
+        {timing === "Other year" && (
+          <label className="inquiry-short-field">Travel year
+            <input
+              type="number" min={year} max={9999} value={otherYear} required
+              onChange={(event) => setOtherYear(event.target.value)}
+            />
           </label>
         )}
+        {isMonthChoice && /^\d{4}$/.test(selectedYear) && Number(selectedYear) >= year && (
+          <div className="inquiry-choice-block">
+            <h4>Choose a month</h4>
+            <InquiryOptions
+              label="Travel month" options={calendarMonths}
+              selected={monthLabel}
+              disabledOptions={calendarMonths.filter((_, index) => dateMonth(index) < currentMonth)}
+              describedBy={attributes("timing")["aria-describedby"]}
+              onSelect={(month) => {
+                setTravelMonth(dateMonth(calendarMonths.indexOf(month)));
+                clearTimingError();
+              }}
+            />
+            {fieldError("timing")}
+          </div>
+        )}
         {dateIsSpecific && (
-          <>
+          <div className="inquiry-choice-block">
             <div className="fields-two">
               <div>
                 <BookingCalendar
                   label="Arrival date" mode="date" name="arrival" minimum={today}
-                  preferredMonth={preferredMonth} value={arrival} onChange={setArrival}
+                  preferredMonth={travelMonth || preferredMonth} value={arrival} onChange={setArrival}
                   required
                   invalid={attributes("arrival")["aria-invalid"]}
                   describedBy={attributes("arrival")["aria-describedby"]}
@@ -467,7 +600,7 @@ export function InquiryForm({
                 <BookingCalendar
                   label="Departure date (optional)" mode="date" name="departure"
                   minimum={arrival >= today && arrival.length === 10 ? arrival : today}
-                  preferredMonth={preferredMonth} value={departure} onChange={setDeparture}
+                  preferredMonth={travelMonth || preferredMonth} value={departure} onChange={setDeparture}
                   triggerLabel="Open departure calendar" dialogLabel="Select your departure day"
                   invalid={attributes("departure")["aria-invalid"]}
                   describedBy={attributes("departure")["aria-describedby"]}
@@ -475,111 +608,151 @@ export function InquiryForm({
                 {fieldError("departure")}
               </div>
             </div>
-            <label>Date flexibility
-              <select value={flexibility} onChange={(event) => setFlexibility(Number(event.target.value))}>
-                {[0, 1, 2, 3, 7].map((value) => <option key={value} value={value}>{value ? "± " + value + (value === 1 ? " day" : " days") : "Exact dates"}</option>)}
-              </select>
-            </label>
-          </>
+            <h4>How flexible are your dates?</h4>
+            <InquiryOptions
+              label="Date flexibility" options={flexibilityChoices}
+              selected={flexibilityChoices[flexibilityDays.indexOf(flexibility)]}
+              onSelect={(option) => setFlexibility(flexibilityDays[flexibilityChoices.indexOf(option)])}
+            />
+          </div>
         )}
       </fieldset>
 
       <fieldset hidden={step !== 3} aria-labelledby="inquiry-step-3" className="inquiry-step">
-        <div className="inquiry-illustrated-title">
-          {title(3)}
-          <Image src={"/inquiry/" + (durationArt[experiences[0]] || "line-compass") + ".svg"} alt="" width={84} height={59} />
-        </div>
-        <label>Number of days
-          <input name="days" type="number" min="1" max="60" required defaultValue={initial.days || 4} {...attributes("days")} />
-          {fieldError("days")}
-        </label>
-        {experiences.length > 1 && experiences.map((experience) => {
-          const choices = durationChoices[experience];
-          return choices && (
-            <label key={experience}>
-              <span className="inquiry-illustrated-label">
-                <Image src={"/inquiry/" + (durationArt[experience] || "line-compass") + ".svg"} alt="" width={48} height={34} />
-                {experience} duration
-              </span>
-              <select value={durations[experience] || ""} onChange={(event) => setDurations((values) => ({ ...values, [experience]: event.target.value }))}>
-                <option value="">No preference</option>
-                {choices.map((days) => <option key={days}>{days}</option>)}
-              </select>
-            </label>
+        {title(3)}
+        {experiences.map((experience) => {
+          const duration = durationChoices[experience];
+          if (!duration) return null;
+          return (
+            <div key={experience} className="inquiry-choice-block">
+              <h4>{experience} duration</h4>
+              <InquiryChoiceCards
+                label={experience + " duration"} options={duration.choices}
+                image={duration.image} selected={durations[experience]}
+                onSelect={(value) => setDurations((values) => ({
+                  ...values,
+                  [experience]: values[experience] === value ? undefined : value,
+                }))}
+              />
+            </div>
           );
         })}
+        <label className="inquiry-short-field">Number of days
+          <input
+            name="days" type="number" min="1" max="60" required
+            value={exactDays ?? String(estimatedDays || 4)}
+            onChange={(event) => setExactDays(event.target.value)}
+            {...attributes("days")}
+          />
+          {fieldError("days")}
+        </label>
       </fieldset>
 
       <fieldset hidden={step !== 4} aria-labelledby="inquiry-step-4" className="inquiry-step">
         {title(4)}
-        <InquiryOptions label="Accommodation budget" options={lodgeTypes} selected={lodge} onSelect={setLodge} lodges />
-        {fieldError("lodge")}
         {hasClimb && (
-          <InquiryOptions label="Kilimanjaro climb style" options={climbStyles} selected={climb} onSelect={setClimb} />
+          <div className="inquiry-choice-block">
+            <h4>How would you like to climb Kilimanjaro?</h4>
+            <InquiryOptions label="Kilimanjaro climb style" options={climbStyles} selected={climb} onSelect={setClimb} />
+          </div>
         )}
+        <InquiryChoiceCards
+          label="Accommodation budget"
+          options={lodgeTypes.map((value) => ({ value, detail: accommodationDetails[value] }))}
+          selected={lodge} onSelect={setLodge}
+        />
+        {fieldError("lodge")}
       </fieldset>
 
       <fieldset hidden={step !== 5} aria-labelledby="inquiry-step-5" className="inquiry-step">
         {title(5)}
-        <p className="muted">An estimate helps us plan your trip. Exclude international flights.</p>
-        <label>Budget per person in USD (optional)
-          <input name="budget" type="number" min="1" step="any" inputMode="decimal" placeholder="Enter an estimate" />
+        <p className="muted inquiry-step-intro">Choose a budget in USD, excluding international flights.</p>
+        <InquiryOptions
+          label="Budget per person in USD" options={budgetRanges}
+          selected={budgetChoice === "Enter an amount" || budgetChoice === "Not sure yet" ? undefined : budgetChoice}
+          onSelect={setBudgetChoice}
+        />
+        <InquiryOptions label="Other budget choices" options={["Enter an amount", "Not sure yet"] as const}
+          selected={budgetChoice === "Enter an amount" || budgetChoice === "Not sure yet" ? budgetChoice : undefined}
+          onSelect={setBudgetChoice}
+        />
+        <label className="inquiry-short-field" hidden={budgetChoice !== "Enter an amount"}>
+          Budget per person in USD (optional)
+          <input name="budget" type="number" min="1" step="any" inputMode="decimal"
+            placeholder="Enter an estimate" disabled={budgetChoice !== "Enter an amount"}
+          />
         </label>
       </fieldset>
 
       <fieldset hidden={step !== 6} aria-labelledby="inquiry-step-6" className="inquiry-step">
         {title(6)}
-        <label>
-          <span className="sr-only">Trip notes</span>
+        <p className="muted inquiry-step-intro">Share a place, experience, or occasion you’d like us to plan around.</p>
+        <label className="inquiry-notes-field">
+          Trip notes <span className="muted" aria-hidden="true">(optional)</span>
           <textarea name="message" rows={5} maxLength={2500} placeholder="Tell us what you’d love to see, special occasions, dietary needs…" defaultValue={initial.message} {...attributes("message")} />
           {fieldError("message")}
         </label>
       </fieldset>
 
       <fieldset hidden={step !== finalStep} disabled={busy || succeeded} aria-labelledby="inquiry-step-7" className="inquiry-step">
-        <div className="inquiry-illustrated-title">
-          {title(finalStep)}
-          <Image src="/inquiry/line-safari.svg" alt="" width={66} height={45} />
-        </div>
-        <dl className="inquiry-review" aria-label="Your trip summary">
-          {review.map((answer, index) => (
-            <div key={steps[index]}>
-              <dt>
-                {steps[index]}
-                <button
-                  type="button" className="inquiry-edit"
-                  aria-label={"Edit " + steps[index].toLowerCase()}
-                  onClick={() => {
-                    setEditFromReview(true);
-                    goToStep(index);
-                  }}
-                >
-                  Edit
-                </button>
-              </dt>
-              <dd>{answer}</dd>
-            </div>
-          ))}
-        </dl>
+        {title(finalStep)}
+        <section className="inquiry-summary" aria-labelledby="inquiry-summary-title">
+          <div className="inquiry-summary-heading">
+            <h4 id="inquiry-summary-title">Your trip summary</h4>
+            <Image src="/inquiry/line-safari.svg" alt="" width={66} height={45} />
+          </div>
+          <dl className="inquiry-review">
+            {review.map((answer, index) => (
+              <div key={steps[index]}>
+                <dt>
+                  <button
+                    type="button" className="inquiry-edit"
+                    aria-label={"Edit " + steps[index].toLowerCase()}
+                    onClick={() => {
+                      setEditFromReview(true);
+                      goToStep(index);
+                    }}
+                  >
+                    <span aria-hidden="true">✎</span>
+                  </button>
+                  {steps[index]}
+                </dt>
+                <dd>{answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
         <h4>Your contact details</h4>
         <div className="fields-two">
-          <label>Full name <span aria-hidden="true">*</span>
-            <input name="name" autoComplete="name" required minLength={2} maxLength={100} placeholder="e.g. Anna Müller" {...attributes("name")} />
+          <label>First name <span aria-hidden="true">*</span>
+            <input name="givenName" autoComplete="given-name" required maxLength={100} {...attributes("name")} />
             {fieldError("name")}
           </label>
+          <label>Last name
+            <input name="familyName" autoComplete="family-name" maxLength={100} />
+          </label>
           <label>Email <span aria-hidden="true">*</span>
-            <input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@email.com" {...attributes("email")} />
+            <input name="email" type="email" autoComplete="email" required maxLength={254} {...attributes("email")} />
             {fieldError("email")}
           </label>
-          <label>Phone / WhatsApp
-            <input name="phone" type="tel" autoComplete="tel" required={contact !== "Email"} maxLength={35} placeholder="+255 …" {...attributes("phone")} />
-            {fieldError("phone")}
-          </label>
+          <div className="inquiry-phone">
+            <label>Calling code
+              <select name="callingCode" autoComplete="tel-country-code" defaultValue="">
+                <option value="">Select code</option>
+                {callingCodes.map(([country, code]) => <option key={code} value={code}>{country} {code}</option>)}
+              </select>
+            </label>
+            <label>Phone / WhatsApp
+              <input name="phone" type="tel" autoComplete="tel" required={contact !== "Email"} maxLength={35} {...attributes("phone")} />
+              {fieldError("phone")}
+            </label>
+          </div>
           <label>Country <span aria-hidden="true">*</span>
             <input name="country" autoComplete="country-name" required minLength={2} maxLength={85} placeholder="Your country" {...attributes("country")} />
             {fieldError("country")}
           </label>
         </div>
+        <h4>How should we contact you?</h4>
         <InquiryOptions label="Preferred contact method" options={contactMethods} selected={contact} onSelect={setContact} />
         <label className="consent">
           <input name="consent" type="checkbox" required {...attributes("consent")} />
@@ -597,7 +770,7 @@ export function InquiryForm({
           {feedback.kind === "error" && step === finalStep && <p><a href={"mailto:" + email}>Email us</a> or <Link href={whatsapp()}>message on WhatsApp</Link>.</p>}
         </div>
       )}
-      <div className="form-actions inquiry-step-actions">
+      <div className="inquiry-step-actions">
         {step > 0 && !succeeded && (
           <button className="action secondary" type="button" disabled={busy} onClick={() => {
             setEditFromReview(false);

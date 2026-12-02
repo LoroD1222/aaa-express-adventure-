@@ -13,6 +13,7 @@ export const lodgeTypes = ["Budget", "Mid-range", "Luxury"] as const;
 export const partyTypes = ["Solo", "Couple", "Family", "Group"] as const;
 export const contactMethods = ["Email", "WhatsApp", "Phone"] as const;
 export const climbStyles = ["Group climb", "Private climb", "Not sure yet"] as const;
+export const budgetRanges = ["Under $2,500", "$2,500–$4,000", "$4,000–$6,000", "$6,000+"] as const;
 const optionalDate = z.string().check(
   z.refine(
     (value) => !value || (Boolean(parseBookingDay(value)) && value >= todayInArusha()),
@@ -68,6 +69,7 @@ export const inquirySchema = z.object({
     })).max(tripTypes.length),
     climb: z.enum(climbStyles).optional(),
     budget: z.number().positive().optional(),
+    budgetRange: z.enum(budgetRanges).optional(),
     contact: z.enum(contactMethods),
   }).optional(),
 }).superRefine((input, context) => {
@@ -94,6 +96,7 @@ export function inquiryText(input: Inquiry) {
     planning.durations.length > 0 && "Days by experience: " + planning.durations.map(({ experience, days }) => experience + " " + days).join(", "),
     planning.climb && "Kilimanjaro climb: " + planning.climb,
     planning.budget !== undefined && "Budget per person: USD " + planning.budget,
+    planning.budgetRange && "Budget preference per person (USD): " + planning.budgetRange,
     "Preferred contact: " + planning.contact,
   ].filter(Boolean) : [];
   return [

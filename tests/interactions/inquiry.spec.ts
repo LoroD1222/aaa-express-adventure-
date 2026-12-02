@@ -25,7 +25,8 @@ async function fill(page: Page) {
   await fillContact(page);
 }
 async function fillContact(page: Page) {
-  await page.getByLabel(/^Full name/).fill(data.name);
+  await page.getByLabel(/^First name/).fill("Playwright");
+  await page.getByLabel(/^Last name/).fill("Test");
   await page.getByLabel(/^Email/).fill(data.email);
   await page.getByLabel(/^Country/).fill(data.country);
   await page.getByRole("checkbox").check();
@@ -40,7 +41,7 @@ test("form blocks required and invalid email values", async ({ page }) => {
   await advanceInquiry(page, 8);
   const send = page.getByRole("button", { name: "Send my inquiry" });
   await send.click();
-  await expect(page.locator("input[name=name]")).toBeFocused();
+  await expect(page.getByLabel(/^First name/)).toBeFocused();
   await fillContact(page);
   const email = page.getByLabel(/^Email/);
   await email.fill("invalid");
@@ -218,39 +219,45 @@ test("the eight-step inquiry retains answers, supports review edits and submits 
   await form.getByRole("button", { name: "Next", exact: true }).click();
   await expect(departure).toBeFocused();
   await departure.fill(date(30));
-  await form.getByLabel("Date flexibility").selectOption("3");
+  await form.getByRole("group", { name: "Date flexibility" }).getByRole("button", { name: "± 3 days", exact: true }).click();
   await advanceInquiry(page, 4);
+  await form.getByRole("group", { name: "Wildlife safari duration" }).getByRole("button", { name: /^4–6 days/ }).click();
+  await form.getByRole("group", { name: "Kilimanjaro trek duration" }).getByRole("button", { name: /^6 days/ }).click();
+  await expect(form.getByLabel("Number of days")).toHaveValue("10");
   await form.getByLabel("Number of days").fill("11");
-  await form.getByLabel("Wildlife safari duration").selectOption("4–6 days");
-  await form.getByLabel("Kilimanjaro trek duration").selectOption("6 days");
   await advanceInquiry(page, 5);
   await form.getByRole("button", { name: "Private climb", exact: true }).click();
   await advanceInquiry(page, 6);
+  await form.getByRole("button", { name: "Enter an amount", exact: true }).click();
   await form.getByLabel("Budget per person in USD (optional)").fill("1800");
   await advanceInquiry(page, 7);
   await form.getByRole("textbox", { name: "Trip notes", exact: true }).fill("Celebrate a birthday on safari.");
   await advanceInquiry(page, 8);
   await expect(page.getByRole("progressbar")).toHaveAttribute("value", "8");
   await expect(form.locator(".inquiry-review")).toContainText("Wildlife safari, Kilimanjaro trek");
-  await form.getByLabel(/^Full name/).fill(data.name);
+  await form.getByLabel(/^First name/).fill("Playwright");
+  await form.getByLabel(/^Last name/).fill("Test");
   await form.getByRole("button", { name: "Edit budget", exact: true }).click();
   await form.getByLabel("Budget per person in USD (optional)").fill("2100");
   await form.getByRole("button", { name: "Review answers", exact: true }).click();
   await expect(form.locator(".inquiry-review")).toContainText(/2,100/);
-  await expect(form.getByLabel(/^Full name/)).toHaveValue(data.name);
+  await expect(form.getByLabel(/^First name/)).toHaveValue("Playwright");
+  await expect(form.getByLabel(/^Last name/)).toHaveValue("Test");
   await form.getByLabel(/^Email/).fill(data.email);
   await form.getByLabel(/^Country/).fill(data.country);
   await form.getByRole("button", { name: "WhatsApp", exact: true }).click();
   await form.getByRole("checkbox").check();
   await form.getByRole("button", { name: "Send my inquiry" }).click();
   await expect(form.getByLabel("Phone / WhatsApp")).toBeFocused();
-  await form.getByLabel("Phone / WhatsApp").fill("+12025550123");
+  await form.getByLabel("Calling code").selectOption("+1");
+  await form.getByLabel("Phone / WhatsApp").fill("2025550123");
   await capture(page, "wizard-review");
   await page.route("**/api/inquiry", (route) => route.fulfill({ status: 201, json: { sent: true } }));
   const response = page.waitForResponse("**/api/inquiry");
   await form.getByRole("button", { name: "Send my inquiry" }).click();
   expect((await response).request().postDataJSON()).toMatchObject({
-    arrival: date(20), days: 11, adults: 2, children: 1, message: "Celebrate a birthday on safari.",
+    name: data.name, phone: "+1 2025550123", arrival: date(20), days: 11,
+    adults: 2, children: 1, message: "Celebrate a birthday on safari.",
     planning: {
       experiences: ["Wildlife safari", "Kilimanjaro trek"], party: "Family", departure: date(30),
       flexibility: 3, climb: "Private climb", budget: 2100, contact: "WhatsApp",
@@ -258,4 +265,32 @@ test("the eight-step inquiry retains answers, supports review edits and submits 
     },
   });
   await expect(form.getByRole("status")).toContainText("Your inquiry was sent");
+});
+
+test("year and month choices and a budget range carry through to the review", async ({ page }) => {
+  await page.goto("/inquiry");
+  await advanceInquiry(page, 3);
+  const form = page.getByRole("form", { name: "Book your Tanzania trip" });
+  const nextYear = Number(todayInArusha().slice(0, 4)) + 1;
+  await form.getByRole("button", { name: String(nextYear), exact: true }).click();
+  await form.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(form.getByText("Choose a travel month.", { exact: true })).toBeVisible();
+  const dates = form.getByRole("group", { name: "Travel month", exact: true });
+  await expect(dates.getByRole("button")).toHaveCount(12);
+  await dates.getByRole("button", { name: "August", exact: true }).click();
+  await expect(dates.getByRole("button", { name: "August", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await capture(page, "planned-month");
+  await advanceInquiry(page, 6);
+  await form.getByRole("button", { name: "$2,500–$4,000", exact: true }).click();
+  await advanceInquiry(page, 8);
+  await expect(form.locator(".inquiry-review")).toContainText("August " + nextYear);
+  await expect(form.locator(".inquiry-review")).toContainText("$2,500–$4,000 USD per person");
+  await fillContact(page);
+  await page.route("**/api/inquiry", (route) => route.fulfill({ status: 201, json: { sent: true } }));
+  const response = page.waitForResponse("**/api/inquiry");
+  await form.getByRole("button", { name: "Send my inquiry" }).click();
+  expect((await response).request().postDataJSON()).toMatchObject({
+    arrival: "",
+    planning: { timing: "August " + nextYear, budgetRange: "$2,500–$4,000" },
+  });
 });
