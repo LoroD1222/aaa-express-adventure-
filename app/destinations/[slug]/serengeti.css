@@ -1,0 +1,750 @@
+.serengeti-guide {
+  --guide-padding: clamp(48px, 6.667vw, 96px);
+  --guide-gap: clamp(18px, 2.78vw, 40px);
+}
+.serengeti-section {
+  padding-block: var(--guide-padding);
+  scroll-margin-top: 24px;
+}
+.serengeti-tone {
+  background: var(--cream);
+}
+.serengeti-copy,
+.serengeti-section-heading > div {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 20px;
+}
+.serengeti-guide h2,
+.faq-compact h2 {
+  font-size: clamp(33px, 3.333vw, 48px);
+}
+.serengeti-guide p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.serengeti-copy p {
+  max-width: 62ch;
+}
+.serengeti-section-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(0, 560px);
+  gap: var(--guide-gap) clamp(36px, 5vw, 64px);
+  align-items: end;
+  margin-bottom: var(--guide-gap);
+}
+.serengeti-section-heading p {
+  max-width: 56ch;
+}
+.serengeti-section-heading h2 {
+  white-space: pre-line;
+}
+.serengeti-guide .eyebrow,
+.faq-compact .eyebrow {
+  margin: 0;
+}
+.serengeti-fact-section {
+  padding-top: clamp(24px, 2.778vw, 40px);
+}
+.serengeti-fact-section h2 {
+  font: 600 17px/1.3 Inter, Arial, sans-serif;
+  margin-bottom: 16px;
+}
+.serengeti-fact-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+  margin: 0;
+}
+.serengeti-fact-grid > div {
+  position: relative;
+  min-height: 76px;
+  padding: 16px 18px 16px 74px;
+  border-radius: 20px;
+  background: var(--cream);
+}
+.serengeti-fact-grid dt img {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.serengeti-guide :is(.serengeti-feature, .serengeti-photo-note) img {
+  flex: none;
+}
+.serengeti-fact-grid dt {
+  font-size: 12px;
+  line-height: 1.42;
+  color: var(--muted);
+}
+.serengeti-fact-grid dd {
+  margin: 2px 0 0;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.serengeti-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(0, 600px);
+  column-gap: clamp(30px, 5vw, 72px);
+  row-gap: var(--guide-gap);
+}
+.serengeti-intro {
+  padding-block: clamp(48px, 5.556vw, 80px) 48px;
+}
+.serengeti-overview-copy {
+  gap: 24px;
+}
+.serengeti-overview-copy h2 {
+  font-size: clamp(35px, 3.61vw, 52px);
+}
+.serengeti-photo-pair {
+  position: relative;
+  min-width: 0;
+  align-self: start;
+}
+.serengeti-main-photo,
+.serengeti-small-photo,
+.serengeti-map,
+.serengeti-migration-photo,
+.serengeti-activity-photo,
+.serengeti-season-photo,
+.serengeti-animals figure,
+.serengeti-promo-photo {
+  position: relative;
+  overflow: hidden;
+  background: var(--sand);
+}
+:is(.serengeti-main-photo, .serengeti-small-photo, .serengeti-map, .serengeti-migration-photo,
+  .serengeti-activity-photo, .serengeti-season-photo, .serengeti-animals figure, .serengeti-promo-photo) > img {
+  object-fit: cover;
+}
+.serengeti-main-photo {
+  width: 76.667%;
+  margin-left: auto;
+  aspect-ratio: 460 / 540;
+  border-radius: 28px;
+}
+.serengeti-photo-note:hover strong {
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.serengeti-small-photo {
+  position: absolute;
+  left: 1.33%;
+  top: 43.7%;
+  width: 40%;
+  aspect-ratio: 6 / 7;
+  border: 6px solid white;
+  border-radius: 24px;
+}
+.serengeti-photo-note {
+  position: absolute;
+  top: 11.1%;
+  left: 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: min(100%, 290px);
+  padding: 12px;
+  background: white;
+  box-shadow: var(--shadow);
+  border-radius: 20px;
+  line-height: 1.3;
+}
+.serengeti-photo-note small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.serengeti-highlights,
+.serengeti-activity-grid,
+.serengeti-transport-grid,
+.serengeti-season-grid,
+.serengeti-stay-grid {
+  display: grid;
+  gap: 20px;
+}
+.serengeti-highlights,
+.serengeti-activity-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.serengeti-highlights {
+  padding-block: 24px;
+  align-items: start;
+}
+.serengeti-feature,
+.serengeti-activity-grid article,
+.serengeti-stay {
+  background: var(--cream);
+  border-radius: 24px;
+}
+.serengeti-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: clamp(16px, 1.667vw, 24px);
+}
+.serengeti-guide h3 {
+  font-size: clamp(21px, 1.667vw, 24px);
+  line-height: 1.25;
+}
+.serengeti-feature p,
+.serengeti-activity-body p,
+.serengeti-season-card p {
+  margin-top: 6px;
+}
+.serengeti-location .serengeti-pair {
+  grid-template-columns: minmax(0, 480px) minmax(0, 560px);
+  gap: var(--guide-gap) clamp(32px, 4.444vw, 64px);
+  align-items: center;
+}
+.serengeti-location .serengeti-copy > p:first-of-type {
+  font-size: 18px;
+  line-height: 1.55;
+}
+.serengeti-map,
+.serengeti-migration-photo {
+  aspect-ratio: 1;
+  border-radius: 28px;
+}
+.serengeti-map {
+  border-radius: 32px;
+}
+.serengeti-circuit {
+  display: grid;
+  gap: 11px;
+  background: var(--cream);
+  border-radius: 20px;
+  padding: 20px;
+  width: 100%;
+}
+.serengeti-guide .serengeti-circuit h3 {
+  font: 600 15px/1.3 Inter, Arial, sans-serif;
+}
+.serengeti-circuit ol,
+.serengeti-stay-grid ul,
+.serengeti-trust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  list-style: none;
+  gap: 8px;
+  padding: 0;
+}
+.serengeti-circuit li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.serengeti-circuit li + li::before {
+  content: "→";
+  color: var(--muted);
+}
+.serengeti-circuit li > *,
+.serengeti-stay li {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: var(--pill);
+  background: white;
+}
+.serengeti-circuit a:hover,
+.serengeti-table a:hover,
+.serengeti-trust a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.serengeti-circuit [aria-current] {
+  background: var(--forest);
+  color: white;
+}
+.serengeti-wildlife {
+  padding-bottom: clamp(32px, 3.333vw, 48px);
+}
+.serengeti-animals {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: var(--guide-gap);
+}
+.serengeti-animals figure {
+  aspect-ratio: 200 / 260;
+  border-radius: 20px;
+}
+.serengeti-animals figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 30px 16px 18px;
+  background: linear-gradient(transparent, #16201ae8);
+  color: white;
+  font: 600 clamp(17px, 1.667vw, 24px)/1.15 Fraunces, Georgia, serif;
+}
+.serengeti-migration .serengeti-pair {
+  grid-template-columns: minmax(0, 560px) minmax(0, 656px);
+  gap: var(--guide-gap) clamp(30px, 4.444vw, 64px);
+  align-items: center;
+}
+.serengeti-disclosure summary {
+  width: fit-content;
+  max-width: 100%;
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 17px;
+  min-height: 44px;
+  border-radius: var(--pill);
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--forest);
+  font-size: 13px;
+  font-weight: 600;
+}
+.serengeti-disclosure summary:hover {
+  border-color: var(--forest);
+  background: var(--sand);
+}
+.serengeti-disclosure summary span {
+  font-size: 17px;
+}
+.serengeti-disclosure[open] summary span {
+  transform: rotate(45deg);
+}
+.serengeti-disclosure dl,
+.serengeti-disclosure > p {
+  margin: 16px 0;
+}
+.serengeti-disclosure dl {
+  display: grid;
+  gap: 12px;
+}
+.serengeti-disclosure dt {
+  font-weight: 600;
+}
+.serengeti-disclosure dd {
+  margin: 0;
+}
+.serengeti-disclosure a,
+.serengeti-best-season a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.serengeti-activities {
+  padding-bottom: 48px;
+}
+.serengeti-activity-grid article,
+.serengeti-season-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+.serengeti-activity-photo {
+  aspect-ratio: 413 / 220;
+}
+.serengeti-activity-body {
+  padding: clamp(18px, 1.667vw, 24px);
+}
+.serengeti-activity-body img {
+  display: block;
+  margin-bottom: 12px;
+}
+.serengeti-transport {
+  padding-block: 48px;
+}
+.serengeti-transport .serengeti-section-heading {
+  margin-bottom: min(var(--guide-gap), 32px);
+}
+.serengeti-transport-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.serengeti-transport .serengeti-feature {
+  gap: 20px;
+  padding: clamp(20px, 2.083vw, 30px);
+}
+.serengeti-transport-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.serengeti-transport-title span {
+  color: var(--forest);
+  background: white;
+  border-radius: var(--pill);
+  font-size: 12px;
+  padding: 4px 9px;
+}
+.serengeti-compare {
+  padding-top: 48px;
+}
+.serengeti-table {
+  margin-top: 32px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  overflow: hidden;
+}
+.serengeti-table table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+.serengeti-table :is(th, td) {
+  padding: 17px clamp(12px, 2vw, 28px);
+  overflow-wrap: anywhere;
+}
+.serengeti-table thead {
+  background: var(--forest);
+  color: white;
+  font-size: 13px;
+}
+.serengeti-table th:first-child {
+  width: 25%;
+}
+.serengeti-table tbody th {
+  font-weight: 600;
+}
+.serengeti-table th svg {
+  margin-right: 8px;
+  color: var(--forest);
+  vertical-align: middle;
+}
+.serengeti-table tbody td {
+  color: var(--muted);
+}
+.serengeti-table tbody tr:first-child {
+  background: var(--cream);
+}
+.serengeti-table tbody tr + tr {
+  border-top: 1px solid var(--border);
+}
+.serengeti-season-grid {
+  grid-template-columns: repeat(3, minmax(0, 291fr)) minmax(0, 347fr);
+}
+.serengeti-season-card {
+  border-radius: 24px;
+  background: white;
+}
+.serengeti-season-card > div:last-child,
+.serengeti-best-season {
+  padding: 22px;
+}
+.serengeti-season-photo {
+  aspect-ratio: 291 / 190;
+}
+.serengeti-best-season {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  border-radius: 24px;
+  background: var(--forest);
+  color: white;
+}
+.serengeti-best-season small {
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.serengeti-best-season p {
+  color: inherit;
+}
+.serengeti-best-season a {
+  margin-top: auto;
+  padding-block: 5px;
+}
+.serengeti-stay-grid {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+.serengeti-stay-grid article {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 15px;
+  padding: clamp(24px, 2.5vw, 36px);
+  border-radius: 28px;
+}
+.serengeti-stay-grid h2 {
+  font-size: clamp(28px, 2.5vw, 36px);
+}
+.serengeti-stay p {
+  max-width: 68ch;
+}
+.serengeti-stay li {
+  font-size: 13px;
+  font-weight: 600;
+}
+.serengeti-packing {
+  border: 1px solid var(--border);
+}
+.serengeti-packing ul {
+  display: grid;
+  row-gap: 10px;
+}
+.serengeti-packing li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.serengeti-packing li span {
+  width: 23px;
+  flex: 0 0 23px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: white;
+  background: var(--forest);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+}
+.faq-compact {
+  padding-block: clamp(48px, 6.667vw, 96px) clamp(48px, 5vw, 72px);
+}
+.faq-compact .faq-layout {
+  grid-template-columns: minmax(0, 380fr) minmax(0, 828fr);
+  gap: clamp(24px, 5vw, 72px);
+}
+.faq-compact .faq-list {
+  gap: 10px;
+}
+.faq-compact .faq-list details {
+  background: var(--cream);
+  border-color: transparent;
+  border-radius: 18px;
+}
+.faq-compact .faq-list summary {
+  min-height: 70px;
+}
+.faq-compact .faq-list summary:hover {
+  background: var(--sand);
+}
+.faq-compact .faq-list summary:focus-visible {
+  outline-offset: -4px;
+}
+.faq-compact .faq-list summary span {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: white;
+  display: grid;
+  place-items: center;
+}
+.faq-compact .faq-list details[open] summary span {
+  color: white;
+  background: var(--forest);
+}
+.serengeti-promo {
+  display: grid;
+  grid-template-columns: minmax(0, 780fr) minmax(0, 620fr);
+  width: min(1600px, calc(100% - 2 * clamp(10px, 1.389vw, 20px)));
+  position: relative;
+  margin: 0 auto 24px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 32px;
+  background: var(--cream);
+}
+.serengeti-promo-content {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 22px;
+  padding: clamp(34px, 5.556vw, 80px);
+}
+.serengeti-promo-content h2 {
+  font-size: clamp(37px, 4.167vw, 60px);
+  line-height: 1;
+}
+.serengeti-promo-content em {
+  display: block;
+  color: var(--forest);
+  font-weight: 400;
+}
+.serengeti-promo-content p {
+  max-width: 51ch;
+  color: var(--muted);
+  font-size: clamp(15px, 1.25vw, 18px);
+}
+.serengeti-promo-photo {
+  min-height: 460px;
+}
+.serengeti-promo-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--cream), transparent 55%);
+}
+.serengeti-promo-badge {
+  position: absolute;
+  z-index: 1;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: var(--pill);
+  background: #16201ad9;
+  color: white;
+}
+.serengeti-promo-photo small {
+  display: block;
+}
+.serengeti-trust {
+  gap: 8px 20px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  color: var(--forest);
+  font-size: 13px;
+}
+.serengeti-trust :is(li, a) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.serengeti-whatsapp img {
+  border-radius: 50%;
+  padding: 4px;
+  box-sizing: content-box;
+  background: #12af54;
+}
+@media (min-width: 1021px) {
+  .serengeti-intro {
+    min-height: 787px;
+  }
+  .serengeti-highlights {
+    min-height: 208px;
+  }
+  .serengeti-highlights .serengeti-feature:last-child {
+    max-width: 100%;
+    min-height: 160px;
+  }
+  .serengeti-highlights .serengeti-feature:last-child h3 {
+    max-width: 14ch;
+  }
+  .serengeti-activity-grid article {
+    min-height: 454px;
+  }
+  .serengeti-activity-grid article:nth-child(2) {
+    min-height: 431px;
+    align-self: start;
+  }
+  .serengeti-table tbody :is(th, td) {
+    height: 60px;
+  }
+  .serengeti-compare h2,
+  .faq-compact h2 {
+    font-size: 44px;
+  }
+  .serengeti-season-grid article {
+    min-height: 387px;
+  }
+  .serengeti-stay-grid article {
+    min-height: 465px;
+  }
+  .serengeti-promo {
+    min-height: 569px;
+  }
+  .serengeti-trips {
+    padding-bottom: 65px;
+  }
+}
+@media (max-width: 920px) {
+  .serengeti-fact-grid,
+  .serengeti-season-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .serengeti-animals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .serengeti-feature {
+    gap: 10px;
+  }
+  .serengeti-feature > img {
+    width: 40px;
+    height: 40px;
+  }
+  .serengeti-promo-content {
+    padding: 36px;
+  }
+}
+@media (max-width: 680px) {
+  .serengeti-pair,
+  .serengeti-location .serengeti-pair,
+  .serengeti-migration .serengeti-pair,
+  .serengeti-section-heading,
+  .serengeti-highlights,
+  .serengeti-activity-grid,
+  .serengeti-transport-grid,
+  .serengeti-stay-grid,
+  .faq-compact .faq-layout,
+  .serengeti-promo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .serengeti-section-heading,
+  .serengeti-copy {
+    gap: 15px;
+  }
+  .serengeti-section-heading h2 {
+    white-space: normal;
+  }
+  .serengeti-desktop-break {
+    display: none;
+  }
+  .serengeti-fact-grid > div {
+    min-height: 0;
+    padding: 12px 12px 12px 50px;
+  }
+  .serengeti-fact-grid dt img {
+    left: 12px;
+    width: 30px;
+    height: 30px;
+  }
+  .serengeti-fact-grid dd {
+    font-size: 13px;
+  }
+  .serengeti-photo-note {
+    width: min(84%, 270px);
+    padding: 9px;
+    font-size: 13px;
+  }
+  .serengeti-migration .serengeti-copy {
+    grid-row: 1;
+  }
+  .serengeti-table th:first-child {
+    width: 36%;
+  }
+  .serengeti-table td {
+    font-size: 14px;
+  }
+  .serengeti-season-card > div:last-child,
+  .serengeti-best-season {
+    padding: 16px;
+  }
+  .serengeti-promo-photo {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+  .serengeti-promo-photo::after {
+    background: linear-gradient(var(--cream), transparent 42%);
+  }
+}
+@media (max-width: 550px) {
+  .serengeti-animals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .serengeti-season-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .serengeti-promo-content {
+    padding: 28px 20px;
+  }
+}

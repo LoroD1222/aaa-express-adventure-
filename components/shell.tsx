@@ -27,6 +27,7 @@ export function Hero({
   imageAlt = "",
   eyebrow,
   pretitle,
+  badge,
   children,
 }: {
   node: string;
@@ -40,6 +41,7 @@ export function Hero({
   imageAlt?: string;
   eyebrow?: string;
   pretitle?: ReactNode;
+  badge?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -89,6 +91,7 @@ export function Hero({
           <p>{description}</p>
           {children}
         </div>
+        {badge}
       </div>
     </section>
   );

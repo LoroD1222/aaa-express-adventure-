@@ -5,7 +5,7 @@ import { Navigation } from "@/components/navigation";
 import { HomeMotion } from "@/components/home-motion";
 import { MobileHeroVideo } from "@/components/mobile-hero-video";
 import { SiteMain } from "@/components/shell";
-import { Action, Arrow, Eyebrow, Icon, Photo, Promo } from "@/components/ui";
+import { Action, Arrow, Eyebrow, Icon, LineIcon, Photo, Promo } from "@/components/ui";
 import {
   DestinationGrid,
   HomeStories,
@@ -222,18 +222,24 @@ export default function Home() {
           </div>
           <div className="facts-grid">
             <Link prefetch={false} href={tripadvisor}>
+              <span className="fact-icon" aria-hidden="true">
+                <Image src={tripadvisorLogo} alt="" width={24} height={24} />
+              </span>
               <strong>130+</strong>
               <span>Reviews on Tripadvisor</span>
             </Link>
             <Link prefetch={false} href="/destinations">
+              <span className="fact-icon" aria-hidden="true"><LineIcon name="pin" /></span>
               <strong>9</strong>
               <span>Destinations to explore</span>
             </Link>
             <Link prefetch={false} href={tato}>
+              <span className="fact-icon" aria-hidden="true"><LineIcon name="badge-check" /></span>
               <strong>TATO</strong>
               <span>Tanzania Association of Tour Operators</span>
             </Link>
             <Link prefetch={false} href="/inquiry">
+              <span className="fact-icon" aria-hidden="true"><LineIcon name="clock" /></span>
               <strong>24h</strong>
               <span>Free quote, no payment needed</span>
             </Link>

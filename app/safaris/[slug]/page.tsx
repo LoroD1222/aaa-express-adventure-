@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import "./itinerary.css";
 import { Gallery } from "@/components/gallery";
 import { Itinerary } from "@/components/itinerary";
@@ -23,6 +24,8 @@ import {
   tripFaq,
   tripImage,
   tripPath,
+  tripadvisor,
+  tripadvisorLogo,
   trips,
   whatsapp,
 } from "@/lib/site";
@@ -63,6 +66,21 @@ const labels = [
   "Tanzania wildlife",
   "A view of the Serengeti",
 ];
+
+const riverStartingPrice = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+}).format(1732);
+
+function RiverTripPrice({ inHero = false }: { inHero?: boolean }) {
+  return (
+    <div className={"river-price" + (inHero ? " river-price-hero" : "")}>
+      <small>From</small>
+      <div><strong>{riverStartingPrice}</strong> <span>/ person</span></div>
+    </div>
+  );
+}
 
 export default async function TripPage({ params }: Props) {
   const { slug } = await params;
@@ -111,33 +129,43 @@ export default async function TripPage({ params }: Props) {
       />
       <Hero
         node="75:311"
-        image={tripImage(t)}
-        imageAlt={t.alt}
+        image={detail ? asset("75:311", "imgHeroImage") : tripImage(t)}
+        imageAlt={detail ? "Wildebeest grazing on the Serengeti plains" : t.alt}
         title={t.title}
         description={t.description}
         crumb={t.title}
         parent={["Safaris", "/safaris"]}
         size="trip-hero"
+        badge={detail && (
+          <Link className="river-trip-review-badge" href={tripadvisor}>
+            <Image src={tripadvisorLogo} alt="" width={24} height={24} />
+            Traveller reviews on Tripadvisor · TATO member
+          </Link>
+        )}
         pretitle={
           <div className="actions trip-hero-facts">
             <span className="pill">{t.type}</span>
             <span className="pill">
               {t.days} {t.days === 1 ? "day" : "days"}
             </span>
+            {detail && <span className="pill">Private safari</span>}
           </div>
         }
       >
         <div className="actions">
           <Action href={href}>Start planning</Action>
+          {detail && <RiverTripPrice inHero />}
         </div>
       </Hero>
-      <div className="trip-tabs" data-section="trip-navigation">
+      <div className={detail ? "trip-tabs river-trip-tabs" : "trip-tabs"} data-section="trip-navigation">
         <div className="wrap">
           <nav aria-label="Trip sections">
             {[
+              ...(detail ? [["General", "main"]] : []),
               ["Overview", "overview"],
               ["Itinerary", "itinerary"],
               ["Inclusions", "inclusions"],
+              ...(detail ? [["Exclusions", "exclusions"]] : []),
               ["Reviews", "reviews"],
               ["FAQs", "faq"],
             ].map(([label, id]) => (
@@ -146,7 +174,10 @@ export default async function TripPage({ params }: Props) {
               </a>
             ))}
           </nav>
-          <Action href={href}>Get a free quote</Action>
+          <div className="trip-tab-quote">
+            {detail && <RiverTripPrice />}
+            <Action href={href}>{detail ? "Start planning" : "Get a free quote"}</Action>
+          </div>
         </div>
       </div>
       <section
@@ -256,6 +287,12 @@ export default async function TripPage({ params }: Props) {
                 </ul>
               </div>
             ))}
+            {detail && (
+              <div id="exclusions" className="trip-exclusions">
+                <h3>Exclusions</h3>
+                <p>Flights, transfers and park fees are covered only when listed in your written quote.</p>
+              </div>
+            )}
           </div>
         </div>
       </section>

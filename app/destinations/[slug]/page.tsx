@@ -1,13 +1,14 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import "./serengeti.css";
+import { SerengetiGuide, SerengetiPromo } from "@/components/serengeti-guide";
+import { serengetiFaq } from "@/lib/serengeti-guide";
 import { DestinationTile } from "@/components/catalog";
 import { Hero, SiteMain } from "@/components/shell";
 import {
   Action,
   Eyebrow,
   Faq,
-  Highlights,
-  Icon,
   Photo,
   Promo,
   TripCard,
@@ -18,7 +19,6 @@ import {
   destinationImage,
   destinations,
   origin,
-  parkFaq,
   planningFaq,
   riverTrip,
   trips,
@@ -40,39 +40,6 @@ export async function generateMetadata({ params }: Props) {
       )
     : {};
 }
-const seasons = [
-  [
-    "Dec – Mar",
-    "Calving in the south",
-    "The herds gather on the short-grass plains around Ndutu.",
-  ],
-  [
-    "Apr – Jun",
-    "The trek west",
-    "The herds usually move through the central and western corridor as the long rains end.",
-  ],
-  [
-    "Jul – Oct",
-    "River crossings in the north",
-    "Look for herds gathering near the Mara River in the northern Serengeti.",
-  ],
-  [
-    "Nov",
-    "Heading south again",
-    "The short rains often draw the herds back towards the southern plains.",
-  ],
-];
-const serengetiFacts = [
-  { label: "Best time", value: "Jun – Oct (dry season)", icon: "imgGroup1" },
-  { label: "Size", value: "About 14,750 km²", icon: "imgGroup" },
-  {
-    label: "From Arusha",
-    value: "Around 7h by road or 1h by air",
-    icon: "imgGroup2",
-  },
-  { label: "Famous for", value: "The Great Migration", icon: "imgIconPaw" },
-];
-
 export default async function DestinationPage({ params }: Props) {
   const { slug } = await params;
   const d = destinations.find((x) => x.slug === slug);
@@ -108,173 +75,44 @@ export default async function DestinationPage({ params }: Props) {
         node="97:1138"
         image={serengeti ? undefined : destinationImage(d)}
         title={serengeti ? "Serengeti" : d.name}
-        emphasis={serengeti ? "National Park." : undefined}
-        description={d.description}
+        emphasis={serengeti ? "National Park Safari." : undefined}
+        description={serengeti
+          ? "Experience one of Tanzania’s most iconic wildlife destinations, where vast savannas, abundant wildlife and dramatic landscapes create an unforgettable African adventure."
+          : d.description}
         crumb={d.short}
         parent={["Destinations", "/destinations"]}
         size="destination-hero"
         eyebrow={d.circuit + " · Tanzania"}
       >
         <div className="actions">
-          <Action href={href}>Plan a trip</Action>
+          <Action href={href}>{serengeti ? "Let’s plan your safari" : "Plan a trip"}</Action>
           <Action href="#trips-here" variant="secondary">
             View trips
           </Action>
         </div>
       </Hero>
-      <section
-        className={serengeti ? "serengeti-facts" : "wrap destination-facts cards-four"}
-        aria-label="Destination facts"
-        data-section="destination-facts"
-      >
-        {serengeti ? (
-          <div className="wrap serengeti-fact-panel cards-four">
-            {serengetiFacts.map(({ label, value, icon }) => (
-              <div className="serengeti-fact" key={label}>
-                <span className="serengeti-fact-icon">
-                  <Icon node="91:957" name={icon} size={19} />
-                </span>
-                <div>
-                  <small>{label}</small>
-                  <strong>{value}</strong>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          [["Region", d.circuit], ...d.tags.map((t) => ["Explore", t])].map(
-            ([label, value]) => (
+      {serengeti ? (
+        <SerengetiGuide inquiryHref={href} />
+      ) : (
+        <>
+          <section className="wrap destination-facts cards-four" aria-label="Destination facts" data-section="destination-facts">
+            {[["Region", d.circuit], ...d.tags.map((tag) => ["Explore", tag])].map(([label, value]) => (
               <div className="fact-card" key={value}>
                 <span>{label}</span>
                 <strong>{value}</strong>
               </div>
-            ),
-          )
-        )}
-      </section>
-      <section
-        className={serengeti ? "section serengeti-overview" : "section"}
-        data-section="overview"
-      >
-        <div className="wrap split">
-          <div className="copy">
-            <Eyebrow>{serengeti ? "About the Serengeti" : d.circuit}</Eyebrow>
-            <h2>
-              {serengeti
-                ? "Where the plains never seem to end"
-                : "Explore " + d.short}
-            </h2>
-            <p>{d.detail}</p>
-            {serengeti && (
-              <p>
-                Wildebeest and zebras follow the rains through the ecosystem.
-                Even between migration seasons, lions, leopards, cheetahs and
-                elephants can be found throughout the park.
-              </p>
-            )}
-            <Action href={href} variant="secondary">
-              Ask our Arusha team
-            </Action>
-          </div>
-          <div
-            className={
-              serengeti ? "about-photos destination-photos" : "photo-box"
-            }
-          >
-            {serengeti ? (
-              <>
-                <div className="photo-box">
-                  <Photo
-                    src={asset("97:1283", "imgMainPhoto")}
-                    alt="Lion resting beneath a tree in the Serengeti"
-                    sizes="(max-width: 660px) 60vw, 460px"
-                  />
-                </div>
-                <div className="photo-box">
-                  <Photo
-                    src={asset("97:1283", "imgSmallPhoto")}
-                    alt="Zebras grazing in the Serengeti"
-                    sizes="(max-width: 660px) 36vw, 255px"
-                  />
-                </div>
-                <div className="serengeti-migration-note">
-                  <Icon node="91:957" name="imgIconPaw" size={22} />
-                  <span>Home of the Great Migration</span>
-                </div>
-              </>
-            ) : (
-              <Photo src={destinationImage(d)} alt={d.name} />
-            )}
-          </div>
-        </div>
-      </section>
-      {serengeti && (
-        <>
-          <Highlights
-            title="Park highlights"
-            items={[
-              "Great Migration herds",
-              "Big cats on the kopjes",
-              "Mara River crossings",
-              "Ngorongoro game drives",
-              "Central Serengeti",
-            ]}
-          />
-          <section
-            className="section tone serengeti-season"
-            id="migration"
-            data-section="migration"
-          >
-            <div className="wrap">
-              <div className="section-heading">
-                <Eyebrow>Migration by season</Eyebrow>
-                <h2>When to see the herds</h2>
-                <p className="serengeti-season-note">
-                  Herd movements depend on rain and grazing conditions. The
-                  dates below are a guide for planning.
-                </p>
-              </div>
-              <div className="cards-four">
-                {seasons.map(([date, title, text], i) => (
-                  <article className="season-tile" key={date}>
-                    <div className="photo-box">
-                      <Photo
-                        src={asset("97:1347", "imgFrame" + (i || ""))}
-                        alt="Seasonal landscape in the Serengeti"
-                      />
-                      <span className="pill">{date}</span>
-                    </div>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                  </article>
-                ))}
-              </div>
-            </div>
+            ))}
           </section>
-          <section className="section wildlife-section" data-section="wildlife">
-            <div className="wrap">
-              <div className="section-heading">
-                <Eyebrow>Wildlife to spot</Eyebrow>
-                <h2>Who you’ll meet</h2>
+          <section className="section" data-section="overview">
+            <div className="wrap split">
+              <div className="copy">
+                <Eyebrow>{d.circuit}</Eyebrow>
+                <h2>Explore {d.short}</h2>
+                <p>{d.detail}</p>
+                <Action href={href} variant="secondary">Ask our Arusha team</Action>
               </div>
-              <div className="animals">
-                {[
-                  "Lions",
-                  "Elephants",
-                  "Giraffes",
-                  "Wildebeest",
-                  "Hippos",
-                  "Zebras",
-                ].map((name) => (
-                  <figure className="animal" key={name}>
-                    <Photo
-                      src={asset("97:1385", "imgAnimal" + name)}
-                      alt={name + " in Tanzania"}
-                      sizes="(max-width: 660px) 45vw, 210px"
-                    />
-                    <figcaption>{name}</figcaption>
-                  </figure>
-                ))}
+              <div className="photo-box">
+                <Photo src={destinationImage(d)} alt={d.name} />
               </div>
             </div>
           </section>
@@ -289,9 +127,9 @@ export default async function DestinationPage({ params }: Props) {
           <div className="catalog-heading">
             <div className="stack">
               <Eyebrow>
-                {serengeti ? "Trips that visit Serengeti" : "Plan your trip"}
+                {serengeti ? "Trips that visit the Serengeti" : "Plan your trip"}
               </Eyebrow>
-              <h2>Explore it with us</h2>
+              <h2>{serengeti ? "Serengeti National Park safari tours" : "Explore it with us"}</h2>
             </div>
             <Action href="/safaris" variant="secondary">
               View all safaris
@@ -347,16 +185,17 @@ export default async function DestinationPage({ params }: Props) {
           </div>
         </section>
       )}
-      <Faq
-        items={serengeti ? parkFaq : planningFaq}
-        title={serengeti ? "Serengeti questions" : "Trip planning questions"}
-      />
-      <Promo
-        node="97:1585"
-        title={serengeti ? "Your Serengeti story" : "Your Tanzania story"}
-        emphasis="starts here."
-        href={href}
-      />
+      {serengeti ? (
+        <>
+          <Faq items={serengetiFaq} eyebrow="FAQ" compact />
+          <SerengetiPromo href={href} />
+        </>
+      ) : (
+        <>
+          <Faq items={planningFaq} title="Trip planning questions" />
+          <Promo node="97:1585" title="Your Tanzania story" emphasis="starts here." href={href} />
+        </>
+      )}
     </SiteMain>
   );
 }

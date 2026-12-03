@@ -1,28 +1,32 @@
 import { expect, test } from "@playwright/test";
 import { figmaRoutes } from "../../lib/routes";
 
-test("the migration panel leaves the home hero actions clear at tablet widths", async ({
+test("home hero controls stay clear of each other across responsive widths", async ({
   page,
 }) => {
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  const action = page
-    .locator(".home-hero-copy")
-    .getByRole("link", { name: "Explore safaris", exact: true });
-  const panel = page.locator(".home-hero .migration");
-  for (const width of [661, 768, 880, 1024, 1199, 1280]) {
-    await page.setViewportSize({ width, height: 900 });
-    const actionBox = await action.boundingBox();
-    const panelBox = await panel.boundingBox();
-    expect(actionBox, `action at ${width}px`).not.toBeNull();
-    expect(panelBox, `panel at ${width}px`).not.toBeNull();
-    const clear =
-      panelBox!.y >= actionBox!.y + actionBox!.height ||
-      panelBox!.x >= actionBox!.x + actionBox!.width;
+  const hero = page.locator(".home-hero");
+  for (const width of [320, 375, 390, 430, 660, 661, 700, 768, 880, 1024, 1199, 1200, 1280, 1440, 1920, 2560]) {
+    await page.setViewportSize({ width, height: 720 });
+    const { actionBottom, panel, reviews, arrowTop } = await hero.evaluate((section) => {
+      const box = (selector: string) => section.querySelector(selector)!.getBoundingClientRect();
+      return {
+        actionBottom: box(".home-hero-copy .actions").bottom,
+        panel: box(".migration").toJSON(),
+        reviews: box(".hero-proof").toJSON(),
+        arrowTop: box(".scroll-down").top,
+      };
+    });
+    expect(Math.min(panel.top, reviews.top) - actionBottom, `CTA clearance at ${width}px`)
+      .toBeGreaterThanOrEqual(16);
     expect(
-      clear,
-      `migration panel clears the safari button at ${width}px`,
+      panel.left >= reviews.right || reviews.top >= panel.bottom,
+      `migration and review badge clearance at ${width}px`,
     ).toBe(true);
+    expect(arrowTop - Math.max(panel.bottom, reviews.bottom), `scroll button clearance at ${width}px`)
+      .toBeGreaterThanOrEqual(0);
+    await expect(page.locator("html")).toHaveJSProperty("scrollWidth", width);
   }
 });
 

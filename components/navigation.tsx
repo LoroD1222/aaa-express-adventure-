@@ -39,6 +39,8 @@ const nav = [
   },
 ];
 
+type OpenMenu = { href: string; source: "hover" | "toggle" } | null;
+
 export function Brand({
   eager = false,
   footer = false,
@@ -106,32 +108,49 @@ function MobileNavLinks({ pathname, onNavigate }: { pathname: string; onNavigate
 export function Navigation() {
   const pathname = usePathname();
   const drawerId = useId();
-  const [menu, setMenu] = useState("");
+  const [menu, setMenu] = useState<OpenMenu>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const header = useRef<HTMLElement>(null);
-  const lastDropdownToggle = useRef<HTMLButtonElement | null>(null);
+  const desktopNav = useRef<HTMLElement>(null);
+  const hoverClose = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => {
     function closeOutside(event: PointerEvent) {
       if (
         event.target instanceof Node &&
-        !header.current?.contains(event.target)
+        !desktopNav.current?.contains(event.target)
       )
-        setMenu("");
+        setMenu(null);
     }
     const compact = window.matchMedia("(max-width: 960px)");
     function alignToViewport() {
-      setMenu("");
+      clearTimeout(hoverClose.current);
+      setMenu(null);
       if (!compact.matches) dialog.current?.close();
     }
     document.addEventListener("pointerdown", closeOutside);
     compact.addEventListener("change", alignToViewport);
     return () => {
+      clearTimeout(hoverClose.current);
       document.removeEventListener("pointerdown", closeOutside);
       compact.removeEventListener("change", alignToViewport);
     };
   }, []);
+  const openHref = menu?.href;
+  useEffect(() => {
+    if (!openHref) return;
+    function dismissMenu(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      const item = desktopNav.current?.querySelector('.nav-item[data-open="true"]');
+      if (item?.contains(document.activeElement)) {
+        item.querySelector<HTMLButtonElement>(".nav-toggle")?.focus();
+      }
+      clearTimeout(hoverClose.current);
+      setMenu(null);
+    }
+    document.addEventListener("keydown", dismissMenu);
+    return () => document.removeEventListener("keydown", dismissMenu);
+  }, [openHref]);
   function closeDrawer() {
     dialog.current?.close();
     trigger.current?.focus();
@@ -140,24 +159,42 @@ export function Navigation() {
     <header
       className="site-header"
       data-section="header"
-      ref={header}
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && menu) {
-          setMenu("");
-          lastDropdownToggle.current?.focus();
-        }
-      }}
     >
       <Brand eager />
       <nav
         className="desktop-nav"
         aria-label="Main navigation"
+        ref={desktopNav}
         onBlur={(event) => {
-          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenu("");
+          if (!event.currentTarget.contains(event.relatedTarget)) setMenu(null);
         }}
       >
         {nav.map((item) => (
-          <div className="nav-item" key={item.href} data-open={menu === item.href}>
+          <div
+            className="nav-item"
+            key={item.href}
+            data-open={openHref === item.href}
+            onPointerEnter={(event) => {
+              if (event.pointerType !== "mouse") return;
+              clearTimeout(hoverClose.current);
+              if (desktopNav.current?.querySelector(".nav-popover:focus-within")) return;
+              setMenu((current) => {
+                if (current?.href === item.href) return current;
+                return item.links ? { href: item.href, source: "hover" } : null;
+              });
+            }}
+            onPointerLeave={(event) => {
+              if (event.pointerType !== "mouse" || !item.links) return;
+              const group = event.currentTarget;
+              clearTimeout(hoverClose.current);
+              hoverClose.current = setTimeout(() => {
+                if (group.querySelector(".nav-popover:focus-within")) return;
+                setMenu((current) =>
+                  current?.href === item.href && current.source === "hover" ? null : current,
+                );
+              }, 180);
+            }}
+          >
             <Link
               prefetch={false}
               aria-current={
@@ -166,9 +203,9 @@ export function Navigation() {
                   : undefined
               }
               href={item.href}
-              onClick={() => setMenu("")}
+              onClick={() => setMenu(null)}
             >
-              {item.label}
+              <span>{item.label}</span>
             </Link>
             {item.links && (
               <>
@@ -176,11 +213,17 @@ export function Navigation() {
                   type="button"
                   className="nav-toggle"
                   aria-label={item.label + " menu"}
-                  aria-expanded={menu === item.href}
+                  aria-expanded={openHref === item.href}
                   aria-controls={"nav-" + item.href.slice(1)}
                   onClick={(event) => {
-                    lastDropdownToggle.current = event.currentTarget;
-                    setMenu(menu === item.href ? "" : item.href);
+                    const keyboardActivation = event.detail === 0;
+                    clearTimeout(hoverClose.current);
+                    setMenu((current) =>
+                      current?.href === item.href &&
+                      (current.source === "toggle" || keyboardActivation)
+                        ? null
+                        : { href: item.href, source: "toggle" },
+                    );
                   }}
                 >
                   <span className="nav-chevron" aria-hidden="true" />
@@ -188,15 +231,15 @@ export function Navigation() {
                 <ul
                   className="nav-popover"
                   id={"nav-" + item.href.slice(1)}
-                  inert={menu !== item.href}
-                  data-open={menu === item.href}
+                  inert={openHref !== item.href}
+                  data-open={openHref === item.href}
                 >
                   {item.links.map(([label, href]) => (
                     <li key={href}>
                       <Link
                         prefetch={false}
                         href={href}
-                        onClick={() => setMenu("")}
+                        onClick={() => setMenu(null)}
                       >
                         {label}
                       </Link>

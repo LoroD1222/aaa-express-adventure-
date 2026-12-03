@@ -97,6 +97,53 @@ export function Icon({
     />
   );
 }
+
+const lineIcons = {
+  pin: (
+    <>
+      <path d="M20 10c0 5-8 11-8 11s-8-6-8-11a8 8 0 1 1 16 0Z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </>
+  ),
+  "badge-check": (
+    <>
+      <circle cx="12" cy="9" r="6" />
+      <path d="m9.5 9 1.7 1.7 3.3-3.4M8 14l-2 7 6-2.5 6 2.5-2-7" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  compass: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" />
+    </>
+  ),
+};
+
+export function LineIcon({ name, size = 20 }: { name: keyof typeof lineIcons; size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {lineIcons[name]}
+    </svg>
+  );
+}
+
 export function TripCard({ trip, photo }: { trip: Trip; photo?: string }) {
   return (
     <article className="trip-card">
@@ -112,7 +159,7 @@ export function TripCard({ trip, photo }: { trip: Trip; photo?: string }) {
           sizes="(max-width: 660px) 90vw, (max-width: 900px) 50vw, 31vw"
         />
         <span className="pill trip-days">
-          <Icon node="9:705" name="imgGroup3" size={14} /> {trip.days}{" "}
+          <Icon node="9:705" name="imgGroup3" size={16} /> {trip.days}{" "}
           {trip.days === 1 ? "day" : "days"}
         </span>
       </Link>
@@ -123,18 +170,18 @@ export function TripCard({ trip, photo }: { trip: Trip; photo?: string }) {
       </h3>
       <p className="trip-meta">
         <span>
-          <Icon node="9:705" name="imgGroup4" size={14} /> {trip.budget}
+          <Icon node="9:705" name="imgGroup4" size={16} /> {trip.budget}
         </span>
         <span>
-          <Icon node="9:705" name="imgGroup5" size={14} /> {trip.stay}
+          <Icon node="9:705" name="imgGroup5" size={16} /> {trip.stay}
         </span>
         <span>
-          <Icon node="9:705" name="imgGroup6" size={14} /> {trip.activity}
+          <LineIcon name="compass" size={16} /> {trip.activity}
         </span>
       </p>
       <div className="trip-bottom">
         <span>
-          <Icon node="9:705" name="imgIconCheck" size={14} /> Free quote
+          <Icon node="9:705" name="imgIconCheck" size={16} /> Free quote
         </span>
         <Link
           prefetch={false}
@@ -188,24 +235,32 @@ export function Faq({
   items,
   title = "Frequently asked questions",
   id = "faq",
+  eyebrow = "Good to know",
+  compact = false,
 }: {
   items: string[][];
   title?: string;
   id?: string;
+  eyebrow?: string;
+  compact?: boolean;
 }) {
   return (
-    <section className="section tone" id={id} data-section={id}>
+    <section className={compact ? "section faq-compact" : "section tone"} id={id} data-section={id}>
       <div className="wrap faq-layout">
         <div>
-          <Eyebrow>Good to know</Eyebrow>
+          <Eyebrow>{eyebrow}</Eyebrow>
           <h2>{title}</h2>
-          <p>
-            Have a question about your route, dates or accommodation? Our Arusha
-            team can help.
-          </p>
-          <Action href="/inquiry" variant="secondary">
-            Ask our team
-          </Action>
+          {!compact && (
+            <>
+              <p>
+                Have a question about your route, dates or accommodation? Our Arusha
+                team can help.
+              </p>
+              <Action href="/inquiry" variant="secondary">
+                Ask our team
+              </Action>
+            </>
+          )}
         </div>
         <div className="faq-list">
           {items.map(([q, a], i) => (

@@ -4,11 +4,25 @@ import { riverTrip, tripPath, trips } from "../../lib/site";
 import { figmaRoutes } from "../../lib/routes";
 import { advanceInquiry } from "./inquiry-steps";
 
-test("desktop dropdowns open, close with Escape, and navigate", async ({
+test("desktop dropdowns support hover, click, keyboard, and Escape", async ({
   page,
 }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main navigation" });
+  const safaris = nav.getByRole("button", { name: "Safaris menu" });
+  await nav.getByRole("link", { name: "Safaris", exact: true }).hover();
+  await expect(safaris).toHaveAttribute("aria-expanded", "true");
+  await nav.getByRole("link", { name: "Northern circuit", exact: true }).hover();
+  await expect(safaris).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  await expect(safaris).toHaveAttribute("aria-expanded", "false");
+
+  await nav.getByRole("link", { name: "Destinations", exact: true }).hover();
+  const destinations = nav.getByRole("button", { name: "Destinations menu" });
+  await expect(destinations).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("heading", { level: 1 }).hover();
+  await expect(destinations).toHaveAttribute("aria-expanded", "false");
+
   for (const label of ["Safaris", "Destinations", "About"]) {
     const toggle = nav.getByRole("button", {
       name: label + " menu",
@@ -20,7 +34,13 @@ test("desktop dropdowns open, close with Escape, and navigate", async ({
     await expect(toggle).toBeFocused();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
   }
-  await nav.getByRole("button", { name: "Destinations menu" }).click();
+  await destinations.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(nav.getByRole("link", { name: "All destinations", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(destinations).toBeFocused();
+  await expect(destinations).toHaveAttribute("aria-expanded", "false");
+  await destinations.click();
   await nav.getByRole("link", { name: "Serengeti", exact: true }).click();
   await expect(page).toHaveURL(/\/destinations\/serengeti$/);
 });
