@@ -5,7 +5,7 @@ import { Navigation } from "@/components/navigation";
 import { HomeMotion } from "@/components/home-motion";
 import { HeroBackgroundVideo } from "@/components/hero-background-video";
 import { SiteMain } from "@/components/shell";
-import { Action, Arrow, Eyebrow, Icon, LineIcon, Photo, Promo } from "@/components/ui";
+import { Action, Arrow, Eyebrow, Icon, Photo, Promo } from "@/components/ui";
 import {
   DestinationGrid,
   HomeStories,
@@ -37,6 +37,41 @@ export const metadata = seo(
   "/",
 );
 export const revalidate = 86400;
+
+const homeFacts = [
+  {
+    value: "155+",
+    label: "Traveller reviews on Tripadvisor & Google",
+    href: tripadvisor,
+    icon: "stat-star",
+    width: 17.9334,
+    height: 17.2917,
+  },
+  {
+    value: "9",
+    label: "Parks & destinations we cover",
+    href: "/destinations",
+    icon: "stat-pin",
+    width: 14.6333,
+    height: 18.3,
+  },
+  {
+    value: "TATO",
+    label: "Member, Tanzania Association of Tour Operators",
+    href: tato,
+    icon: "stat-shield",
+    width: 16.4667,
+    height: 18.3,
+  },
+  {
+    value: "24h",
+    label: "Free quote, no payment needed",
+    href: "/inquiry",
+    icon: "stat-clock",
+    width: 18.3,
+    height: 18.3,
+  },
+];
 
 function Migration() {
   const monthNumber = new Date().getUTCMonth();
@@ -242,28 +277,17 @@ export default function Home() {
             </div>
           </div>
           <div className="facts-grid">
-            <Link prefetch={false} href={tripadvisor}>
-              <span className="fact-icon" aria-hidden="true">
-                <Image src={tripadvisorLogo} alt="" width={24} height={24} />
-              </span>
-              <strong>130+</strong>
-              <span>Reviews on Tripadvisor</span>
-            </Link>
-            <Link prefetch={false} href="/destinations">
-              <span className="fact-icon" aria-hidden="true"><LineIcon name="pin" /></span>
-              <strong>9</strong>
-              <span>Destinations to explore</span>
-            </Link>
-            <Link prefetch={false} href={tato}>
-              <span className="fact-icon" aria-hidden="true"><LineIcon name="badge-check" /></span>
-              <strong>TATO</strong>
-              <span>Tanzania Association of Tour Operators</span>
-            </Link>
-            <Link prefetch={false} href="/inquiry">
-              <span className="fact-icon" aria-hidden="true"><LineIcon name="clock" /></span>
-              <strong>24h</strong>
-              <span>Free quote, no payment needed</span>
-            </Link>
+            {homeFacts.map(({ value, label, href, icon, width, height }) => (
+              <Link key={value} prefetch={false} href={href}>
+                <span className="fact-heading">
+                  <span className="fact-icon" aria-hidden="true">
+                    <Image src={asset("9:677", icon, "svg")} alt="" width={width} height={height} unoptimized />
+                  </span>
+                  <strong>{value}</strong>
+                </span>
+                <span className="fact-description">{label}</span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
