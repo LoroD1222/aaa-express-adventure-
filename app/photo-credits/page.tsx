@@ -53,6 +53,12 @@ export default function PhotoCredits() {
                 {" · "}
                 <a href="https://www.pexels.com/license/">Pexels License</a>
               </li>
+              <li>
+                Mount Kilimanjaro from Amboseli by BlackBoxGuild, as seen in the licensed homepage video.{" "}
+                <a aria-label="Mount Kilimanjaro source clip" href="https://elements.envato.com/mount-kilimanjaro-scenery-and-landscape-on-ambosel-VPCKBZL">Source clip</a>
+                {" · "}
+                <a href="https://elements.envato.com/license-terms">Envato Commercial License</a>
+              </li>
             </ul>
           </section>
           <h2>Itinerary photography</h2>
