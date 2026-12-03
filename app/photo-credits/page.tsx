@@ -53,12 +53,6 @@ export default function PhotoCredits() {
                 {" · "}
                 <a href="https://www.pexels.com/license/">Pexels License</a>
               </li>
-              <li>
-                Kilimanjaro by wclep. The clip was trimmed, slowed, reframed, muted, and crossfaded.{" "}
-                <a aria-label="Mount Kilimanjaro source clip" href="https://commons.wikimedia.org/wiki/File:Kilimanjaro.webm">Source clip</a>
-                {" · "}
-                <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>
-              </li>
             </ul>
           </section>
           <h2>Itinerary photography</h2>
