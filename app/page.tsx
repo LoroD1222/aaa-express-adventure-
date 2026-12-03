@@ -3,7 +3,7 @@ import Link from "next/link";
 import { todayInArusha } from "@/lib/booking-date";
 import { Navigation } from "@/components/navigation";
 import { HomeMotion } from "@/components/home-motion";
-import { MobileHeroVideo } from "@/components/mobile-hero-video";
+import { HeroBackgroundVideo } from "@/components/hero-background-video";
 import { SiteMain } from "@/components/shell";
 import { Action, Arrow, Eyebrow, Icon, LineIcon, Photo, Promo } from "@/components/ui";
 import {
@@ -21,6 +21,14 @@ import {
   tripadvisorLogo,
 } from "@/lib/site";
 import { seo } from "@/lib/seo";
+import {
+  bundledDesktopHeroPoster,
+  bundledDesktopHeroVideo,
+  bundledMobileHeroPoster,
+  bundledMobileHeroVideo,
+  desktopHeroMedia,
+  mobileHeroMedia,
+} from "@/lib/home-hero-media";
 import "./home.css";
 
 export const metadata = seo(
@@ -29,9 +37,6 @@ export const metadata = seo(
   "/",
 );
 export const revalidate = 86400;
-
-const bundledHeroVideo = "/videos/aaa-home-portrait.mp4";
-const bundledHeroPoster = "/videos/aaa-home-portrait.webp";
 
 function Migration() {
   const monthNumber = new Date().getUTCMonth();
@@ -73,10 +78,16 @@ function Migration() {
     </Link>
   );
 }
-function HomeHeroPhoto({ poster }: { poster?: string }) {
-  const mobilePhoto = poster || asset("9:69", "imgHeroMobile", "avif");
-  const mobileMedia = poster ? "(max-width: 700px)" : "(max-width: 430px)";
-  const mobileType = poster ? "image/webp" : "image/avif";
+function HomeHeroPhoto({
+  mobilePoster,
+  desktopPoster,
+}: {
+  mobilePoster?: string;
+  desktopPoster?: string;
+}) {
+  const mobilePhoto = mobilePoster || asset("9:69", "imgHeroMobile", "avif");
+  const mobileMedia = mobilePoster ? mobileHeroMedia : "(max-width: 430px)";
+  const mobileType = mobilePoster ? undefined : "image/avif";
   const { props } = getImageProps({
     src: asset("9:69", "imgHeroImage"),
     alt: "Wildebeest on the plains of Tanzania",
@@ -96,8 +107,12 @@ function HomeHeroPhoto({ poster }: { poster?: string }) {
         type={mobileType}
         fetchPriority="high"
       />
+      {desktopPoster && (
+        <link rel="preload" as="image" href={desktopPoster} media={desktopHeroMedia} fetchPriority="high" />
+      )}
       <picture className="home-hero-art">
         <source media={mobileMedia} type={mobileType} srcSet={mobilePhoto} />
+        {desktopPoster && <source media={desktopHeroMedia} srcSet={desktopPoster} />}
         <img {...props} />
       </picture>
     </>
@@ -106,17 +121,23 @@ function HomeHeroPhoto({ poster }: { poster?: string }) {
 
 export default function Home() {
   const month = todayInArusha().slice(0, 7);
-  const video = process.env.HOME_HERO_VIDEO_SRC?.trim() ?? bundledHeroVideo;
-  const poster = video
-    ? process.env.HOME_HERO_VIDEO_POSTER?.trim() || (video === bundledHeroVideo ? bundledHeroPoster : undefined)
+  const mobileSetting = process.env.HOME_HERO_VIDEO_SRC?.trim();
+  const mobileVideo = mobileSetting ?? bundledMobileHeroVideo;
+  const desktopVideo = process.env.HOME_HERO_DESKTOP_VIDEO_SRC?.trim()
+    ?? (mobileSetting === "" ? "" : bundledDesktopHeroVideo);
+  const mobilePoster = mobileVideo
+    ? process.env.HOME_HERO_VIDEO_POSTER?.trim() || (mobileVideo === bundledMobileHeroVideo ? bundledMobileHeroPoster : undefined)
+    : undefined;
+  const desktopPoster = desktopVideo
+    ? process.env.HOME_HERO_DESKTOP_VIDEO_POSTER?.trim() || (desktopVideo === bundledDesktopHeroVideo ? bundledDesktopHeroPoster : undefined)
     : undefined;
   return (
     <SiteMain>
       <section className="home-hero" data-section="hero">
         <div className="hero-frame">
           <div className="home-hero-media">
-            <HomeHeroPhoto poster={poster} />
-            {video && <MobileHeroVideo src={video} />}
+            <HomeHeroPhoto mobilePoster={mobilePoster} desktopPoster={desktopPoster} />
+            {(mobileVideo || desktopVideo) && <HeroBackgroundVideo mobile={mobileVideo} desktop={desktopVideo} />}
             <div className="shade" />
           </div>
           <Navigation />

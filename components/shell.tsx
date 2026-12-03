@@ -213,6 +213,9 @@ export function Footer() {
               <Link prefetch={false} href="/privacy">
                 Privacy
               </Link>
+              <Link prefetch={false} href="/photo-credits#homepage-video">
+                Video credits
+              </Link>
             </div>
           </div>
           <div className="footer-social">

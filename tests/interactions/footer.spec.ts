@@ -16,6 +16,7 @@ test("footer links use the verified business destinations", async ({ page }) => 
     Reviews: "/reviews",
     FAQs: "/#faq",
     Privacy: "/privacy",
+    "Video credits": "/photo-credits#homepage-video",
   };
   for (const [name, href] of Object.entries(internal)) {
     await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute(

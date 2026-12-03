@@ -73,10 +73,30 @@ test("homepage FAQ cards keep their dark styling on hover and press", async ({ p
 
 test("desktop navigation option and footer links show feedback and lead to their destinations", async ({ page }) => {
   await page.goto("/");
+  await expect(page.locator(".home-hero")).toHaveAttribute("data-hero-settled", "");
   const nav = page.getByRole("navigation", { name: "Main navigation" });
   const toggle = nav.getByRole("button", { name: "Destinations menu" });
+  const item = nav.locator(".nav-item").filter({ has: page.getByRole("button", { name: "Destinations menu" }) });
+  const label = item.getByRole("link", { name: "Destinations", exact: true });
   await capture(toggle, "nav-closed");
-  await toggle.click();
+  await label.hover();
+  const highlight = await background(item);
+  expect(highlight).not.toBe("rgba(0, 0, 0, 0)");
+  await toggle.hover();
+  await expect(item).toHaveCSS("background-color", highlight);
+  await expect(toggle).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await page.mouse.down();
+  try {
+    await expect(toggle).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  } finally {
+    await page.mouse.up();
+  }
+  const panel = item.locator(".nav-popover");
+  expect(await panel.evaluate((element) => {
+    const panelBounds = element.getBoundingClientRect();
+    const triggerBounds = element.parentElement!.getBoundingClientRect();
+    return Math.abs((panelBounds.left + panelBounds.width / 2) - (triggerBounds.left + triggerBounds.width / 2));
+  })).toBeLessThan(1);
   const option = nav.getByRole("link", { name: "Serengeti", exact: true });
   const initial = await background(option);
   await option.hover();

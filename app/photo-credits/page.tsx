@@ -3,7 +3,7 @@ import { Hero, SiteMain } from "@/components/shell";
 import credits from "@/lib/itinerary-photo-credits.json";
 import { trips } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Itinerary photo credits" };
+export const metadata: Metadata = { title: "Photo and video credits" };
 
 type Credit = {
   slug: string;
@@ -29,9 +29,39 @@ const creditsByTrip = Map.groupBy(credits as Credit[], ({ slug }) => slug);
 export default function PhotoCredits() {
   return (
     <SiteMain>
-      <Hero node="93:938" title="Itinerary photo credits" description="Sources, photographers and licenses for the itinerary images." crumb="Photo credits" />
+      <Hero node="93:938" title="Photo and video credits" description="Sources and licenses for the homepage video and itinerary photography." crumb="Photo and video credits" />
       <section className="section tone">
         <div className="wrap copy">
+          <section id="homepage-video" className="copy" aria-labelledby="homepage-video-heading">
+            <h2 id="homepage-video-heading">Homepage video</h2>
+            <ul>
+              <li>
+                Wildebeest migration in Serengeti by Sunday Safaris Ltd.{" "}
+                <a aria-label="Wildebeest source clip" href="https://www.pexels.com/video/wildbeest-migration-in-serengeti-18435830/">Source clip</a>
+                {" · "}
+                <a href="https://www.pexels.com/license/">Pexels License</a>
+              </li>
+              <li>
+                Lion cubs (Panthera leo) by Bettina May. The clip was trimmed, muted, resized, and crossfaded.{" "}
+                <a aria-label="Lion cubs source clip" href="https://commons.wikimedia.org/wiki/File:Lion_cubs_(Panthera_leo).webm">Source clip</a>
+                {" · "}
+                <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>
+              </li>
+              <li>
+                Serengeti Lion Family in Natural Habitat by Joolsmagools, as seen on mobile.{" "}
+                <a aria-label="Serengeti lion family source clip" href="https://www.pexels.com/video/serengeti-lion-family-in-natural-habitat-37205098/">Source clip</a>
+                {" · "}
+                <a href="https://www.pexels.com/license/">Pexels License</a>
+              </li>
+              <li>
+                Kilimanjaro by wclep. The clip was trimmed, slowed, reframed, muted, and crossfaded.{" "}
+                <a aria-label="Mount Kilimanjaro source clip" href="https://commons.wikimedia.org/wiki/File:Kilimanjaro.webm">Source clip</a>
+                {" · "}
+                <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>
+              </li>
+            </ul>
+          </section>
+          <h2>Itinerary photography</h2>
           <p>
             Photo titles link to the original work. The listed license also applies
             to our resized WebP copies. Trip covers may also appear on cards linking

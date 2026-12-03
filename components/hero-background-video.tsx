@@ -2,30 +2,39 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { dataConnection, reducedDataQuery, savesData } from "@/lib/browser-preferences";
+import { desktopHeroMedia, mobileHeroMedia } from "@/lib/home-hero-media";
 
-const playbackQuery = "(max-width: 700px) and (prefers-reduced-motion: no-preference)";
+const motionQuery = "(prefers-reduced-motion: no-preference)";
 
 function subscribe(onChange: () => void) {
-  const playback = window.matchMedia(playbackQuery);
-  const reducedData = window.matchMedia(reducedDataQuery);
+  const preferences = [mobileHeroMedia, desktopHeroMedia, motionQuery, reducedDataQuery]
+    .map((query) => window.matchMedia(query));
   const connection = dataConnection();
-  playback.addEventListener("change", onChange);
-  reducedData.addEventListener("change", onChange);
+  for (const preference of preferences) preference.addEventListener("change", onChange);
   connection?.addEventListener("change", onChange);
   return () => {
-    playback.removeEventListener("change", onChange);
-    reducedData.removeEventListener("change", onChange);
+    for (const preference of preferences) preference.removeEventListener("change", onChange);
     connection?.removeEventListener("change", onChange);
   };
 }
 
-function canPlay() {
-  return window.matchMedia(playbackQuery).matches && !savesData();
+function playbackViewport() {
+  if (!window.matchMedia(motionQuery).matches || savesData()) return null;
+  if (window.matchMedia(mobileHeroMedia).matches) return "mobile";
+  if (window.matchMedia(desktopHeroMedia).matches) return "desktop";
+  return null;
 }
 
-export function MobileHeroVideo({ src }: { src: string }) {
-  const eligible = useSyncExternalStore(subscribe, canPlay, () => false);
-  return eligible ? <HeroVideo key={src} src={src} /> : null;
+export function HeroBackgroundVideo({
+  mobile,
+  desktop,
+}: {
+  mobile: string;
+  desktop: string;
+}) {
+  const viewport = useSyncExternalStore(subscribe, playbackViewport, () => null);
+  const src = viewport === "mobile" ? mobile : viewport === "desktop" ? desktop : "";
+  return src ? <HeroVideo key={src} src={src} /> : null;
 }
 
 function HeroVideo({ src }: { src: string }) {

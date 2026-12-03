@@ -1,7 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
+import { bundledDesktopHeroVideo, bundledMobileHeroVideo } from "../../lib/home-hero-media";
 
-const videoSource = process.env.HOME_HERO_VIDEO_SRC?.trim() ?? "/videos/aaa-home-portrait.mp4";
-const bundledVideo = videoSource === "/videos/aaa-home-portrait.mp4";
+const mobileSetting = process.env.HOME_HERO_VIDEO_SRC?.trim();
+const videoSource = mobileSetting ?? bundledMobileHeroVideo;
+const bundledVideo = videoSource === bundledMobileHeroVideo;
+const desktopSource = process.env.HOME_HERO_DESKTOP_VIDEO_SRC?.trim()
+  ?? (mobileSetting === "" ? "" : bundledDesktopHeroVideo);
 
 function mediaRequests(page: Page) {
   const requests: string[] = [];
@@ -13,8 +17,7 @@ function mediaRequests(page: Page) {
   return requests;
 }
 
-test("desktop still grows independently, and keyboard focus settles the intro", async ({ page }) => {
-  const videos = mediaRequests(page);
+test("desktop media grows independently, and keyboard focus settles the intro", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const hero = page.locator(".home-hero");
@@ -32,7 +35,26 @@ test("desktop still grows independently, and keyboard focus settles the intro", 
   await expect(hero.getByRole("link", { name: /Great migration/i })).toHaveAttribute("href", "/destinations/serengeti#migration");
   await quote.press("Enter");
   await expect(page).toHaveURL(/\/inquiry$/);
-  expect(videos).toEqual([]);
+});
+
+test("desktop plays the landscape video and switches to the tablet still", async ({ page }) => {
+  test.skip(!desktopSource, "Desktop video is disabled for this build.");
+  const requests = mediaRequests(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const hero = page.locator(".home-hero");
+  const video = hero.locator("video");
+  await expect(video).toHaveAttribute("src", desktopSource);
+  await expect(video).toHaveJSProperty("muted", true);
+  await expect(video).toHaveJSProperty("loop", true);
+  await expect(video).toHaveCSS("opacity", "1");
+  await expect.poll(() => video.evaluate((clip: HTMLVideoElement) => clip.currentTime)).toBeGreaterThan(0);
+  expect([...new Set(requests)]).toEqual([new URL(desktopSource, page.url()).href]);
+
+  await page.setViewportSize({ width: 960, height: 900 });
+  await expect(video).toHaveCount(0);
+  await expect(hero.locator("picture img")).toBeVisible();
 });
 
 test("the mobile intro preserves layout and the planner reveals once", async ({ page }) => {
@@ -145,7 +167,7 @@ test.describe("configured mobile footage", () => {
     await expect(page).toHaveURL(/\/safaris$/);
   });
 
-  test("desktop, reduced motion, and data saver make no video request", async ({ page }) => {
+  test("tablet, reduced motion, and data saver make no video request", async ({ page }) => {
     const videos = mediaRequests(page);
     await page.setViewportSize({ width: 701, height: 900 });
     await page.goto("/");
@@ -161,6 +183,8 @@ test.describe("configured mobile footage", () => {
     await expect(page.locator(".home-hero")).toHaveAttribute("data-hero-settled", "");
     await expect(page.locator(".home-hero video")).toHaveCount(0);
     await expect(page.locator(".home-hero .migration")).toHaveCSS("animation-name", "none");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.locator(".home-hero video")).toHaveCount(0);
 
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "connection", {
@@ -171,6 +195,8 @@ test.describe("configured mobile footage", () => {
     await page.reload();
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await expect(page.locator(".home-hero")).toHaveAttribute("data-hero-settled", "");
+    await expect(page.locator(".home-hero video")).toHaveCount(0);
+    await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator(".home-hero video")).toHaveCount(0);
     expect(videos).toEqual([]);
   });
