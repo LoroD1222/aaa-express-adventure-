@@ -8,10 +8,12 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run check:images && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "playwright test",
+    "check:images": "node scripts/image-budget.mjs",
+    "optimize:images": "node scripts/image-budget.mjs --write",
     "audit:visual": "node --experimental-strip-types scripts/visual-audit.ts",
     "audit:itinerary-images": "node scripts/itinerary-image-audit.mjs"
   },

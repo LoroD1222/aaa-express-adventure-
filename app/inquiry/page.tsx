@@ -2,12 +2,11 @@ import Link from "next/link";
 import { isBookingMonth, todayInArusha } from "@/lib/booking-date";
 import { InquiryForm } from "@/components/inquiry-form";
 import { Hero, SiteMain } from "@/components/shell";
-import { Action, Photo } from "@/components/ui";
+import { Icon, Photo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import {
   address,
   asset,
-  email,
   maps,
   mobile,
   office,
@@ -41,6 +40,11 @@ const nextSteps = [
     "Pack your bags",
     "Your planner coordinates the parks, permits, lodges and transfers in your itinerary.",
   ],
+];
+const contactRows = [
+  { label: "Office", icon: "contact-phone", text: office, href: "tel:+255272545823" },
+  { label: "Address", icon: "contact-pin", text: address, href: maps },
+  { label: "Member", icon: "contact-member", text: "Tanzania Association of Tour Operators (TATO)", href: tato },
 ];
 export default async function InquiryPage({
   searchParams,
@@ -99,32 +103,22 @@ export default async function InquiryPage({
             preferredMonth={preferredMonth}
           />
           <aside className="inquiry-aside">
-            <div>
-              <h3>Prefer to chat?</h3>
-              <p>Message our Arusha team</p>
-              <Action href={whatsapp()}>WhatsApp {mobile}</Action>
+            <div className="inquiry-chat-card">
+              <div className="inquiry-chat-heading">
+                <span className="inquiry-chat-icon"><Icon node="93:1025" name="contact-whatsapp" size={16} /></span>
+                <div><h3>Prefer to chat?</h3><p>Message our Arusha team</p></div>
+              </div>
+              <Link prefetch={false} className="action primary" href={whatsapp()}>WhatsApp {mobile}</Link>
             </div>
             <div>
               <h3>Visit or call us</h3>
               <dl>
-                <dt>Office</dt>
-                <dd>
-                  <a href="tel:+255272545823">{office}</a>
-                </dd>
-                <dt>Address</dt>
-                <dd>
-                  <Link href={maps}>{address}</Link>
-                </dd>
-                <dt>Email</dt>
-                <dd>
-                  <a href={"mailto:" + email}>{email}</a>
-                </dd>
-                <dt>Member</dt>
-                <dd>
-                  <Link href={tato}>
-                    Tanzania Association of Tour Operators
-                  </Link>
-                </dd>
+                {contactRows.map(({ label, icon, text, href }) => (
+                  <div className="inquiry-contact-row" key={label}>
+                    <dt><span><Icon node="93:1025" name={icon} size={18} /></span>{label}</dt>
+                    <dd><Link prefetch={false} href={href}>{text}</Link></dd>
+                  </div>
+                ))}
               </dl>
             </div>
             <figure className="photo-box">

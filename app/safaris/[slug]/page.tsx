@@ -296,7 +296,7 @@ export default async function TripPage({ params }: Props) {
         title={detail ? "Your Serengeti story" : "Your Tanzania story"}
         emphasis="starts here."
         href={href}
-        layout={safariLayout ? "safari-detail" : undefined}
+        layout={safariLayout ? "planning" : undefined}
       />
       {safariLayout ? <SafariReviews /> : <div id="reviews"><ReviewList limit={4} node="78:335" /></div>}
       <TripCarousel

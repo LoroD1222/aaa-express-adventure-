@@ -1,0 +1,172 @@
+.promo-wrap.planning-promo {
+  padding-block: 0 20px;
+}
+
+.planning-promo .promo-split {
+  min-height: 0;
+}
+
+.planning-promo[data-promo="84-1164"] {
+  padding-top: 40px;
+}
+
+.planning-promo[data-promo="84-1164"] .promo-content {
+  width: 47.4%;
+}
+
+.planning-promo .promo-content {
+  width: 56%;
+  padding: clamp(45px, 5vw, 72px) clamp(28px, 4.45vw, 64px) clamp(42px, 4.45vw, 64px) clamp(28px, 5vw, 72px);
+  gap: clamp(18px, 1.67vw, 24px);
+}
+
+.planning-promo .promo-content .eyebrow {
+  background: var(--white);
+  color: var(--ink);
+  padding: 7px 14px 7px 12px;
+  font-size: 11px;
+}
+
+.planning-promo .promo-content p {
+  color: var(--muted);
+  font-size: 18px;
+  max-width: 500px;
+}
+
+.planning-promo .promo-whatsapp {
+  background: transparent;
+  min-height: 56px;
+  padding: 0 22px 0 8px;
+  gap: 10px;
+  line-height: 1.3;
+}
+
+.planning-promo .promo-whatsapp > span {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+
+.planning-promo .promo-whatsapp > span img {
+  /* The design places the glyph in the center two thirds of the badge. */
+  scale: calc(38 / 16 * 2 / 3);
+}
+
+.safari-promo-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  width: 100%;
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.safari-promo-trust > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.safari-promo-trust a:hover {
+  color: var(--forest);
+  text-decoration: underline;
+}
+
+.safari-promo-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--white);
+  font-weight: 500;
+  background: linear-gradient(150deg, #ffffff29, transparent 56%, #ffffff15), rgb(15 26 18 / 45%);
+  border: 1px solid rgb(255 255 255 / 30%);
+  box-shadow: inset 0 1px 0 #ffffff26, inset 0 -1px 0 #ffffff12, 0 3px 10px #111b161a;
+  backdrop-filter: blur(10px) saturate(1.17);
+  text-shadow: 0 1px 3px #101a16dc, 0 0 4px #101a1680;
+  position: absolute;
+  inset: auto 24px 24px auto;
+  padding: 10px 18px 10px 10px;
+  border-radius: var(--pill);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.safari-promo-badge small {
+  display: block;
+  margin-top: 2px;
+  color: #ffffffdc;
+  font: 400 12px/1.4 Inter, sans-serif;
+}
+
+.safari-promo-trust img[src$=".svg"] {
+  width: auto;
+  height: auto;
+}
+
+@media (min-width: 1021px) {
+  .planning-promo[data-promo="84-1164"] .promo-split {
+    min-height: 569px;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 1020px) {
+  .planning-promo .promo-split > img {
+    width: 48% !important;
+  }
+
+  .planning-promo .promo-split .shade {
+    background: linear-gradient(90deg, var(--cream) 49%, #f7f4eee6 56%, #f7f4ee00 78%);
+  }
+}
+
+@media (max-width: 660px) {
+  .planning-promo .promo-split {
+    min-height: 0;
+    --safari-promo-photo: clamp(200px, 58vw, 330px);
+    padding-bottom: var(--safari-promo-photo);
+  }
+
+  .planning-promo[data-promo="84-1164"] .promo-content,
+  .planning-promo .promo-content {
+    width: 100%;
+    padding: 32px 22px 20px;
+  }
+
+  .planning-promo .promo-content > .actions {
+    display: grid;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .planning-promo .promo-content > .actions .action {
+    min-height: 56px;
+  }
+
+  .planning-promo .promo-whatsapp {
+    padding-inline: 12px;
+    font-size: 15px;
+  }
+
+  .planning-promo .promo-content p {
+    font-size: 16px;
+  }
+
+  .planning-promo .promo-split > img,
+  .planning-promo .promo-split .shade {
+    inset: auto 0 0 !important;
+    width: 100% !important;
+    height: var(--safari-promo-photo) !important;
+  }
+
+  .planning-promo .promo-split .shade {
+    background: linear-gradient(180deg, var(--cream), #f7f4ee00 26%);
+  }
+
+  .safari-promo-badge {
+    inset: auto 14px 14px auto;
+  }
+}

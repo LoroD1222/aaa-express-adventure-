@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { asset } from "@/lib/site";
-import { Action, Eyebrow } from "./ui";
+import { Action, Eyebrow, Icon } from "./ui";
 
 const months = [
   "Jan",
@@ -38,29 +38,29 @@ const phases = [
     place: "Ndutu",
     text: "Herds often gather on the southern plains for calving.",
     water: "Short-grass plains around Ndutu",
-    x: 59,
-    y: 51,
+    x: 67.8,
+    y: 24.7,
   },
   {
     place: "Western corridor",
     text: "The herds generally move across the central and western corridor.",
     water: "Travel conditions vary during the long rains",
-    x: 48,
-    y: 39,
+    x: 62,
+    y: 18,
   },
   {
     place: "Mara River",
     text: "The northern Serengeti is a good area to look for river crossings.",
     water: "Peak dry-season wildlife viewing",
-    x: 58,
-    y: 26,
+    x: 66.5,
+    y: 11.5,
   },
   {
     place: "Southern Serengeti",
     text: "Short rains often draw the herds back towards the south.",
     water: "Greener plains as the rains return",
-    x: 56,
-    y: 45,
+    x: 66,
+    y: 22,
   },
 ];
 
@@ -70,21 +70,22 @@ export function SeasonPlanner({ initialMonth }: { initialMonth: string }) {
   const [month, setMonth] = useState(initial);
   const plan =
     phases[month < 3 || month === 11 ? 0 : month < 6 ? 1 : month < 10 ? 2 : 3];
+  const notes = month === 11
+    ? ["Herds gather for calving in the south", "Short rains, green landscapes", "Fewer vehicles than peak season"]
+    : [plan.text, plan.water];
+  const monthName = fullMonths[month];
+  const nextYear = year + (month < initial ? 1 : 0);
+  const monthQuery = `${nextYear}-${String(month + 1).padStart(2, "0")}`;
   return (
     <section className="section" data-section="when-to-go">
       <div className="wrap split season-layout">
         <div className="season-map">
-          <Image
-            src={asset("105:1489", "imgTanzaniaMap")}
-            alt=""
-            fill
-            sizes="720px"
-            unoptimized
-          />
           <div className="season-card">
-            <h3>When are you going?</h3>
-            <p>Pick a month to see what to expect</p>
-            <div className="season-months">
+            <div>
+              <h3>When are you going?</h3>
+              <p>Pick a month to see what to expect</p>
+            </div>
+            <div className="season-months" role="group" aria-label="Travel month">
               {months.map((m, i) => (
                 <button
                   type="button"
@@ -97,28 +98,39 @@ export function SeasonPlanner({ initialMonth }: { initialMonth: string }) {
                 </button>
               ))}
             </div>
-            <div role="status">
-              <strong>In {fullMonths[month]}</strong>
-              <p>{plan.text}</p>
-              <p>{plan.water}</p>
+            <div className="season-notes" role="status">
+              <strong>In {monthName}</strong>
+              <ul>
+                {notes.map((note, i) => (
+                  <li key={note}>
+                    <span><Icon node="105:1489" name={["season-wildlife", "season-weather", "season-travel"][i]} size={14} /></span>
+                    {note}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <Action
-              href={
-                "/inquiry?month=" +
-                (year + (month < initial ? 1 : 0)) +
-                "-" +
-                String(month + 1).padStart(2, "0")
-              }
-            >
-              Plan around this month
+            <Action href={`/inquiry?month=${monthQuery}`}>
+              Plan {[3, 7, 9].includes(month) ? "an" : "a"} {monthName} safari
             </Action>
           </div>
-          <span
-            className="season-pin"
-            style={{ left: plan.x + "%", top: plan.y + "%" }}
-          >
-            {plan.place}
-          </span>
+          <div className="season-map-art">
+            <Image src={asset("105:1489", "season-map")} alt="" fill unoptimized />
+            <Image src={asset("105:1489", "migration-path", "svg")} alt="" fill unoptimized />
+            <div className="season-route-arrow season-route-arrow-west"><Icon node="105:1489" name="migration-arrow-west" size={14} /></div>
+            <div className="season-route-arrow season-route-arrow-east"><Icon node="105:1489" name="migration-arrow-east" size={14} /></div>
+            <span className="season-map-label season-label-mara">Mara River · Jul–Oct</span>
+            <span className="season-map-label season-label-west">Western corridor · May–Jun</span>
+            <div className="season-location" style={{ left: `${plan.x}%`, top: `${plan.y}%` }}>
+              <i aria-hidden="true" />
+            </div>
+            <span className="season-map-label season-current" style={{ top: `calc(${plan.y}% + 18px)` }}>
+              Herds now · <span className="season-pin">{plan.place}</span>
+            </span>
+            <div className="season-legend">
+              <span><Icon node="105:1489" name="legend-path" size={22} /> Migration path</span>
+              <span><i aria-hidden="true" /> Herds this month</span>
+            </div>
+          </div>
         </div>
         <div className="copy">
           <Eyebrow>When to go</Eyebrow>
@@ -128,7 +140,7 @@ export function SeasonPlanner({ initialMonth }: { initialMonth: string }) {
             The greener months bring fewer visitors and good birdwatching.
           </p>
           <div className="feature">
-            <span aria-hidden="true">☀</span>
+            <span><Icon node="105:1489" name="season-calendar" size={24} /></span>
             <div>
               <h3>Every month has a story</h3>
               <p>
@@ -138,7 +150,7 @@ export function SeasonPlanner({ initialMonth }: { initialMonth: string }) {
             </div>
           </div>
           <div className="feature">
-            <span aria-hidden="true">◎</span>
+            <span><Icon node="105:1489" name="season-route" size={24} /></span>
             <div>
               <h3>Routes that follow the wildlife</h3>
               <p>

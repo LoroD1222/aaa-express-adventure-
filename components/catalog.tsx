@@ -351,6 +351,19 @@ export function Catalog({
   const [budget, setBudget] = useState("Any budget");
   const [sort, setSort] = useState("Recommended");
   const [page, setPage] = useState(1);
+  const fields = [
+    { label: "Trip type", icon: "filter-type", value: active, options: types, update: setActive },
+    { label: "Duration", icon: "filter-duration", value: length, options: durations, update: setLength },
+    { label: "Budget", icon: "filter-budget", value: budget, options: budgets, update: setBudget },
+  ];
+  const categoryCounts = new Map<string, number>([["All trips", allowed.length]]);
+  if (!compact) {
+    for (const trip of allowed) {
+      for (const category of new Set([trip.type, trip.budget])) {
+        categoryCounts.set(category, (categoryCounts.get(category) ?? 0) + 1);
+      }
+    }
+  }
   const filtered = allowed.filter(
     (t) =>
       (active === "All trips" || t.type === active || t.budget === active) &&
@@ -387,61 +400,32 @@ export function Catalog({
     >
       <div className="wrap">
         {!compact && (
-          <div className="catalog-selectors" aria-label="Trip filters">
-            <label>
-              Trip type
-              <select
-                aria-label="Trip type"
-                value={active}
-                onChange={(e) => {
-                  setActive(e.target.value);
-                  setPage(1);
-                }}
-              >
-                {types.map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Duration
-              <select
-                aria-label="Duration"
-                value={length}
-                onChange={(e) => {
-                  setLength(e.target.value);
-                  setPage(1);
-                }}
-              >
-                {durations.map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Budget
-              <select
-                aria-label="Budget"
-                value={budget}
-                onChange={(e) => {
-                  setBudget(e.target.value);
-                  setPage(1);
-                }}
-              >
-                {budgets.map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </select>
-            </label>
+          <div className="catalog-selectors" role="group" aria-label="Trip filters">
+            {fields.map(({ label, icon, value, options, update }) => (
+              <label className="catalog-select-field" key={label}>
+                <span className="catalog-field-icon"><Icon node="84:500" name={icon} size={18} /></span>
+                <span className="catalog-field-text">
+                  {label}
+                  <select aria-label={label} value={value} onChange={(event) => {
+                    update(event.target.value);
+                    setPage(1);
+                  }}>
+                    {options.map((option) => (
+                      <option key={option} value={option}>{option === "All trips" ? "Any trip" : option}</option>
+                    ))}
+                  </select>
+                </span>
+              </label>
+            ))}
             <a className="action primary" href="#results-heading">
-              Find trips <Arrow />
+              <Icon node="84:500" name="filter-search" size={18} /> Find trips
             </a>
           </div>
         )}
         <div className="catalog-results-bar" data-section="trip-filters">
           {!compact && (
             <div className="filters category-filter">
-              {types.map((t) => (
+              {types.filter((t) => t !== "Trekking" || t === active).map((t) => (
                 <button
                   type="button"
                   key={t}
@@ -452,7 +436,7 @@ export function Catalog({
                     setPage(1);
                   }}
                 >
-                  {t}
+                  {t}<span className="catalog-category-count" aria-hidden="true">{categoryCounts.get(t) ?? 0}</span>
                 </button>
               ))}
             </div>
@@ -462,8 +446,9 @@ export function Catalog({
               {filtered.length} {filtered.length === 1 ? "trip" : "trips"}{" "}
               <small>across Tanzania</small>
             </h2>
-            <label>
-              Sort{" "}
+            <label className={compact ? undefined : "catalog-sort"}>
+              {!compact && <Icon node="84:622" name="sort" size={16} />}
+              <span>{compact ? "Sort" : "Sort:"}</span>{" "}
               <select
                 aria-label="Sort"
                 value={sort}
@@ -476,6 +461,7 @@ export function Catalog({
                 <option>Shortest first</option>
                 <option>Longest first</option>
               </select>
+              {!compact && <Icon node="84:622" name="sort-chevron" size={12} />}
             </label>
           </div>
         </div>
@@ -499,16 +485,21 @@ export function Catalog({
         <div data-section="trip-grid" className="catalog-grid-region">
           <div className="trip-grid">
             {displayed.map((t) => (
-              <TripCard key={t.slug} trip={t} />
+              <TripCard key={t.slug} trip={t} catalog={!compact} />
             ))}
             <article className="catalog-custom">
-              <Eyebrow>Tailor-made</Eyebrow>
+              {compact ? <Eyebrow>Tailor-made</Eyebrow> : (
+                <span className="catalog-custom-icon"><Icon node="84:668" name="custom-route" size={24} /></span>
+              )}
               <h3>Can’t find your trip?</h3>
               <p>
                 Mix parks, Kilimanjaro, culture and Zanzibar beaches. Tell us
                 your dates and budget and we’ll design it for you.
               </p>
-              <Action href="/inquiry">Build a custom trip</Action>
+              <div className="catalog-custom-actions">
+                <Action href="/inquiry">Build a custom trip</Action>
+                {!compact && <small>Free quote within 24 hours · No payment needed</small>}
+              </div>
             </article>
           </div>
           {totalPages > 1 && (

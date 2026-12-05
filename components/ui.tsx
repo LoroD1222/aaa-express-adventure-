@@ -101,6 +101,9 @@ export function Icon({
 }
 
 const lineIcons = {
+  tent: <><path d="M2 20 12 4l10 16H2Z" /><path d="m9 20 3-6 3 6" /></>,
+  lodge: <><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7" /></>,
+  sparkles: <><path d="M12 3c0 5 4 9 9 9-5 0-9 4-9 9 0-5-4-9-9-9 5 0 9-4 9-9ZM19 3v4m-2-2h4" /></>,
   pin: (
     <>
       <path d="M20 10c0 5-8 11-8 11s-8-6-8-11a8 8 0 1 1 16 0Z" />
@@ -146,7 +149,13 @@ export function LineIcon({ name, size = 20 }: { name: keyof typeof lineIcons; si
   );
 }
 
-export function TripCard({ trip, photo, featured = false }: { trip: Trip; photo?: string; featured?: boolean }) {
+export function TripCard({ trip, photo, featured = false, catalog = false }: {
+  trip: Trip;
+  photo?: string;
+  featured?: boolean;
+  catalog?: boolean;
+}) {
+  const iconSet = catalog ? "84:668" : "9:705";
   return (
     <article className="trip-card">
       <Link
@@ -161,7 +170,7 @@ export function TripCard({ trip, photo, featured = false }: { trip: Trip; photo?
           sizes="(max-width: 660px) 90vw, (max-width: 900px) 50vw, 31vw"
         />
         <span className="pill trip-days">
-          <Icon node="9:705" name="imgGroup3" size={featured ? 14 : 16} /> {trip.days}{" "}
+          <Icon node={iconSet} name={catalog ? "card-calendar" : "imgGroup3"} size={featured || catalog ? 14 : 16} /> {trip.days}{" "}
           {trip.days === 1 ? "day" : "days"}
         </span>
       </Link>
@@ -173,19 +182,20 @@ export function TripCard({ trip, photo, featured = false }: { trip: Trip; photo?
         </h3>
         <p className="trip-meta">
           <span>
-            <Icon node="9:705" name="imgGroup4" size={16} /> {trip.budget}
+            <Icon node={iconSet} name={catalog ? "card-group" : "imgGroup4"} size={16} /> {trip.budget}
           </span>
           <span>
-            <Icon node="9:705" name="imgGroup5" size={16} /> {trip.stay}
+            <Icon node={iconSet} name={catalog ? "card-stay" : "imgGroup5"} size={16} /> {trip.stay}
           </span>
           <span>
-            {featured ? <Icon node="9:705" name="imgGroup6" size={16} /> : <LineIcon name="compass" size={16} />} {trip.activity}
+            {catalog ? <Icon node={iconSet} name="card-activity" size={16} /> : featured
+              ? <Icon node={iconSet} name="imgGroup6" size={16} /> : <LineIcon name="compass" size={16} />} {trip.activity}
           </span>
         </p>
       </div>
       <div className="trip-bottom">
         <span>
-          <Icon node="9:705" name="imgIconCheck" size={featured ? 18 : 16} />
+          <Icon node={iconSet} name={catalog ? "card-check" : "imgIconCheck"} size={featured || catalog ? 18 : 16} />
           {featured && trip.budget === "Private group" ? "Private tour · Free quote" : "Free quote"}
         </span>
         <Link
@@ -291,14 +301,14 @@ export function Promo({
   emphasis?: string;
   text?: string;
   href?: string;
-  layout?: "safari-detail";
+  layout?: "planning";
   children?: ReactNode;
 }) {
   const home = node === "23:328";
-  const safari = layout === "safari-detail";
+  const planning = layout === "planning";
   return (
     <section
-      className={"promo-wrap section " + (home ? "home-promo-wrap" : "")}
+      className={"promo-wrap section" + (home ? " home-promo-wrap" : planning ? " planning-promo" : "")}
       data-promo={node.replace(":", "-")}
       data-section="plan-your-trip"
     >
@@ -319,7 +329,7 @@ export function Promo({
               trip
             </span>
           ) : (
-            <Eyebrow>{safari ? "Start planning" : "Let’s plan your trip"}</Eyebrow>
+            <Eyebrow>{planning ? "Start planning" : "Let’s plan your trip"}</Eyebrow>
           )}
           <h2>
             {title} <em>{emphasis}</em>
@@ -327,20 +337,20 @@ export function Promo({
           <p>{text}</p>
           <div className="actions">
             <Action href={href}>
-              {home ? "Get free quote" : safari ? "Start planning" : "Plan my trip"}
+              {home ? "Get free quote" : planning ? "Start planning" : "Plan my trip"}
             </Action>
-            {home || safari ? (
+            {home || planning ? (
               <Link
                 prefetch={false}
                 className="action secondary promo-whatsapp"
                 href={whatsapp()}
               >
                 <span>
-                  {safari ? (
-                    <Image src={asset(node, "whatsapp", "svg")} alt="" width={24} height={24} unoptimized />
+                  {planning ? (
+                    <Image src={asset("77:484", "whatsapp", "svg")} alt="" width={16} height={16} unoptimized />
                   ) : <Icon node={node} name="imgGlyph" size={23} />}
                 </span>{" "}
-                {safari ? "WhatsApp us" : "WhatsApp +255 784 281 316"}
+                {planning ? "WhatsApp us" : "WhatsApp +255 784 281 316"}
               </Link>
             ) : (
               <Action href={whatsapp()} variant="glass">
@@ -348,21 +358,21 @@ export function Promo({
               </Action>
             )}
           </div>
-          {safari && (
+          {planning && (
             <div className="safari-promo-trust">
               <Link prefetch={false} href={tripadvisor}>
                 <Image src={tripadvisorLogo} alt="" width={18} height={18} /> Traveller reviews
               </Link>
               <Link prefetch={false} href={tato}>
-                <Image src={asset(node, "member", "svg")} alt="" width={14} height={14} unoptimized /> TATO member
+                <Image src={asset("77:484", "member", "svg")} alt="" width={14} height={14} unoptimized /> TATO member
               </Link>
               <span>
-                <Image src={asset(node, "reply-clock", "svg")} alt="" width={14} height={14} unoptimized /> Reply within 24h
+                <Image src={asset("77:484", "reply-clock", "svg")} alt="" width={14} height={14} unoptimized /> Reply within 24h
               </span>
             </div>
           )}
         </div>
-        {safari && (
+        {planning && (
           <div className="safari-promo-badge">
             <Image src={logo} alt="" width={36} height={40} />
             <span>Proudly Tanzanian <small>Locally owned in Arusha</small></span>

@@ -40,6 +40,22 @@ export function SafariSectionLinks({ links }: { links: [string, string][] }) {
     };
   }, [links]);
 
+  useEffect(() => {
+    const rail = nav.current;
+    if (!rail || rail.scrollWidth <= rail.clientWidth) return;
+    const current = rail.querySelector('[aria-current="location"]');
+    if (!current) return;
+
+    const viewport = rail.getBoundingClientRect();
+    const tab = current.getBoundingClientRect();
+    const inset = 4;
+    if (tab.left < viewport.left + inset) {
+      rail.scrollLeft += tab.left - viewport.left - inset;
+    } else if (tab.right > viewport.right - inset) {
+      rail.scrollLeft += tab.right - viewport.right + inset;
+    }
+  }, [active]);
+
   return (
     <nav ref={nav} aria-label="Trip sections">
       {links.map(([label, id]) => (

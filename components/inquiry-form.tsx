@@ -18,7 +18,7 @@ import {
 import { email, whatsapp } from "@/lib/site";
 import { BookingCalendar } from "./booking-calendar";
 import { CallingCodePicker } from "./calling-code-picker";
-import { Arrow } from "./ui";
+import { Arrow, LineIcon } from "./ui";
 
 type FieldErrors = Record<string, string[] | undefined>;
 type Feedback = { kind: "error" | "success"; text: string };
@@ -85,7 +85,7 @@ const questions = [
   "Review and send",
 ] as const;
 const finalStep = steps.length - 1;
-type ChoiceCard = { value: string; detail?: string };
+type ChoiceCard = { value: string; detail?: string; icon?: "tent" | "lodge" | "sparkles" };
 const durationChoices: Partial<Record<Inquiry["type"], {
   image: string;
   choices: readonly (ChoiceCard & { days: number })[];
@@ -116,10 +116,10 @@ const durationChoices: Partial<Record<Inquiry["type"], {
     { value: "1 day", days: 1, detail: "A full day to explore" },
   ] },
 };
-const accommodationDetails: Record<Inquiry["lodge"], string> = {
-  Budget: "Simple camps and stays",
-  "Mid-range": "Comfortable lodges and camps",
-  Luxury: "Premium lodges and camps",
+const accommodationDetails: Record<Inquiry["lodge"], Pick<ChoiceCard, "detail" | "icon">> = {
+  Budget: { detail: "Simple camps and stays", icon: "tent" },
+  "Mid-range": { detail: "Comfortable lodges and camps", icon: "lodge" },
+  Luxury: { detail: "Premium lodges and camps", icon: "sparkles" },
 };
 const monthNames = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" });
 const calendarMonths = Array.from({ length: 12 }, (_, month) =>
@@ -222,14 +222,15 @@ function InquiryChoiceCards<T extends string>({
   const groupId = useId();
   return (
     <div className="inquiry-choice-cards" role="group" aria-label={label}>
-      {options.map(({ value, detail }, index) => {
+      {options.map(({ value, detail, icon }, index) => {
         const id = groupId + "-" + index;
         return (
           <button key={value} type="button" aria-pressed={selected === value}
             aria-labelledby={id} aria-describedby={detail ? id + "-detail" : undefined}
             onClick={() => onSelect(value)}
           >
-            {image && <Image src={"/inquiry/" + image + ".svg"} alt="" width={84} height={56} />}
+            {image && <Image src={"/inquiry/" + image + ".svg"} alt="" width={84} height={56} unoptimized />}
+            {icon && <span className="inquiry-choice-icon"><LineIcon name={icon} size={24} /></span>}
             <strong id={id}>{value}</strong>
             {detail && <span id={id + "-detail"}>{detail}</span>}
           </button>
@@ -662,7 +663,7 @@ export function InquiryForm({
         )}
         <InquiryChoiceCards
           label="Accommodation budget"
-          options={lodgeTypes.map((value) => ({ value, detail: accommodationDetails[value] }))}
+          options={lodgeTypes.map((value) => ({ value, ...accommodationDetails[value] }))}
           selected={lodge} onSelect={setLodge}
         />
         {fieldError("lodge")}
@@ -708,7 +709,7 @@ export function InquiryForm({
         <section className="inquiry-summary" aria-labelledby="inquiry-summary-title">
           <div className="inquiry-summary-heading">
             <h4 id="inquiry-summary-title">Your trip summary</h4>
-            <Image src="/inquiry/line-safari.svg" alt="" width={66} height={45} />
+            <Image src="/inquiry/line-safari.svg" alt="" width={66} height={45} unoptimized />
           </div>
           <dl className="inquiry-review">
             {review.map(({ label, answer, step: destination }) => (

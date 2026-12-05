@@ -187,6 +187,7 @@ export function Itinerary({
                         alt=""
                         width={28}
                         height={28}
+                        unoptimized
                       />
                     </summary>
                     <div className="itinerary-day">

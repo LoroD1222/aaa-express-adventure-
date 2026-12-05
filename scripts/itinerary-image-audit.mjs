@@ -43,7 +43,7 @@ const digest = (buffer) => createHash("sha256").update(buffer).digest("hex");
 const normalizeSrc = (value) => {
   if (!value || value.startsWith("data:")) return null;
   const url = new URL(value, baseURL);
-  if (url.pathname === "/_next/image") return url.searchParams.get("url");
+  if (url.pathname === "/api/images" || url.pathname === "/_next/image") return url.searchParams.get("url");
   return url.origin === new URL(baseURL).origin ? decodeURIComponent(url.pathname) : url.href;
 };
 

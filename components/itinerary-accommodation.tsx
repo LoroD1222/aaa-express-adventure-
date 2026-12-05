@@ -29,7 +29,7 @@ export function ItineraryAccommodation({
       <div className="itinerary-day-meta">
         {stay && (
           <h4>
-            <Image src={assetPath + "accommodation.svg"} alt="" width={32} height={32} />
+            <Image src={assetPath + "accommodation.svg"} alt="" width={32} height={32} unoptimized />
             Accommodation
           </h4>
         )}
@@ -43,7 +43,7 @@ export function ItineraryAccommodation({
           >
             <Image src={assetPath + "meal.png"} alt="" width={20} height={20} />
             Meals: {meals}
-            <Image src={assetPath + "meal-info.svg"} alt="" width={18} height={18} />
+            <Image src={assetPath + "meal-info.svg"} alt="" width={18} height={18} unoptimized />
           </button>
         )}
       </div>
@@ -57,7 +57,7 @@ export function ItineraryAccommodation({
         <div className="itinerary-stays" role="group" aria-label="Accommodation options">
           {options.map(({ name, icon }, index) => (
             <button type="button" key={name} aria-pressed={selectedOption === index} onClick={() => setSelectedOption(index)}>
-              <Image src={assetPath + icon} alt="" width={22} height={22} />
+              <Image src={assetPath + icon} alt="" width={22} height={22} unoptimized />
               {name}
             </button>
           ))}

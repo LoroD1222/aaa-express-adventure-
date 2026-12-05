@@ -216,28 +216,6 @@
   to { opacity: 1; translate: 0 0; }
 }
 
-.home-hero .desktop-nav {
-  gap: clamp(4px, 0.8vw, 12px);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  backdrop-filter: none;
-  box-shadow: none;
-  font-size: 15px;
-}
-
-.home-hero .nav-item > a {
-  text-shadow: 0 1px 5px #101a12;
-}
-
-.home-hero .nav-item:has(> .nav-toggle) > a {
-  padding-inline-end: 0;
-}
-
-.home-hero .nav-toggle {
-  min-width: 24px;
-}
-
 .home-destinations .tile-facts {
   gap: 8px;
   margin-bottom: clamp(16px, 2.2vw, 32px);
@@ -519,10 +497,6 @@
 }
 
 @media (min-width: 1021px) {
-  .home-hero .nav-item > a {
-    padding-inline-start: clamp(8px, 0.833vw, 12px);
-  }
-
   .guides-feature .guide-layout {
     grid-template-columns: minmax(0, 380fr) minmax(0, 900fr);
     gap: 0;
