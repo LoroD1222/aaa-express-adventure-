@@ -9,12 +9,30 @@ import { BookingCalendar } from "./booking-calendar";
 
 const parks = ["Serengeti", "Ngorongoro", "Tarangire", "Zanzibar"];
 const mapStops = [
-  { name: "Arusha", x: 79, y: 28 },
-  { name: "Tarangire", x: 73, y: 33 },
-  { name: "Ngorongoro", x: 70.5, y: 26.4 },
-  { name: "Serengeti", x: 66.5, y: 20.7 },
-  { name: "Zanzibar", x: 91.6, y: 48 },
+  { name: "Arusha", x: 600, y: 157, label: "below" },
+  { name: "Tarangire", x: 555, y: 183, label: "below" },
+  { name: "Ngorongoro", x: 536, y: 147, label: "lower-left" },
+  { name: "Serengeti", x: 506, y: 116, label: "upper-left" },
+  { name: "Zanzibar", x: 696, y: 269, label: "left" },
 ];
+const mapLabels = [
+  { name: "Tanzania", x: 379, y: 228, style: "country" },
+  { name: "Kenya", x: 574, y: 72, style: "country" },
+  { name: "Lake Victoria", x: 344, y: 85, style: "landmark" },
+  { name: "Lake Nyasa", x: 438, y: 449, style: "landmark" },
+  { name: "Ruaha", x: 478, y: 323, style: "landmark" },
+  { name: "Nyerere", x: 618, y: 357, style: "landmark" },
+  { name: "Mikumi", x: 580, y: 309, style: "landmark" },
+  { name: "Katavi", x: 321, y: 298, style: "landmark" },
+  { name: "Kilimanjaro", x: 597, y: 118, style: "nearby" },
+  { name: "Dar es Salaam", x: 615, y: 296, style: "nearby" },
+  { name: "Indian Ocean", x: 681, y: 365, style: "ocean" },
+];
+
+function mapPosition(x: number, y: number): CSSProperties {
+  return { left: `${x / 760 * 100}%`, top: `${y / 560 * 100}%` };
+}
+
 const accommodation = ["Budget", "Mid-range", "Luxury"];
 const currentMonth = () => todayInArusha().slice(0, 7);
 const subscribe = () => () => {};
@@ -68,6 +86,8 @@ export function Planner({ initialMonth }: { initialMonth: string }) {
   const active = mapStops.filter(
     (p) => p.name === "Arusha" || chosen.includes(p.name),
   );
+  const defaultRoute = chosen.length === 2 && chosen.includes("Ngorongoro") && chosen.includes("Serengeti");
+  const routePoints = active.map(({ x, y }) => `${x},${y}`).join(" ");
   const quote = new URLSearchParams({
     days: String(days),
     adults: String(travellers),
@@ -78,69 +98,32 @@ export function Planner({ initialMonth }: { initialMonth: string }) {
   });
   return (
     <div className="planner">
-      <div className="planner-map" aria-label="Tanzania route map">
-        <Image
-          src={asset("9:128", "imgTanzaniaMap")}
-          alt=""
-          fill
-          sizes="760px"
-          unoptimized
-        />
-        <div className="map-circuit map-north">
-          <span>Northern circuit</span>
+      <div className="planner-map" role="group" aria-label="Tanzania route map">
+        <div className="planner-map-graphic">
+          <Image src={asset("9:128", defaultRoute ? "imgTanzaniaMap" : "imgTanzaniaMapBase")} alt="" fill sizes="760px" unoptimized />
+          <div className="map-circuit map-north"><span>Northern circuit</span></div>
+          <div className="map-circuit map-south"><span>Southern circuit</span></div>
+          {mapLabels.map(({ name, x, y, style }) => (
+            <span key={name} className={`map-label map-label-${style}`} style={mapPosition(x, y)}>{name}</span>
+          ))}
+          {!defaultRoute && active.length > 1 && (
+            <svg className="map-route" aria-hidden="true" viewBox="0 0 760 560" fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points={routePoints} stroke="white" strokeWidth="7" />
+              <polyline points={routePoints} stroke="var(--forest)" strokeWidth="2.6" />
+            </svg>
+          )}
+          {mapStops.map((stop) => {
+            const index = active.indexOf(stop);
+            return (
+              <div key={stop.name} style={mapPosition(stop.x, stop.y)} className="map-stop" data-active={index >= 0} data-label={stop.label}>
+                <span>{index >= 0 ? index + 1 : "+"}</span>
+                <small>{stop.name}</small>
+              </div>
+            );
+          })}
         </div>
-        <div className="map-circuit map-south">
-          <span>Southern circuit</span>
-        </div>
-        <span className="map-country">Tanzania</span>
-        <span className="map-kenya">Kenya</span>
-        <span className="map-lake">Lake Victoria</span>
-        <span className="map-lake-south">Lake Nyasa</span>
-        <span className="map-ruaha">Ruaha</span>
-        <span className="map-nyerere">Nyerere</span>
-        <span className="map-mikumi">Mikumi</span>
-        <span className="map-katavi">Katavi</span>
-        <svg
-          className="map-route"
-          aria-hidden="true"
-          viewBox="0 0 1000 1000"
-          preserveAspectRatio="none"
-        >
-          <polyline
-            points={active.map((p) => [p.x * 10, p.y * 10].join(",")).join(" ")}
-            fill="none"
-            stroke="white"
-            strokeWidth="9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <polyline
-            points={active.map((p) => [p.x * 10, p.y * 10].join(",")).join(" ")}
-            fill="none"
-            stroke="#1f4d2e"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-        {mapStops.map((p) => {
-          const index = active.indexOf(p);
-          return (
-            <div
-              key={p.name}
-              style={
-                { "--pin-x": p.x + "%", "--pin-y": p.y + "%" } as CSSProperties
-              }
-              className={"map-stop " + (index >= 0 ? "map-active" : "")}
-            >
-              <span>{index >= 0 ? index + 1 : "+"}</span>
-              <small>{p.name}</small>
-            </div>
-          );
-        })}
         <div className="map-legend">
-          ━ Your route <span>● National park</span>
-          <span>◌ Can be added</span>
+          <span>Your route</span><span>National park</span><span>Can be added</span>
         </div>
       </div>
       <div className="planner-card">

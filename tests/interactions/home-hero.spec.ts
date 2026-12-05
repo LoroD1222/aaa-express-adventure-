@@ -37,6 +37,20 @@ test("desktop media grows independently, and keyboard focus settles the intro", 
   await expect(page).toHaveURL(/\/inquiry$/);
 });
 
+test("closing a hovered desktop menu does not replay the homepage intro", async ({ page }) => {
+  await page.setViewportSize({ width: 1259, height: 1065 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const hero = page.locator(".home-hero");
+  const nav = hero.getByRole("navigation", { name: "Main navigation" });
+  const toggle = nav.getByRole("button", { name: "Safaris menu" });
+  await nav.getByRole("link", { name: "Safaris", exact: true }).hover();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(hero.locator(".home-hero-media")).toHaveCSS("animation-name", "none");
+});
+
 test("desktop plays the landscape video and switches to the tablet still", async ({ page }) => {
   test.skip(!desktopSource, "Desktop video is disabled for this build.");
   const requests = mediaRequests(page);

@@ -7,16 +7,18 @@ import {
   type PointerEvent,
   type SyntheticEvent,
 } from "react";
-import { Photo } from "./ui";
+import { Arrow, Photo } from "./ui";
 
 export function Gallery({
   images,
   labels,
   title = "Trip photo gallery",
+  showBrowseHint = false,
 }: {
   images: string[];
   labels: string[];
   title?: string;
+  showBrowseHint?: boolean;
 }) {
   const [index, setIndex] = useState(0);
   const openButton = useRef<HTMLButtonElement>(null);
@@ -88,6 +90,7 @@ export function Gallery({
           <div className="gallery-controls">
             <span aria-live="polite">
               {index + 1} / {images.length}
+              {showBrowseHint && <small aria-hidden="true">Browse photos</small>}
             </span>
             <button
               type="button"
@@ -95,7 +98,7 @@ export function Gallery({
               aria-label="Previous photo"
               onClick={() => advance(-1)}
             >
-              ←
+              <Arrow back />
             </button>
             <button
               type="button"
@@ -103,7 +106,7 @@ export function Gallery({
               aria-label="Next photo"
               onClick={() => advance(1)}
             >
-              →
+              <Arrow />
             </button>
           </div>
         )}
@@ -158,7 +161,7 @@ export function Gallery({
                 aria-label="Previous gallery photo"
                 onClick={() => advance(-1)}
               >
-                ←
+                <Arrow back />
               </button>
               <span aria-live="polite">
                 {index + 1} / {images.length}
@@ -169,7 +172,7 @@ export function Gallery({
                 aria-label="Next gallery photo"
                 onClick={() => advance(1)}
               >
-                →
+                <Arrow />
               </button>
             </div>
           )}

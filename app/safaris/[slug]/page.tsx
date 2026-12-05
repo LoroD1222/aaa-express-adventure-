@@ -2,9 +2,11 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import "./itinerary.css";
+import "./safari-detail.css";
 import { Gallery } from "@/components/gallery";
 import { Itinerary } from "@/components/itinerary";
 import { ReviewList, TripCarousel } from "@/components/catalog";
+import { SafariFaq, SafariReviews, SafariSectionLinks } from "@/components/safari-detail";
 import { Hero, SiteMain } from "@/components/shell";
 import {
   Action,
@@ -15,9 +17,12 @@ import {
   Promo,
 } from "@/components/ui";
 import { itineraryPhotography, tripItinerary } from "@/lib/itinerary";
+import { getTripContent, sanityItinerary } from "@/lib/trip-content";
+import { riverExclusions, riverGalleryLabels, riverHighlights, riverInclusions, riverOverview, riverPrice, standardInclusions, standardOverview } from "@/lib/trip-page-defaults";
 import { BreadcrumbSchema, JsonLd, seo } from "@/lib/seo";
 import {
   asset,
+  featured,
   galleryPhotos,
   origin,
   riverTrip,
@@ -31,84 +36,90 @@ import {
 } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
+const faqCategories = ["Inclusions", "Booking", "Wildlife", "Accommodation", "Trip extensions"];
+const defaultFaqCategories = new Map(tripFaq.map(([question], i) => [question, faqCategories[i]]));
+const inclusionIcons = new Map([
+  [standardInclusions[0][1][0], "included-transfer"],
+  [standardInclusions[0][1][1], "included-briefing"],
+  [standardInclusions[1][1][0], "included-guide"],
+  [standardInclusions[1][1][1], "included-entry"],
+  [standardInclusions[1][1][2], "included-stay"],
+  ...standardInclusions[2][1].map((item): [string, string] => [item, "included-support"]),
+]);
 export const generateStaticParams = () => trips.map((t) => ({ slug: t.slug }));
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const t = trips.find((x) => x.slug === slug);
+  const { bySlug } = await getTripContent();
+  const t = bySlug.get(slug);
   if (!t) return {};
   return seo(t.title, t.description, tripPath(t), tripImage(t), t.alt);
 }
-const inclusions = [
-  [
-    "Arrival & departure",
-    ["Arrival and departure transfers", "Pre-safari briefing"],
-  ],
-  [
-    "In the parks",
-    [
-      "Park and conservation area entry",
-      "Professional driver guide",
-      "4×4 safari vehicle",
-      "Accommodation per package",
-      "Meals as per itinerary",
-      "Drinking water during game drives",
-    ],
-  ],
-  [
-    "On-trip support",
-    ["Coordination with your guide", "Support with itinerary logistics"],
-  ],
-];
-const labels = [
-  "Ngorongoro Crater at dawn",
-  "Wildlife on the northern circuit",
-  "Safari landscape",
-  "Tanzania wildlife",
-  "A view of the Serengeti",
-];
-
-const riverStartingPrice = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-}).format(1732);
-
-function RiverTripPrice({ inHero = false }: { inHero?: boolean }) {
+function TripPrice({ price, inHero = false }: {
+  price?: { amount: number; currency: string } | null;
+  inHero?: boolean;
+}) {
+  const startingPrice = price && new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: price.currency,
+    minimumFractionDigits: Number.isInteger(price.amount) ? 0 : 2,
+  }).format(price.amount);
   return (
     <div className={"river-price" + (inHero ? " river-price-hero" : "")}>
-      <small>From</small>
-      <div><strong>{riverStartingPrice}</strong> <span>/ person</span></div>
+      <small>{price ? "From" : "Pricing"}</small>
+      <div>
+        <strong>{startingPrice ?? "On request"}</strong>
+        {price && <> <span>/ person</span></>}
+      </div>
+      {!price && !inHero && <small>Free quote</small>}
     </div>
   );
 }
 
 export default async function TripPage({ params }: Props) {
   const { slug } = await params;
-  const t = trips.find((x) => x.slug === slug);
+  const { bySlug, records, trips: publicTrips } = await getTripContent();
+  const t = bySlug.get(slug);
   if (!t) notFound();
   const detail = t.slug === riverTrip.slug;
-  const photography = itineraryPhotography[t.slug];
-  const overview = photography?.overview;
+  const safariLayout = slug === "tarangire-serengeti-ngorongoro";
+  const privateSafari = safariLayout && featured.some((trip) => trip.slug === slug && trip.budget === "Private group");
+  const content = records.get(slug);
+  const photography = itineraryPhotography[slug];
+  const overview = content?.gallery.length ? content.gallery : photography?.overview;
+  const gallery = safariLayout && overview?.length === 1
+    ? [overview[0], ...(photography?.days ?? []).filter((photo) => photo !== null).filter((photo) => photo.src !== overview[0].src)]
+    : overview;
   const inclusionPhoto = photography?.inclusions;
   const href = "/inquiry?trip=" + t.slug;
-  const related = detail
-    ? [trips[0], trips[6], trips[3], trips[4], trips[2]]
-    : [
-        ...trips.filter((x) => x.slug !== slug && x.type === t.type),
-        riverTrip,
-        trips[0],
-        trips[8],
-        trips[3],
-        trips[4],
-        trips[6],
-      ]
-        .filter(
-          (x, i, a) =>
-            x.slug !== slug && a.findIndex((v) => v.slug === x.slug) === i,
-        )
-        .slice(0, 5);
+  const price = content ? content.price : detail ? riverPrice : undefined;
+  const exclusions = content ? content.exclusions : detail ? riverExclusions : undefined;
+  const referenceHero = detail || safariLayout;
+  const heroImage = content?.hero?.src ?? (referenceHero ? asset("75:311", "imgHeroImage") : tripImage(t));
+  const heroAlt = content?.hero?.alt ?? (referenceHero ? "Wildebeest grazing on green grassland" : t.alt);
+  const sections: [string, string][] = [
+    ...(detail || safariLayout ? [["General", "main"] as [string, string]] : []),
+    ["Overview", "overview"],
+    ["Itinerary", "itinerary"],
+    ["Inclusions", "inclusions"],
+    ...(exclusions ? [["Exclusions", "exclusions"] as [string, string]] : []),
+    ["Reviews", "reviews"],
+    ["FAQs", "faq"],
+  ];
+  const inclusions = content?.inclusions.length
+    ? content.inclusions.map(({ title, items }): [string, string[]] => [title, items])
+    : detail ? riverInclusions : standardInclusions;
+  const faqs = content?.faqs.length ? content.faqs.map(({ question, answer }) => [question, answer]) : tripFaq;
+  const plannedSlugs = detail ? [0, 6, 3, 4, 2] : [11, 0, 8, 3, 4, 6];
+  const relatedSlugs = [
+    ...(content?.relatedTripSlugs ?? []),
+    ...(!detail ? publicTrips.filter((trip) => trip.type === t.type).map((trip) => trip.slug) : []),
+    ...plannedSlugs.map((index) => trips[index].slug),
+  ];
+  const related = [...new Set(relatedSlugs)]
+    .flatMap((relatedSlug) => relatedSlug === slug ? [] : bySlug.get(relatedSlug) ?? [])
+    .slice(0, 5);
   return (
-    <SiteMain>
+    <SiteMain className={safariLayout ? "safari-detail" : undefined}>
       <BreadcrumbSchema
         items={[
           ["Safaris", "/safaris"],
@@ -124,111 +135,106 @@ export default async function TripPage({ params }: Props) {
           url: origin + tripPath(t),
           touristType: t.type,
           provider: { "@id": origin + "/#agency" },
-          image: origin + tripImage(t),
+          image: new URL(tripImage(t), origin).href,
         }}
       />
       <Hero
         node="75:311"
-        image={detail ? asset("75:311", "imgHeroImage") : tripImage(t)}
-        imageAlt={detail ? "Wildebeest grazing on the Serengeti plains" : t.alt}
+        image={heroImage}
+        imageAlt={heroAlt}
         title={t.title}
         description={t.description}
         crumb={t.title}
         parent={["Safaris", "/safaris"]}
         size="trip-hero"
-        badge={detail && (
+        badge={(detail || safariLayout) && (
           <Link className="river-trip-review-badge" href={tripadvisor}>
             <Image src={tripadvisorLogo} alt="" width={24} height={24} />
-            Traveller reviews on Tripadvisor · TATO member
+            {safariLayout ? "155+ reviews on Tripadvisor" : "Traveller reviews on Tripadvisor"} · TATO member
           </Link>
         )}
         pretitle={
           <div className="actions trip-hero-facts">
-            <span className="pill">{t.type}</span>
             <span className="pill">
+              {safariLayout && <Image src={asset("75:311", "circuit-pin", "svg")} alt="" width={9} height={12} unoptimized />}
+              {t.type}
+            </span>
+            <span className="pill">
+              {safariLayout && <Image src={asset("75:311", "duration-clock", "svg")} alt="" width={12} height={12} unoptimized />}
               {t.days} {t.days === 1 ? "day" : "days"}
             </span>
-            {detail && <span className="pill">Private safari</span>}
+            {(detail || privateSafari) && (
+              <span className="pill">
+                {safariLayout && <Image src={asset("75:311", "private-group", "svg")} alt="" width={13} height={11} unoptimized />}
+                Private safari
+              </span>
+            )}
           </div>
         }
       >
         <div className="actions">
           <Action href={href}>Start planning</Action>
-          {detail && <RiverTripPrice inHero />}
+          {(price || safariLayout) && <TripPrice price={price} inHero />}
         </div>
       </Hero>
-      <div className={detail ? "trip-tabs river-trip-tabs" : "trip-tabs"} data-section="trip-navigation">
+      <div className={detail || safariLayout ? "trip-tabs river-trip-tabs" : "trip-tabs"} data-section="trip-navigation">
         <div className="wrap">
-          <nav aria-label="Trip sections">
-            {[
-              ...(detail ? [["General", "main"]] : []),
-              ["Overview", "overview"],
-              ["Itinerary", "itinerary"],
-              ["Inclusions", "inclusions"],
-              ...(detail ? [["Exclusions", "exclusions"]] : []),
-              ["Reviews", "reviews"],
-              ["FAQs", "faq"],
-            ].map(([label, id]) => (
-              <a href={"#" + id} key={id}>
-                {label}
-              </a>
-            ))}
-          </nav>
+          {safariLayout ? <SafariSectionLinks links={sections} /> : (
+            <nav aria-label="Trip sections">
+              {sections.map(([label, id]) => <a href={"#" + id} key={id}>{label}</a>)}
+            </nav>
+          )}
           <div className="trip-tab-quote">
-            {detail && <RiverTripPrice />}
-            <Action href={href}>{detail ? "Start planning" : "Get a free quote"}</Action>
+            {(price || safariLayout) && <TripPrice price={price} />}
+            <Action href={href}>{detail || safariLayout ? "Start planning" : "Get a free quote"}</Action>
           </div>
         </div>
       </div>
       <section
-        className={detail ? "section river-overview" : "section"}
+        className={detail || safariLayout ? "section river-overview" : "section"}
         id="overview"
         data-section="overview"
       >
         <div className="wrap split">
           <div className="copy">
-            <Eyebrow>{detail ? "Overview" : "Trip overview"}</Eyebrow>
-            <h2>{detail ? t.title : "Explore " + t.activity.toLowerCase()}</h2>
+            <Eyebrow>{detail || safariLayout ? "Overview" : "Trip overview"}</Eyebrow>
+            <h2>{content?.overviewTitle ?? (detail || safariLayout ? t.title : "Explore " + t.activity.toLowerCase())}</h2>
             <p>{t.description}</p>
-            <p>
-              {detail
-                ? "From the baobab country of Tarangire to the riverbanks of the northern Serengeti, your guide will adapt each game drive to the season and local wildlife."
-                : "Tell us your dates and group size, and we’ll confirm transport, activities and accommodation before you book."}
-            </p>
+            {(content ? content.overview : [detail ? riverOverview : standardOverview])
+              .map((paragraph, index) => <p key={index}>{paragraph}</p>)}
             <Action href={href} variant="secondary">
               Ask about this itinerary
             </Action>
           </div>
           <Gallery
-            images={overview?.map(({ src }) => src) ?? (detail ? galleryPhotos : [tripImage(t)])}
-            labels={overview?.map(({ alt }) => alt) ?? (detail ? labels : [t.alt])}
+            images={gallery?.map(({ src }) => src) ?? (detail ? galleryPhotos : [tripImage(t)])}
+            labels={gallery?.map(({ alt }) => alt) ?? (detail ? riverGalleryLabels : [t.alt])}
+            showBrowseHint={safariLayout}
           />
         </div>
       </section>
       <Highlights
-        title="Trip highlights"
-        items={
-          detail
-            ? [
-                "Mara River crossings",
-                "Northern Serengeti",
-                "Tarangire baobabs",
-                "Ngorongoro game drive",
-                "Local driver guide",
-              ]
-            : [t.activity, t.stay, t.type, t.days + " days"]
-        }
+        title={safariLayout ? <><em>Trip</em>{" "}highlights</> : "Trip highlights"}
+        icons={safariLayout ? [
+          <Image src={asset("91:957", "imgIconPaw", "svg")} alt="" width={25} height={25} unoptimized />,
+          <Image src={asset("82:496", "included-stay", "svg")} alt="" width={17} height={12} unoptimized />,
+          <Image src={asset("75:311", "circuit-pin", "svg")} alt="" width={11} height={13} unoptimized />,
+          <Image src={asset("91:957", "imgGroup1", "svg")} alt="" width={23} height={23} unoptimized />,
+        ] : undefined}
+        items={content?.highlights.length ? content.highlights : detail
+          ? riverHighlights
+          : [t.activity, t.stay, t.type, t.days + " days"]}
       />
       <Itinerary
         title={t.title}
         quoteHref={href}
         whatsappHref={whatsapp("Hello AAA Express Adventure, please tell me more about " + t.title + ".")}
-        plan={tripItinerary(t)}
+        plan={content ? sanityItinerary(content, detail) : tripItinerary(t)}
       />
       <section id="inclusions" className="section" data-section="inclusions">
         <div className="wrap split inclusions-layout">
           <div className="copy">
-            <Eyebrow>Included when confirmed</Eyebrow>
+            <Eyebrow>{safariLayout ? "Your safari, taken care of" : "Included when confirmed"}</Eyebrow>
             <h2>
               What’s included in your{" "}
               {t.type === "Kilimanjaro" || t.type === "Trekking"
@@ -245,52 +251,41 @@ export default async function TripPage({ params }: Props) {
                     : t.alt)
                 }
               />
+              {safariLayout && (
+                <div className="inclusions-photo-note">
+                  <span>
+                    <Image src={asset("82:496", "included-check", "svg")} alt="" width={14} height={10} unoptimized />
+                  </span>
+                  <div>{inclusions.reduce((total, [, items]) => total + items.length, 0)} essentials <small>See your written quote for details</small></div>
+                </div>
+              )}
             </div>
           </div>
           <div className="inclusion-groups">
-            {(detail
-              ? inclusions
-              : [
-                  [
-                    "Before you go",
-                    [
-                      "Pickup and transfer arrangements",
-                      "Trip briefing and daily plan",
-                    ],
-                  ],
-                  [
-                    "On your trip",
-                    [
-                      "Guiding and planned activities",
-                      "Park or site entry where applicable",
-                      "Accommodation, meals and water per quote",
-                    ],
-                  ],
-                  [
-                    "During your journey",
-                    [
-                      "Support with daily logistics",
-                      "Assistance with itinerary changes",
-                    ],
-                  ],
-                ]
-            ).map(([title, items], i) => (
-              <div key={String(title)}>
+            {inclusions.map(([title, items], i) => (
+              <div key={title}>
                 <h3>
-                  <span className="step-number">{i + 1}</span>
+                  <span className="step-number">{safariLayout ? String(i + 1).padStart(2, "0") : i + 1}</span>
                   {title}
                 </h3>
                 <ul>
-                  {(items as string[]).map((item) => (
-                    <li key={item}>✓ {item}</li>
+                  {items.map((item) => (
+                    <li key={item}>
+                      {safariLayout ? (
+                        <span className="inclusion-icon" aria-hidden="true">
+                          <Image src={asset("82:496", inclusionIcons.get(item) ?? "included-entry", "svg")} alt="" width={18} height={18} unoptimized />
+                        </span>
+                      ) : "✓ "}
+                      {item}
+                    </li>
                   ))}
                 </ul>
               </div>
             ))}
-            {detail && (
+            {exclusions && (
               <div id="exclusions" className="trip-exclusions">
                 <h3>Exclusions</h3>
-                <p>Flights, transfers and park fees are covered only when listed in your written quote.</p>
+                <p>{exclusions}</p>
               </div>
             )}
           </div>
@@ -301,22 +296,18 @@ export default async function TripPage({ params }: Props) {
         title={detail ? "Your Serengeti story" : "Your Tanzania story"}
         emphasis="starts here."
         href={href}
+        layout={safariLayout ? "safari-detail" : undefined}
       />
-      <div id="reviews">
-        <ReviewList limit={4} node="78:335" />
-      </div>
+      {safariLayout ? <SafariReviews /> : <div id="reviews"><ReviewList limit={4} node="78:335" /></div>}
       <TripCarousel
         items={related}
         title="You might also like"
         eyebrow="Related trips"
         footer={false}
       />
-      <Faq items={tripFaq} />
-      {photography && (
-        <p className="wrap itinerary-photo-credit-link">
-          <Link href={"/photo-credits#" + t.slug}>Photo credits</Link>
-        </p>
-      )}
+      {safariLayout ? (
+        <SafariFaq href={href} items={faqs.map(([question, answer]) => ({ question, answer, category: defaultFaqCategories.get(question) }))} />
+      ) : <Faq items={faqs} />}
     </SiteMain>
   );
 }

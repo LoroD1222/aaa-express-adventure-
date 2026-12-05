@@ -213,9 +213,6 @@ export function Footer() {
               <Link prefetch={false} href="/privacy">
                 Privacy
               </Link>
-              <Link prefetch={false} href="/photo-credits#homepage-video">
-                Video credits
-              </Link>
             </div>
           </div>
           <div className="footer-social">
@@ -233,13 +230,13 @@ export function Footer() {
     </footer>
   );
 }
-export function SiteMain({ children }: { children: ReactNode }) {
+export function SiteMain({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <>
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <main id="main" tabIndex={-1}>
+      <main id="main" tabIndex={-1} className={className}>
         {children}
       </main>
       <Footer />

@@ -395,7 +395,7 @@ export const trips: Trip[] = [
 
 export const tripPath = (t: Trip) => "/safaris/" + t.slug;
 export function tripImage(t: Trip) {
-  if (t.image.startsWith("/")) return t.image;
+  if (t.image.startsWith("/") || t.image.startsWith("https://")) return t.image;
   if (t.image === "special") return asset("75:311", "imgHeroImage");
   if (t.image === "meru")
     return asset("96:1126", "imgDestinationArushaNationalPark");

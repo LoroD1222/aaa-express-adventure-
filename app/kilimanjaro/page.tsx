@@ -2,7 +2,8 @@ import { Catalog } from "@/components/catalog";
 import { Hero, SiteMain } from "@/components/shell";
 import { Faq, Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
-import { asset, trips } from "@/lib/site";
+import { asset } from "@/lib/site";
+import { getTripContent } from "@/lib/trip-content";
 
 export const metadata = seo(
   "Kilimanjaro Climbing Tours & Mount Meru Treks",
@@ -10,7 +11,8 @@ export const metadata = seo(
   "/kilimanjaro",
   asset("94:952", "imgHeroImage"),
 );
-export default function KilimanjaroPage() {
+export default async function KilimanjaroPage() {
+  const { trips } = await getTripContent();
   return (
     <SiteMain>
       <BreadcrumbSchema items={[["Kilimanjaro", "/kilimanjaro"]]} />

@@ -3,19 +3,16 @@
 import { useState } from "react";
 import { useRail } from "./rail";
 import Link from "next/link";
-import { Action, Arrow, Eyebrow, Photo, TripCard } from "./ui";
+import { Action, Arrow, Eyebrow, Icon, Photo, TripCard } from "./ui";
 import {
   asset,
-  catalogTrips,
   circuits,
   destinations,
   destinationImage,
-  featured,
   stories,
   storyPhotos,
   tripadvisor,
   tripadvisorLogo,
-  trips,
   type Destination,
   type Trip,
 } from "@/lib/site";
@@ -56,8 +53,8 @@ export function DestinationTile({
       <div>
         {feature && home && (
           <div className="tile-facts">
-            <span>☀ Best: Jun – Oct</span>
-            <span>~7h drive or 1h flight from Arusha</span>
+            <span><Icon node="18:212" name="season-sun" size={13} /> Best: Jun – Oct</span>
+            <span><Icon node="18:212" name="travel-car" size={13} /> ~7h drive or 1h flight from Arusha</span>
           </div>
         )}
         <h3>{home ? d.short : d.name}</h3>
@@ -151,10 +148,10 @@ export function DestinationGrid({ home = false }: { home?: boolean }) {
         </div>
         {home && (
           <div className="inline-promo">
-            <p>
-              <strong>Can’t pick just one?</strong> Pair a safari with a
-              Kilimanjaro trek or a Zanzibar beach stay.
-            </p>
+            <div className="destination-mix-copy">
+              <span className="destination-mix-icon"><Icon node="18:212" name="mix-route" size={20} /></span>
+              <p><strong>Can’t pick just one?</strong> Pair a safari with a Kilimanjaro trek or a Zanzibar beach stay.</p>
+            </div>
             <Action href="/inquiry" variant="secondary">
               Build a custom trip
             </Action>
@@ -167,19 +164,17 @@ export function DestinationGrid({ home = false }: { home?: boolean }) {
 
 type TripSlide = Trip & { photo?: string };
 export function TripCarousel({
-  items = featured,
+  items,
   title = "Tanzania’s wild wonders, on our favourite trips",
   eyebrow = "Safari highlights",
   footer = true,
 }: {
-  items?: TripSlide[];
+  items: TripSlide[];
   title?: string;
   eyebrow?: string;
   footer?: boolean;
 }) {
   const { rail, move, onKeyDown, canScroll } = useRail();
-  const slides: TripSlide[] =
-    items.length === 3 && footer ? [...items, trips[11], trips[7]] : items;
   return (
     <section
       className={
@@ -208,7 +203,7 @@ export function TripCarousel({
                 disabled={!canScroll}
                 onClick={() => move(-1)}
               >
-                ←
+                <Arrow back />
               </button>
               <button
                 type="button"
@@ -217,7 +212,7 @@ export function TripCarousel({
                 disabled={!canScroll}
                 onClick={() => move(1)}
               >
-                →
+                <Arrow />
               </button>
             </div>
           </div>
@@ -230,8 +225,8 @@ export function TripCarousel({
           aria-label={footer ? "Featured trips" : "Related trips"}
           role="region"
         >
-          {slides.map((t) => (
-            <TripCard trip={t} photo={t.photo} key={t.slug} />
+          {items.map((t) => (
+            <TripCard trip={t} photo={t.photo} featured={footer} key={t.slug} />
           ))}
         </div>
         <div className="center rail-cta">
@@ -245,7 +240,7 @@ export function TripCarousel({
 }
 
 export function HomeStories() {
-  const { rail, progress, move, onKeyDown, onScroll, canScroll } = useRail();
+  const { rail, progress, move, onKeyDown, onScroll, canScroll } = useRail({ centerOnDesktop: true });
   return (
     <section className="section home-stories" data-section="guest-stories">
       <div className="wrap">
@@ -256,9 +251,9 @@ export function HomeStories() {
             <br /> shared by our guests
           </h2>
           <div className="review-chip">
-            <Image src={tripadvisorLogo} alt="" width={34} height={34} />
+            <Image src={tripadvisorLogo} alt="" width={40} height={40} />
             <span>
-              Traveller reviews<small>On Tripadvisor</small>
+              155+ traveller reviews<small>on Tripadvisor &amp; Google</small>
             </span>
             <Action href="/reviews">Read reviews</Action>
           </div>
@@ -274,18 +269,20 @@ export function HomeStories() {
         aria-label="Tanzania guest stories"
       >
         {storyPhotos.map((photo, i) => (
-          <article key={photo} className="story">
+          <article key={photo} className="story" data-story-featured={i === 3 || undefined}>
             <div className="story-photo">
               <Photo
                 src={photo}
                 alt="From the Tanzania photo gallery"
                 sizes="240px"
               />
+              <span className="story-category">{stories[i]?.type ?? "Photo gallery"}</span>
             </div>
             {stories[i] ? (
               <>
                 <h3>{stories[i].title}</h3>
-                <p>{stories[i].author} · Tripadvisor</p>
+                <p>{stories[i].author}</p>
+                <small>Tripadvisor</small>
               </>
             ) : (
               <>
@@ -294,7 +291,7 @@ export function HomeStories() {
                     ? "On safari in Tanzania"
                     : "A journey with local guides"}
                 </h3>
-                <p>Tanzania photo gallery</p>
+                <small>Tanzania photo gallery</small>
               </>
             )}
           </article>
@@ -308,7 +305,7 @@ export function HomeStories() {
           disabled={!canScroll}
           onClick={() => move(-1)}
         >
-          ←
+          <Arrow back />
         </button>
         <span className="rail-progress" ref={progress} aria-hidden="true" />
         <button
@@ -318,7 +315,7 @@ export function HomeStories() {
           disabled={!canScroll}
           onClick={() => move(1)}
         >
-          →
+          <Arrow />
         </button>
       </div>
     </section>
@@ -340,11 +337,11 @@ const durations = ["Any length", "1–3 days", "4–6 days", "7+ days"];
 const budgets = ["Any budget", "Budget camping", "Mid-range", "Luxury lodge"];
 export function Catalog({
   initialType,
-  allowed = catalogTrips,
+  allowed,
   compact = false,
 }: {
   initialType?: string;
-  allowed?: Trip[];
+  allowed: Trip[];
   compact?: boolean;
 }) {
   const [active, setActive] = useState(
@@ -523,7 +520,7 @@ export function Catalog({
                 disabled={current === 1}
                 onClick={() => goToPage(current - 1)}
               >
-                ←
+                <Arrow back />
               </button>
               {Array.from({ length: totalPages }, (_, i) => (
                 <button
@@ -544,7 +541,7 @@ export function Catalog({
                 disabled={current === totalPages}
                 onClick={() => goToPage(current + 1)}
               >
-                →
+                <Arrow />
               </button>
             </nav>
           )}

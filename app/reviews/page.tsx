@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ReviewList } from "@/components/catalog";
 import { Hero, SiteMain } from "@/components/shell";
-import { Action, Eyebrow, Promo } from "@/components/ui";
+import { Action, Arrow, Eyebrow, Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import { asset, maps, safariBookings, tripadvisor } from "@/lib/site";
 export const metadata = seo(
@@ -59,7 +59,7 @@ export default function ReviewsPage() {
                   <strong>{name}</strong>
                   <small>{text}</small>
                 </span>
-                <span aria-hidden="true">↗</span>
+                <Arrow diagonal />
               </Link>
             ))}
           </div>

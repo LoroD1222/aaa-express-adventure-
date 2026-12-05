@@ -1,4 +1,4 @@
-import { Action, Eyebrow, Photo } from "./ui";
+import { Action, Eyebrow, Icon, Photo } from "./ui";
 import { asset, guides } from "@/lib/site";
 
 export function GuideGrid({ dedicated = false }: { dedicated?: boolean }) {
@@ -13,17 +13,18 @@ export function GuideGrid({ dedicated = false }: { dedicated?: boolean }) {
     >
       <div className="wrap guide-layout">
         <div className="stack">
-          {!dedicated && <Eyebrow>Meet the team</Eyebrow>}
+          {!dedicated && <Eyebrow>Meet the guides</Eyebrow>}
           <h2>
             {dedicated ? "Driver & mountain guides" : "Meet our local guides"}
           </h2>
           <p className="body-copy">
-            Meet the Arusha team behind your wildlife drives and mountain treks.
-            Our guides know the parks and trails from years in the field.
+            {dedicated
+              ? "Meet the Arusha team behind your wildlife drives and mountain treks. Our guides know the parks and trails from years in the field."
+              : "Let our local team guide your Tanzanian adventure. Our guides are highly experienced professionals dedicated to making your journey safe, educational and unforgettable: skilled drivers, mountain experts and storytellers."}
           </p>
           {!dedicated && (
-            <Action href="/about#guides" variant="secondary">
-              Meet our guides
+            <Action href="/inquiry">
+              Travel with us
             </Action>
           )}
         </div>
@@ -42,7 +43,12 @@ export function GuideGrid({ dedicated = false }: { dedicated?: boolean }) {
               </div>
               <h3>{g.name}</h3>
               <p>{g.role}</p>
-              <small>{g.detail}</small>
+              <small className={dedicated ? undefined : "guide-detail"}>
+                {!dedicated && g.detail !== "Tanzania safaris" && (
+                  <Icon node="11:227" name={g.detail === "Summit treks" ? "guide-mountain" : "guide-language"} size={14} />
+                )}
+                {!dedicated && g.detail === "English · Italian · Spanish" ? "EN · IT · ES" : g.detail}
+              </small>
             </article>
           ))}
         </div>

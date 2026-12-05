@@ -143,18 +143,6 @@
   }
 }
 
-.itinerary-photo-credit-link {
-  padding-block: 0 24px;
-  color: var(--muted);
-  font-size: 13px;
-  text-align: right;
-}
-
-.itinerary-photo-credit-link a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .itinerary-aside,
 .itinerary-list,
 .itinerary-quote {

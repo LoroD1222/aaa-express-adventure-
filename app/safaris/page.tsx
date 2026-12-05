@@ -5,6 +5,7 @@ import { Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import { todayInArusha } from "@/lib/booking-date";
 import { asset } from "@/lib/site";
+import { getTripContent } from "@/lib/trip-content";
 
 export const metadata = seo(
   "Tanzania Safari Packages & Adventures",
@@ -17,7 +18,7 @@ export default async function SafarisPage({
 }: {
   searchParams: Promise<{ type?: string | string[] }>;
 }) {
-  const { type } = await searchParams;
+  const [{ type }, { catalog }] = await Promise.all([searchParams, getTripContent()]);
   const circuit = typeof type === "string" ? type : undefined;
   return (
     <SiteMain>
@@ -30,7 +31,7 @@ export default async function SafarisPage({
         crumb="Safaris"
         size="listing-hero"
       />
-      <Catalog key={circuit} initialType={circuit} />
+      <Catalog key={circuit} initialType={circuit} allowed={catalog} />
       <SeasonPlanner initialMonth={todayInArusha().slice(0, 7)} />
       <Promo
         node="84:1164"

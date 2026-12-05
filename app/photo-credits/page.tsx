@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Hero, SiteMain } from "@/components/shell";
 import credits from "@/lib/itinerary-photo-credits.json";
-import { trips } from "@/lib/site";
+import { getTripContent } from "@/lib/trip-content";
 
 export const metadata: Metadata = { title: "Photo and video credits" };
 
@@ -11,9 +11,9 @@ type Credit = {
   day?: string;
   originalTitle: string;
   author: string;
-  source: string;
+  source?: string | null;
   license: string;
-  licenseUrl: string | null;
+  licenseUrl?: string | null;
 };
 
 const labels = {
@@ -26,7 +26,8 @@ const labels = {
 
 const creditsByTrip = Map.groupBy(credits as Credit[], ({ slug }) => slug);
 
-export default function PhotoCredits() {
+export default async function PhotoCredits() {
+  const { records, trips } = await getTripContent();
   return (
     <SiteMain>
       <Hero node="93:938" title="Photo and video credits" description="Sources and licenses for the homepage video and itinerary photography." crumb="Photo and video credits" />
@@ -68,16 +69,36 @@ export default function PhotoCredits() {
             to the same trip.
           </p>
           {trips.map(({ slug, title }) => {
-            const photos = creditsByTrip.get(slug);
-            if (!photos) return null;
+            const record = records.get(slug);
+            const photos = [...(creditsByTrip.get(slug) ?? [])];
+            if (record) {
+              const images = [
+                { image: record.cover, role: "hero" },
+                { image: record.hero, role: "hero" },
+                ...record.gallery.map((image) => ({ image, role: "gallery" as const })),
+                ...record.days.map((day) => ({ image: day.image, role: "day" as const, day: day.label })),
+              ] as const;
+              for (const item of images) {
+                const { image, role } = item;
+                if (!image || !(image.credit || image.sourceUrl || image.license)) continue;
+                photos.push({
+                  slug, role, day: "day" in item ? item.day : undefined,
+                  originalTitle: image.caption ?? image.alt, author: image.credit ?? "",
+                  source: image.sourceUrl, license: image.license ?? "", licenseUrl: image.licenseUrl,
+                });
+              }
+            }
+            if (!photos.length && !record) return null;
             return (
               <details id={slug} key={slug} open>
                 <summary>{title}</summary>
+                {!photos.length && <p>No additional photo credits listed.</p>}
                 <ul>
-                  {photos.map(({ role, day, originalTitle, author, source, license, licenseUrl }) => (
-                    <li key={source}>
-                      {day || labels[role]} · <a href={source}>{originalTitle}</a>
-                      {author && " by " + author} · {licenseUrl ? <a href={licenseUrl}>{license}</a> : license}
+                  {photos.map(({ role, day, originalTitle, author, source, license, licenseUrl }, index) => (
+                    <li key={index}>
+                      {day || labels[role]} · {source ? <a href={source}>{originalTitle}</a> : originalTitle}
+                      {author && " by " + author}
+                      {license && <> · {licenseUrl ? <a href={licenseUrl}>{license}</a> : license}</>}
                     </li>
                   ))}
                 </ul>

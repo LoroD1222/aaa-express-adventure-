@@ -3,7 +3,8 @@ import { Catalog } from "@/components/catalog";
 import { Hero, SiteMain } from "@/components/shell";
 import { Action, Eyebrow, Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
-import { asset, trips } from "@/lib/site";
+import { asset } from "@/lib/site";
+import { getTripContent } from "@/lib/trip-content";
 
 export const metadata = seo(
   "Arusha Day Trips & Tanzania Cultural Tours",
@@ -11,7 +12,8 @@ export const metadata = seo(
   "/day-trips",
   asset("84:500", "imgHeroImage"),
 );
-export default function DayTripsPage() {
+export default async function DayTripsPage() {
+  const { trips } = await getTripContent();
   return (
     <SiteMain>
       <BreadcrumbSchema items={[["Day trips", "/day-trips"]]} />

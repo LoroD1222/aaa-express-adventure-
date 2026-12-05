@@ -14,6 +14,7 @@ import {
   TripCard,
 } from "@/components/ui";
 import { BreadcrumbSchema, JsonLd, seo } from "@/lib/seo";
+import { getTripContent } from "@/lib/trip-content";
 import {
   asset,
   destinationImage,
@@ -50,9 +51,11 @@ export default async function DestinationPage({ params }: Props) {
     "/inquiry?parks=" +
     encodeURIComponent(d.name) +
     (slug === "kilimanjaro" ? "&type=Kilimanjaro%20trek" : "");
+  const { trips: publicTrips, bySlug } = await getTripContent();
+  const publishedRiverTrip = bySlug.get(riverTrip.slug);
   const related = serengeti
     ? [trips[0], trips[3], trips[4]]
-    : trips.filter((t) => t.parks.includes(slug)).slice(0, 3);
+    : publicTrips.filter((t) => t.parks.includes(slug)).slice(0, 3);
   return (
     <SiteMain>
       <BreadcrumbSchema
@@ -158,10 +161,10 @@ export default async function DestinationPage({ params }: Props) {
               <Action href={href}>Request a custom trip</Action>
             </div>
           )}
-          {serengeti && (
+          {serengeti && publishedRiverTrip?.parks.includes(slug) && (
             <p className="related-feature">
-              <Link href={"/safaris/" + riverTrip.slug}>
-                Explore the 6-day Mara River crossing safari →
+              <Link href={"/safaris/" + publishedRiverTrip.slug}>
+                {publishedRiverTrip.title === riverTrip.title ? "Explore the 6-day Mara River crossing safari" : publishedRiverTrip.title} →
               </Link>
             </p>
           )}

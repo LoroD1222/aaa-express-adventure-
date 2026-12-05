@@ -16,7 +16,6 @@ test("footer links use the verified business destinations", async ({ page }) => 
     Reviews: "/reviews",
     FAQs: "/#faq",
     Privacy: "/privacy",
-    "Video credits": "/photo-credits#homepage-video",
   };
   for (const [name, href] of Object.entries(internal)) {
     await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute(
@@ -26,6 +25,7 @@ test("footer links use the verified business destinations", async ({ page }) => 
     const response = await page.request.get(href.split("#")[0]);
     expect(response.ok(), href).toBe(true);
   }
+  await expect(footer.getByRole("link", { name: "Video credits", exact: true })).toHaveCount(0);
 
   const external = [
     ["WhatsApp " + mobile, whatsapp()],

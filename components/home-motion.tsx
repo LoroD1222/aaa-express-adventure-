@@ -62,6 +62,12 @@ export function HomeMotion() {
       if (event.target instanceof Element && event.target.closest("a, button, summary")) settleHero();
     }
 
+    function settleOnNavigationHover(event: PointerEvent) {
+      if (event.pointerType === "mouse" && event.target instanceof Element && event.target.closest(".nav-item")) {
+        settleHero();
+      }
+    }
+
     function settleMotion() {
       if (canAnimate()) return;
       settleHero();
@@ -71,6 +77,7 @@ export function HomeMotion() {
 
     page.addEventListener("focusin", revealFocused);
     hero.addEventListener("click", settleOnAction, true);
+    hero.addEventListener("pointerover", settleOnNavigationHover, true);
     reduceMotion.addEventListener("change", settleMotion);
     reduceData.addEventListener("change", settleMotion);
     connection?.addEventListener("change", settleMotion);
@@ -78,6 +85,7 @@ export function HomeMotion() {
       observer?.disconnect();
       page.removeEventListener("focusin", revealFocused);
       hero.removeEventListener("click", settleOnAction, true);
+      hero.removeEventListener("pointerover", settleOnNavigationHover, true);
       reduceMotion.removeEventListener("change", settleMotion);
       reduceData.removeEventListener("change", settleMotion);
       connection?.removeEventListener("change", settleMotion);

@@ -62,6 +62,23 @@ test("mobile drawer, submenu and navigation", async ({ page }) => {
   ).toHaveAttribute("aria-pressed", "true");
 });
 
+test("the planner replaces the illustrated route as destinations change", async ({ page }) => {
+  await page.setViewportSize({ width: 1259, height: 1065 });
+  await page.goto("/");
+  const planner = page.locator(".planner");
+  const map = planner.getByRole("group", { name: "Tanzania route map" });
+  const artwork = map.locator("img");
+  await expect(artwork).toHaveAttribute("src", /imgTanzaniaMap\.webp$/);
+  await expect(map.locator(".map-route")).toHaveCount(0);
+  await planner.getByRole("button", { name: "Zanzibar" }).click();
+  await expect(artwork).toHaveAttribute("src", /imgTanzaniaMapBase\.webp$/);
+  const route = map.locator(".map-route polyline").first();
+  await expect(route).toHaveAttribute("points", "600,157 536,147 506,116 696,269");
+  await planner.getByRole("button", { name: /Zanzibar/ }).click();
+  await expect(artwork).toHaveAttribute("src", /imgTanzaniaMap\.webp$/);
+  await expect(map.locator(".map-route")).toHaveCount(0);
+});
+
 test("the trip planner carries its choices through the inquiry to the email", async ({
   page,
 }) => {

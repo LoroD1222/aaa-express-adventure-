@@ -21,6 +21,7 @@ import {
   tripadvisorLogo,
 } from "@/lib/site";
 import { seo } from "@/lib/seo";
+import { getTripContent } from "@/lib/trip-content";
 import {
   bundledDesktopHeroPoster,
   bundledDesktopHeroVideo,
@@ -154,7 +155,8 @@ function HomeHeroPhoto({
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  const { featured } = await getTripContent();
   const month = todayInArusha().slice(0, 7);
   const mobileSetting = process.env.HOME_HERO_VIDEO_SRC?.trim();
   const mobileVideo = mobileSetting ?? bundledMobileHeroVideo;
@@ -292,7 +294,7 @@ export default function Home() {
         </div>
       </section>
       <DestinationGrid home />
-      <TripCarousel />
+      <TripCarousel items={featured} />
       <GuideGrid />
       <HomeStories />
       <Promo

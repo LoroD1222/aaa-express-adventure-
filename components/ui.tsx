@@ -3,18 +3,20 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   asset,
+  logo,
   maps,
+  tato,
+  tripadvisor,
+  tripadvisorLogo,
   tripImage,
   tripPath,
   whatsapp,
   type Trip,
 } from "@/lib/site";
 
-export function Arrow({ diagonal = false }: { diagonal?: boolean }) {
+export function Arrow({ diagonal = false, back = false }: { diagonal?: boolean; back?: boolean }) {
   return (
-    <span className="arrow" aria-hidden="true">
-      {diagonal ? "↗" : "→"}
-    </span>
+    <span className="arrow" data-diagonal={diagonal || undefined} data-back={back || undefined} aria-hidden="true" />
   );
 }
 export function Action({
@@ -144,7 +146,7 @@ export function LineIcon({ name, size = 20 }: { name: keyof typeof lineIcons; si
   );
 }
 
-export function TripCard({ trip, photo }: { trip: Trip; photo?: string }) {
+export function TripCard({ trip, photo, featured = false }: { trip: Trip; photo?: string; featured?: boolean }) {
   return (
     <article className="trip-card">
       <Link
@@ -159,29 +161,32 @@ export function TripCard({ trip, photo }: { trip: Trip; photo?: string }) {
           sizes="(max-width: 660px) 90vw, (max-width: 900px) 50vw, 31vw"
         />
         <span className="pill trip-days">
-          <Icon node="9:705" name="imgGroup3" size={16} /> {trip.days}{" "}
+          <Icon node="9:705" name="imgGroup3" size={featured ? 14 : 16} /> {trip.days}{" "}
           {trip.days === 1 ? "day" : "days"}
         </span>
       </Link>
-      <h3>
-        <Link prefetch={false} href={tripPath(trip)}>
-          {trip.title}
-        </Link>
-      </h3>
-      <p className="trip-meta">
-        <span>
-          <Icon node="9:705" name="imgGroup4" size={16} /> {trip.budget}
-        </span>
-        <span>
-          <Icon node="9:705" name="imgGroup5" size={16} /> {trip.stay}
-        </span>
-        <span>
-          <LineIcon name="compass" size={16} /> {trip.activity}
-        </span>
-      </p>
+      <div className="trip-copy">
+        <h3>
+          <Link prefetch={false} href={tripPath(trip)}>
+            {trip.title}
+          </Link>
+        </h3>
+        <p className="trip-meta">
+          <span>
+            <Icon node="9:705" name="imgGroup4" size={16} /> {trip.budget}
+          </span>
+          <span>
+            <Icon node="9:705" name="imgGroup5" size={16} /> {trip.stay}
+          </span>
+          <span>
+            {featured ? <Icon node="9:705" name="imgGroup6" size={16} /> : <LineIcon name="compass" size={16} />} {trip.activity}
+          </span>
+        </p>
+      </div>
       <div className="trip-bottom">
         <span>
-          <Icon node="9:705" name="imgIconCheck" size={16} /> Free quote
+          <Icon node="9:705" name="imgIconCheck" size={featured ? 18 : 16} />
+          {featured && trip.budget === "Private group" ? "Private tour · Free quote" : "Free quote"}
         </span>
         <Link
           prefetch={false}
@@ -197,10 +202,13 @@ export function TripCard({ trip, photo }: { trip: Trip; photo?: string }) {
 export function Highlights({
   title,
   items,
+  icons,
 }: {
-  title: string;
+  title: ReactNode;
   items: string[];
+  icons?: ReactNode[];
 }) {
+  const defaultIcons = ["imgGroup", "imgGroup1", "imgIconPaw", "imgGroup2", "imgGroup3"];
   return (
     <section className="highlights-section" data-section="trip-highlights">
       <div className="wrap trip-highlights">
@@ -209,19 +217,11 @@ export function Highlights({
           {items.map((name, i) => (
             <li key={name}>
               <span aria-hidden="true">
-                <Icon
+                {icons?.[i] ?? <Icon
                   node="91:957"
-                  name={
-                    [
-                      "imgGroup",
-                      "imgGroup1",
-                      "imgIconPaw",
-                      "imgGroup2",
-                      "imgGroup3",
-                    ][i]
-                  }
+                  name={defaultIcons[i % defaultIcons.length]}
                   size={22}
-                />
+                />}
               </span>
               <strong>{name}</strong>
             </li>
@@ -283,6 +283,7 @@ export function Promo({
   emphasis = "Tanzania.",
   text = "Tell us your dates, group and budget. Our Arusha team will put together a free quote.",
   href = "/inquiry",
+  layout,
   children,
 }: {
   node: string;
@@ -290,9 +291,11 @@ export function Promo({
   emphasis?: string;
   text?: string;
   href?: string;
+  layout?: "safari-detail";
   children?: ReactNode;
 }) {
   const home = node === "23:328";
+  const safari = layout === "safari-detail";
   return (
     <section
       className={"promo-wrap section " + (home ? "home-promo-wrap" : "")}
@@ -316,7 +319,7 @@ export function Promo({
               trip
             </span>
           ) : (
-            <Eyebrow>Let’s plan your trip</Eyebrow>
+            <Eyebrow>{safari ? "Start planning" : "Let’s plan your trip"}</Eyebrow>
           )}
           <h2>
             {title} <em>{emphasis}</em>
@@ -324,18 +327,20 @@ export function Promo({
           <p>{text}</p>
           <div className="actions">
             <Action href={href}>
-              {home ? "Get free quote" : "Plan my trip"}
+              {home ? "Get free quote" : safari ? "Start planning" : "Plan my trip"}
             </Action>
-            {home ? (
+            {home || safari ? (
               <Link
                 prefetch={false}
                 className="action secondary promo-whatsapp"
                 href={whatsapp()}
               >
                 <span>
-                  <Icon node={node} name="imgGlyph" size={23} />
+                  {safari ? (
+                    <Image src={asset(node, "whatsapp", "svg")} alt="" width={24} height={24} unoptimized />
+                  ) : <Icon node={node} name="imgGlyph" size={23} />}
                 </span>{" "}
-                WhatsApp +255 784 281 316
+                {safari ? "WhatsApp us" : "WhatsApp +255 784 281 316"}
               </Link>
             ) : (
               <Action href={whatsapp()} variant="glass">
@@ -343,7 +348,26 @@ export function Promo({
               </Action>
             )}
           </div>
+          {safari && (
+            <div className="safari-promo-trust">
+              <Link prefetch={false} href={tripadvisor}>
+                <Image src={tripadvisorLogo} alt="" width={18} height={18} /> Traveller reviews
+              </Link>
+              <Link prefetch={false} href={tato}>
+                <Image src={asset(node, "member", "svg")} alt="" width={14} height={14} unoptimized /> TATO member
+              </Link>
+              <span>
+                <Image src={asset(node, "reply-clock", "svg")} alt="" width={14} height={14} unoptimized /> Reply within 24h
+              </span>
+            </div>
+          )}
         </div>
+        {safari && (
+          <div className="safari-promo-badge">
+            <Image src={logo} alt="" width={36} height={40} />
+            <span>Proudly Tanzanian <small>Locally owned in Arusha</small></span>
+          </div>
+        )}
         {children}
       </div>
     </section>

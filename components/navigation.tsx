@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { asset, logo } from "@/lib/site";
+import { Action, Arrow } from "./ui";
 
 const nav = [
   {
@@ -99,7 +100,7 @@ function MobileNavLinks({ pathname, onNavigate }: { pathname: string; onNavigate
         ))}
       </nav>
       <Link prefetch={false} href="/inquiry" className="action primary" onClick={onNavigate}>
-        Plan my trip <span aria-hidden="true">↗</span>
+        Plan my trip <Arrow diagonal />
       </Link>
     </>
   );
@@ -119,8 +120,10 @@ export function Navigation() {
       if (
         event.target instanceof Node &&
         !desktopNav.current?.contains(event.target)
-      )
+      ) {
+        clearTimeout(hoverClose.current);
         setMenu(null);
+      }
     }
     const compact = window.matchMedia("(max-width: 960px)");
     function alignToViewport() {
@@ -166,7 +169,10 @@ export function Navigation() {
         aria-label="Main navigation"
         ref={desktopNav}
         onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setMenu(null);
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            clearTimeout(hoverClose.current);
+            setMenu(null);
+          }
         }}
       >
         {nav.map((item) => (
@@ -251,9 +257,7 @@ export function Navigation() {
           </div>
         ))}
       </nav>
-      <Link prefetch={false} className="action primary nav-cta" href="/inquiry">
-        Plan my trip <span aria-hidden="true">↗</span>
-      </Link>
+      <Action className="nav-cta" href="/inquiry">Plan my trip</Action>
       <button
         type="button"
         ref={trigger}

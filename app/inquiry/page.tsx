@@ -12,9 +12,9 @@ import {
   mobile,
   office,
   tato,
-  trips,
   whatsapp,
 } from "@/lib/site";
+import { getTripContent } from "@/lib/trip-content";
 import { destinationsMaxLength, lodgeTypes, tripTypes, type Prefill } from "@/lib/inquiry";
 
 export const metadata = seo(
@@ -54,7 +54,8 @@ export default async function InquiryPage({
     const n = Number(get(key));
     return Number.isInteger(n) && n > 0 && n <= max ? n : undefined;
   };
-  const trip = trips.find((t) => t.slug === get("trip"));
+  const tripSlug = get("trip");
+  const trip = tripSlug ? (await getTripContent()).bySlug.get(tripSlug) : undefined;
   const queryType = tripTypes.find((t) => t === get("type"));
   const today = todayInArusha();
   const requestedMonth = get("month");

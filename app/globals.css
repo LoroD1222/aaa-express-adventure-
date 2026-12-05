@@ -20,6 +20,7 @@
 :root {
   --forest: #1f4d2e;
   --forest-hover: #163b24;
+  --forest-pressed: #12321f;
   --ink: #16201a;
   --muted: #6b7069;
   --sage: #7ba570;
@@ -251,9 +252,28 @@ img {
   flex-wrap: wrap;
 }
 .arrow {
-  font-size: 1.15em;
-  line-height: 1;
+  --arrow-art: url("/figma/9-69/arrow-right.svg");
+  display: inline-grid;
+  place-items: center;
   flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+}
+.arrow::before {
+  content: "";
+  inline-size: 100%;
+  block-size: 100%;
+  background: currentColor;
+  mask: var(--arrow-art) center / auto no-repeat;
+}
+.arrow[data-diagonal] {
+  --arrow-art: url("/figma/9-69/arrow-up-right.svg");
+}
+.arrow[data-back]::before {
+  transform: scaleX(-1);
+}
+@media (forced-colors: active) {
+  .arrow::before { forced-color-adjust: none; background: ButtonText; }
 }
 .circle {
   width: 56px;
@@ -1691,8 +1711,9 @@ summary::-webkit-details-marker {
   font-size: 15px;
 }
 .planner {
+  container-type: inline-size;
   position: relative;
-  min-height: 560px;
+  aspect-ratio: 760 / 560;
   border-radius: var(--radius-large);
   background: var(--sand);
   display: flex;
@@ -1703,12 +1724,16 @@ summary::-webkit-details-marker {
 }
 .planner-map {
   position: absolute;
-  inset: 0;
+  inset: 50% 0 auto;
   z-index: -1;
+  aspect-ratio: 760 / 560;
+  translate: 0 -50%;
   overflow: hidden;
 }
-.planner-map > img {
-  object-fit: fill;
+.planner-map-graphic {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
 }
 .map-route {
   position: absolute;
@@ -1718,154 +1743,145 @@ summary::-webkit-details-marker {
 }
 .map-stop {
   position: absolute;
-  top: var(--pin-y);
-  left: var(--pin-x);
   display: grid;
   justify-items: center;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
   white-space: nowrap;
 }
 .map-stop > span {
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  width: 23px;
-  height: 23px;
+  width: clamp(18px, 3.158cqi, 24px);
+  aspect-ratio: 1;
   border: 1px dashed var(--forest);
-  background: #fff;
+  border-radius: 50%;
+  background: var(--white);
   color: var(--forest);
-  font-size: 13px;
+  font-size: clamp(10px, 1.58cqi, 12px);
+  line-height: 1;
 }
-.map-active > span {
-  border: 2px solid #fff;
+.map-stop[data-active="true"] > span {
+  border: 2px solid var(--white);
   background: var(--forest);
-  color: #fff;
+  color: var(--white);
+  box-shadow: 0 3px 8px #0002;
 }
 .map-stop small {
   position: absolute;
-  top: calc(100% + 2px);
-  background: #fff;
-  padding: 3px 7px;
-  border-radius: 20px;
-  font-size: 10px;
-}
-.map-stop:nth-last-of-type(2) small {
-  top: auto;
-  bottom: calc(100% + 2px);
-}
-.map-country,
-.map-kenya,
-.map-lake,
-.map-lake-south,
-.map-ruaha,
-.map-nyerere,
-.map-mikumi,
-.map-katavi {
-  position: absolute;
-  top: 41%;
+  top: calc(100% + 4px);
   left: 50%;
-  font-size: 12px;
-  color: #46594c;
+  translate: -50% 0;
+  font-size: clamp(9px, 1.45cqi, 11px);
+  line-height: 1.3;
+  color: var(--forest);
 }
-.map-country,
-.map-kenya {
-  font-weight: 700;
-  letter-spacing: 0.32em;
+.map-stop[data-active="true"] small {
+  padding: 4px 8px;
+  border-radius: var(--pill);
+  color: var(--ink);
+  background: var(--white);
+  box-shadow: 0 3px 8px #0002;
+  font-size: clamp(10px, 1.71cqi, 13px);
+}
+.map-stop[data-label="lower-left"] small {
+  left: auto;
+  right: calc(100% + 4px);
+  translate: 0 0;
+}
+.map-stop[data-label="upper-left"] small {
+  top: auto;
+  right: -10px;
+  bottom: calc(100% + 2px);
+  left: auto;
+  translate: 0 0;
+}
+.map-stop[data-label="left"] small {
+  top: 50%;
+  right: calc(100% + 3px);
+  left: auto;
+  translate: 0 -50%;
+}
+.map-label {
+  position: absolute;
+  font-size: clamp(9px, 1.58cqi, 12px);
+  white-space: nowrap;
+  color: #526253;
+}
+.map-label-country {
+  font-weight: 600;
+  letter-spacing: .34em;
   text-transform: uppercase;
 }
-.map-kenya {
-  top: 12%;
-  left: 75%;
-  font-size: 10px;
+.map-label-landmark,
+.map-label-ocean {
+  font: italic clamp(10px, 1.71cqi, 13px) Fraunces, Georgia, serif;
 }
-.map-lake,
-.map-lake-south,
-.map-ruaha,
-.map-nyerere,
-.map-mikumi,
-.map-katavi {
-  font:
-    italic 13px Fraunces,
-    Georgia,
-    serif;
-}
-.map-lake {
-  top: 15%;
-  left: 45%;
-}
-.map-lake-south {
-  top: 80%;
-  left: 58%;
-}
-.map-ruaha {
-  top: 58%;
-  left: 63%;
-}
-.map-nyerere {
-  top: 64%;
-  left: 81%;
-}
-.map-mikumi {
-  top: 55%;
-  left: 76%;
-}
-.map-katavi {
-  top: 53%;
-  left: 43%;
+.map-label-ocean {
+  writing-mode: vertical-rl;
 }
 .map-circuit {
   position: absolute;
   border: 1px dashed var(--forest);
   border-radius: 22px;
-  background: #1f4d2e08;
 }
 .map-circuit span {
   position: absolute;
   left: 10px;
-  top: -9px;
-  color: white;
+  top: 0;
+  translate: 0 -50%;
+  padding: 3px 8px;
+  border-radius: var(--pill);
   background: var(--forest);
-  border-radius: 99px;
-  padding: 3px 6px;
+  color: var(--white);
   font-weight: 600;
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: clamp(8px, 1.18cqi, 9px);
+  line-height: 1.3;
+  letter-spacing: .12em;
   white-space: nowrap;
   text-transform: uppercase;
 }
-.map-north {
-  left: 61%;
-  top: 12%;
-  width: 23%;
-  height: 26%;
-}
-.map-south {
-  left: 60%;
-  top: 50%;
-  width: 30%;
-  height: 23%;
-}
+.map-north { inset: 11.607% 16.132% 62.143% 60.658%; }
+.map-south { inset: 50.179% 9.868% 27.321% 59.737%; }
 .map-legend {
   position: absolute;
-  bottom: 17px;
-  right: 17px;
+  bottom: 3.214%;
+  right: 2.368%;
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: 8px 12px;
-  padding: 7px 12px;
-  font-size: 11px;
-  border-radius: 50px;
-  background: #fff;
+  gap: clamp(6px, 1.84cqi, 14px);
+  padding: 8px 14px;
+  border-radius: var(--pill);
+  background: var(--white);
+  font-size: clamp(10px, 1.58cqi, 12px);
+  line-height: 1.4;
+}
+.map-legend span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.map-legend span::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sage);
+}
+.map-legend span:first-child::before {
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--forest);
+}
+.map-legend span:last-child::before {
+  border: 1px dashed var(--forest);
+  background: transparent;
 }
 .planner-card {
-  width: min(284px, 100%);
+  width: clamp(225px, calc(37.37cqi + 14px), 284px);
   display: grid;
-  gap: 14px;
-  padding: 21px 23px;
-  border: 1px solid white;
-  border-radius: 24px;
-  background: #f4f2edda;
+  gap: clamp(9px, 1.84cqi, 14px);
+  padding: clamp(15px, 2.76cqi, 21px) clamp(15px, 3.03cqi, 23px);
+  border: 1px solid var(--white);
+  border-radius: var(--radius);
+  background: linear-gradient(145deg, #f7f4eee8, #f5f1e9b5);
   backdrop-filter: blur(8px);
   box-shadow: var(--shadow);
 }
@@ -1916,6 +1932,8 @@ summary::-webkit-details-marker {
   background: transparent;
   border-radius: 9px;
   padding: 4px 2px;
+  min-width: 0;
+  white-space: nowrap;
 }
 .lodge-pills button[aria-pressed="true"] {
   background: #fff;
@@ -2162,12 +2180,6 @@ body:has(.booking-calendar[open]) {
   gap: 10px;
   padding-inline: clamp(16px, 1.8vw, 26px);
   line-height: 1.3;
-}
-.home-about .action .arrow {
-  width: 18px;
-  height: 18px;
-  font-size: 0;
-  background: url("/figma/9-677/cta-arrow.svg") center no-repeat;
 }
 .facts-grid {
   display: grid;
@@ -2553,10 +2565,6 @@ body:has(.booking-calendar[open]) {
     align-items: start;
     flex-direction: column;
   }
-  .planner-card {
-    width: 251px;
-    padding-inline: 15px;
-  }
 }
 @media (max-width: 960px) {
   .planner-layout {
@@ -2568,10 +2576,6 @@ body:has(.booking-calendar[open]) {
   }
   .planner {
     max-width: 760px;
-  }
-  .planner-card {
-    width: 284px;
-    padding-inline: 23px;
   }
 }
 @media (max-width: 880px) {
@@ -2591,11 +2595,10 @@ body:has(.booking-calendar[open]) {
 }
 @media (max-width: 660px) {
   .planner {
-    display: flex;
     flex-direction: column;
     align-items: stretch;
+    aspect-ratio: auto;
     padding: 12px;
-    min-height: 0;
     border-radius: 22px;
   }
   .planner-card {
@@ -2607,58 +2610,17 @@ body:has(.booking-calendar[open]) {
     position: relative;
     inset: auto;
     z-index: 0;
-    height: 270px;
+    aspect-ratio: 760 / 874;
     margin-top: 10px;
+    translate: none;
   }
-  .planner-map > img,
-  .map-route {
-    width: 156% !important;
-    max-width: none;
-    left: -56% !important;
-  }
-  .map-stop {
-    left: calc(var(--pin-x) * 1.56 - 56%);
-  }
-  .map-north {
-    left: 38%;
-    width: 37%;
-  }
-  .map-south {
-    left: 36%;
-    width: 47%;
-  }
-  .map-country {
-    left: 25%;
-    top: 42%;
-  }
-  .map-kenya {
-    left: 61%;
-  }
-  .map-lake {
-    left: 15%;
-  }
-  .map-lake-south {
-    left: 34%;
-  }
-  .map-ruaha {
-    left: 43%;
-  }
-  .map-nyerere {
-    left: 68%;
-  }
-  .map-mikumi {
-    left: 61%;
-  }
-  .map-katavi {
-    left: 11%;
-  }
-  .map-stop small {
-    font-size: 9px;
+  .planner-map-graphic {
+    inset-inline-start: auto;
+    width: 156%;
   }
   .map-legend {
+    inset-inline: 3px;
     bottom: 3px;
-    left: 3px;
-    right: 3px;
     padding: 6px;
     font-size: 10px;
   }
@@ -4099,26 +4061,6 @@ body:has(.booking-calendar[open]) {
   }
 }
 
-.planner-map {
-  inset: 50% 0 auto;
-  width: 100%;
-  aspect-ratio: 760 / 560;
-  transform: translateY(-50%);
-}
-
-.planner-map > img {
-  object-fit: contain;
-}
-
-@media (max-width: 660px) {
-  .planner-map {
-    inset: auto;
-    height: auto;
-    aspect-ratio: 760 / 874;
-    transform: none;
-  }
-}
-
 .highlights-section {
   padding-bottom: clamp(36px, 6.67vw, 96px);
 }
@@ -4707,13 +4649,14 @@ body:has(.mobile-menu[open], .lightbox[open]) {
   .action,
   .circle,
   .pill-button,
-  .mobile-toggle {
+  .mobile-toggle,
+  :is(.planner-pills, .lodge-pills, .season-months, .stepper) button {
     transition:
-      background-color 160ms ease,
-      color 160ms ease,
-      border-color 160ms ease,
-      transform 160ms ease,
-      box-shadow 160ms ease;
+      background-color 180ms ease-out,
+      color 180ms ease-out,
+      border-color 180ms ease-out,
+      transform 150ms ease-out,
+      box-shadow 180ms ease-out;
   }
   .action:not(:disabled):active,
   .circle:not(:disabled):active {
@@ -4832,21 +4775,27 @@ body:has(.mobile-menu[open], .lightbox[open]) {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  :is(.primary, .circle.primary):not(:disabled):hover {
+  :is(.action, .circle):hover:not(:disabled, :active) {
+    box-shadow: 0 5px 14px #16201a24;
+  }
+  :is(.action.primary, .circle.primary, .pill-button[aria-pressed="true"]):hover:not(:disabled, :active):where(:not(.home-hero-primary)) {
     background: var(--forest-hover);
     border-color: var(--forest-hover);
   }
-  :is(.action.secondary, .circle:not(.primary), .pill-button):not(:disabled):not([aria-pressed="true"]):hover {
-    background: var(--cream);
+  :is(.action.secondary, .circle:not(.primary, .tile *), .pill-button):hover:not(:disabled, :active, [aria-pressed="true"]) {
+    background: #edf3ea;
+    color: var(--forest);
     border-color: var(--forest);
   }
-  .action.glass:hover {
-    background: #17211aa0;
+  .action.glass:hover:not(:disabled, :active) {
+    background: #17211aba;
+    border-color: #ffffffbf;
   }
-  .whatsapp:hover {
+  .action:is(.whatsapp, .promo-whatsapp, .serengeti-whatsapp):hover:not(:disabled, :active) {
+    background: #d3eddb;
     border-color: var(--forest);
   }
-  :is(.planner-pills, .lodge-pills, .season-months, .stepper) button:not(:disabled):not([aria-pressed="true"]):hover {
+  :is(.planner-pills, .lodge-pills, .season-months, .stepper) button:hover:not(:disabled, :active, [aria-pressed="true"]) {
     background: var(--sand);
     color: var(--forest);
   }
@@ -4866,7 +4815,7 @@ body:has(.mobile-menu[open], .lightbox[open]) {
     background: #303d32f2;
     border-color: #ffffff70;
   }
-  :is(.brand, .inline-promo a, .itinerary-aside a, .inquiry-aside a:not(.action), .privacy-copy a):hover {
+  :is(.brand, .inline-promo a:not(.action), .itinerary-aside a:not(.action), .inquiry-aside a:not(.action), .privacy-copy a):hover {
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -4882,10 +4831,29 @@ body:has(.mobile-menu[open], .lightbox[open]) {
   }
 }
 
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.action, .circle, .trip-bottom a) > .arrow {
+    --arrow-hover-x: 3px;
+    --arrow-hover-y: 0px;
+    transition: translate 180ms ease-out;
+  }
+  :is(.action, .circle, .trip-bottom a) > .arrow[data-diagonal] {
+    --arrow-hover-x: 2px;
+    --arrow-hover-y: -2px;
+  }
+  .circle > .arrow[data-back] {
+    --arrow-hover-x: -3px;
+  }
+  :is(.action, .circle, .trip-bottom a):not(:disabled):hover:not(:active) > .arrow {
+    translate: var(--arrow-hover-x) var(--arrow-hover-y);
+  }
+}
+
 :is(.planner-pills, .lodge-pills, .season-months, .stepper) button:not(:disabled):not([aria-pressed="true"]):active,
 .booking-calendar button:not(:disabled):not([aria-selected="true"] button):active,
 :is(.faq-list, .itinerary-list) summary:active,
 .pill-button:not([aria-pressed="true"]):active,
+.action.secondary:not(:disabled):active,
 .circle:not(.primary):not(:disabled):active {
   background: var(--sand);
   color: var(--forest);
@@ -4893,8 +4861,12 @@ body:has(.mobile-menu[open], .lightbox[open]) {
 .home-faq details:has(> summary:active) {
   background: #28352bf2;
 }
-.primary:not(:disabled):active {
-  background: var(--forest-hover);
+:is(.action.primary, .circle.primary):active:not(:disabled):where(:not(.home-hero-primary)) {
+  background: var(--forest-pressed);
+  border-color: var(--forest-pressed);
+}
+:is(.action, .circle):not(:disabled):active {
+  box-shadow: none;
 }
 :is(.mobile-toggle, .action.glass):active {
   background: #ffffff27;

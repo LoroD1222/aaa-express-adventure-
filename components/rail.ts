@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 
-export function useRail() {
+export function useRail({ centerOnDesktop = false }: { centerOnDesktop?: boolean } = {}) {
   const rail = useRef<HTMLDivElement>(null);
   const progress = useRef<HTMLSpanElement>(null);
   const [canScroll, setCanScroll] = useState(true);
@@ -10,12 +10,15 @@ export function useRail() {
   useLayoutEffect(() => {
     const element = rail.current;
     if (!element) return;
+    if (centerOnDesktop && matchMedia("(min-width: 1021px)").matches && element.scrollLeft === 0) {
+      element.scrollLeft = (element.scrollWidth - element.clientWidth) / 2;
+    }
     const update = () => setCanScroll(element.scrollWidth - element.clientWidth > 2);
     update();
     const sizing = new ResizeObserver(update);
     sizing.observe(element);
     return () => sizing.disconnect();
-  }, []);
+  }, [centerOnDesktop]);
 
   function scroll(target: number) {
     const element = rail.current;
