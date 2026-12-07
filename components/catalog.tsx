@@ -310,7 +310,7 @@ export function HomeStories() {
         ref={rail}
         onKeyDown={onKeyDown}
         onScroll={onScroll}
-        tabIndex={0}
+        tabIndex={canScroll ? 0 : undefined}
         role="region"
         aria-label="Tanzania guest stories"
       >
@@ -343,7 +343,7 @@ export function HomeStories() {
           </article>
         ))}
       </div>
-      <div className="slider-controls story-controls">
+      <div className="slider-controls story-controls" hidden={!canScroll}>
         <button
           type="button"
           className="circle"

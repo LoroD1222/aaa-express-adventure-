@@ -107,9 +107,11 @@ test("desktop navigation option and footer links show feedback and lead to their
   const footer = page.getByRole("contentinfo");
   const footerLink = footer.getByRole("link", { name: "Northern circuit", exact: true });
   await footerLink.scrollIntoViewIfNeeded();
+  const footerBackground = await background(footerLink);
   await capture(footerLink, "footer-link-default");
   await footerLink.hover();
-  await expect(footerLink).toHaveCSS("text-decoration-line", "underline");
+  await expect(footerLink).not.toHaveCSS("background-color", footerBackground);
+  await expect(footerLink).toHaveCSS("text-decoration-line", "none");
   await capture(footerLink, "footer-link-hover");
   await footerLink.click();
   await expect(page).toHaveURL(/type=Northern/);
@@ -161,18 +163,33 @@ test("catalog resets incompatible filters and follows filter links on the same r
   await expect(page.locator(".trip-card")).not.toHaveCount(0);
 });
 
-test("guest story arrows are disabled when the whole rail already fits", async ({ page }) => {
-  await page.setViewportSize({ width: 1920, height: 1080 });
+test("guest stories center when they fit and scroll when they overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 2048, height: 1080 });
   await page.goto("/");
   const rail = page.locator(".story-rail");
+  const controls = page.locator(".story-controls");
   const next = page.getByRole("button", { name: "Next guest story", exact: true });
   const fits = () => rail.evaluate((element) => element.scrollWidth - element.clientWidth <= 2);
   expect(await fits()).toBe(true);
-  await expect(next).toBeDisabled();
-  await capture(next, "rail-disabled");
+  await expect(controls).toBeHidden();
+  const gutters = await rail.evaluate((element) => {
+    const bounds = element.getBoundingClientRect();
+    return [
+      element.firstElementChild!.getBoundingClientRect().left - bounds.left,
+      bounds.right - element.lastElementChild!.getBoundingClientRect().right,
+    ];
+  });
+  expect(gutters[0]).toBeGreaterThan(0);
+  expect(gutters[0]).toBeCloseTo(gutters[1]);
+
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await fits()).toBe(false);
+  await expect(controls).toBeVisible();
   await expect(next).toBeEnabled();
   await next.click();
   await expect.poll(() => rail.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  await rail.press("End");
+  await expect(rail.locator(".story").last()).toBeInViewport({ ratio: 1 });
+  await rail.press("Home");
+  await expect(rail.locator(".story").first()).toBeInViewport({ ratio: 1 });
 });
