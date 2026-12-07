@@ -566,12 +566,37 @@ export const stories = [
     body: "A parent describes a mother-and-daughter trip organised by the AAA Express Adventure team in Arusha.",
   },
 ];
+// Wide photos need enough source pixels to fill the height of the portrait cards.
 export const storyPhotos = [
-  "imgStoryTileKilimanjaroSetGuestPhoto",
-  "imgStoryTileSunsetSetGuestPhoto",
-  "imgStoryTileCampSetGuestPhoto",
-  "imgStoryTileNgorongoroFeaturedSetGuestPhoto",
-  "imgStoryTileZanzibarSetGuestPhoto",
-  "imgStoryTileSunsetSetGuestPhoto1",
-  "imgStoryTileKilimanjaroSetGuestPhoto1",
-].map((name) => asset("32:209", name));
+  {
+    name: "imgStoryTileKilimanjaroSetGuestPhoto",
+    alt: "A group sharing a meal outside a safari tent",
+    sizes: "(max-width: 660px) 300px, 400px",
+  },
+  {
+    name: "imgStoryTileSunsetSetGuestPhoto",
+    alt: "Two guests in a safari vehicle with elephants in the background",
+    sizes: "(max-width: 660px) 300px, 350px",
+  },
+  {
+    name: "imgStoryTileCampSetGuestPhoto",
+    alt: "Two guests sitting behind a campfire",
+  },
+  {
+    name: "imgStoryTileNgorongoroFeaturedSetGuestPhoto",
+    alt: "Guests and their guide at a viewpoint in Tanzania",
+    sizes: "(max-width: 660px) 440px, 590px",
+  },
+  {
+    name: "imgStoryTileZanzibarSetGuestPhoto",
+    alt: "Two guests with a zebra in the background",
+  },
+  {
+    name: "imgStoryTileSunsetSetGuestPhoto1",
+    alt: "Guests with giraffes in the background",
+  },
+  {
+    name: "imgStoryTileKilimanjaroSetGuestPhoto1",
+    alt: "A group sharing a picnic in the grass",
+  },
+].map(({ name, alt, sizes = "225px" }) => ({ src: asset("32:209", name), alt, sizes }));

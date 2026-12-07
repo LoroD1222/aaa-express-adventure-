@@ -366,6 +366,11 @@
   margin-bottom: clamp(34px, 3.333vw, 48px);
 }
 
+.home-stories .section-heading h2 {
+  max-width: 900px;
+  letter-spacing: -.02em;
+}
+
 .home-stories .review-chip {
   gap: clamp(6px, 1vw, 14px);
   padding: 8px;
@@ -395,8 +400,10 @@
 
 .home-stories .review-chip .action {
   order: 2;
+  flex: none;
   gap: 8px;
   padding-inline: 16px 14px;
+  white-space: nowrap;
 }
 
 .home-stories .review-chip .arrow {
@@ -428,33 +435,51 @@
 }
 
 .home-stories .story[data-story-featured] .story-photo {
-  box-shadow: 0 14px 24px #17211a26;
+  box-shadow: 0 18px 40px #17211a2e;
 }
 
 .story-category {
   position: absolute;
   inset: 12px auto auto 12px;
   border-radius: var(--pill);
-  padding: 4px 8px;
+  padding: 5px 10px 5px 8px;
   background: #ffffffed;
   color: var(--ink);
-  font-size: 11px;
-  line-height: 1.3;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
-.home-stories .story h3 {
-  margin: 14px 0 8px;
+.story-details {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding-top: 18px;
 }
 
-.home-stories .story p {
+.story-details h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.story-details p {
   color: var(--ink);
   font-size: 13px;
   font-weight: 500;
+  line-height: 1.3;
 }
 
-.home-stories .story small {
+.story-source {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   color: var(--muted);
   font-size: 12px;
+  line-height: 13px;
+}
+
+.story-source:has(img) {
+  color: var(--forest);
 }
 
 .home-stories .story-controls {
@@ -469,6 +494,11 @@
 .home-stories .story-controls .circle {
   width: clamp(44px, 3.333vw, 48px);
   height: clamp(44px, 3.333vw, 48px);
+}
+
+.home-stories .rail-progress,
+.home-stories .rail-progress::after {
+  border-radius: 2px;
 }
 
 .home-stories .rail-progress::after {
@@ -529,6 +559,10 @@
 
   .home-stories .story-rail > * {
     scroll-snap-align: center;
+  }
+
+  .home-stories .story-rail:has(+ .story-controls:not([hidden])) {
+    min-height: clamp(385px, 32.43vw, 467px);
   }
 
   .promo-home {
@@ -599,6 +633,11 @@
 }
 
 @media (max-width: 660px) {
+  .home-stories .review-chip .action {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+
   .home-destinations .inline-promo {
     padding: 16px;
     border-radius: var(--radius);
@@ -619,8 +658,26 @@
   }
 }
 
+@media (max-width: 430px) {
+  .home-stories .section-heading h2 {
+    font-size: clamp(28px, 9.2vw, 36px);
+  }
+}
+
 @media (max-width: 370px) {
+  .home-stories .review-chip {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+  }
+
   .home-stories .review-chip::before {
     display: none;
+  }
+
+  .home-stories .review-chip .action {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 0;
   }
 }

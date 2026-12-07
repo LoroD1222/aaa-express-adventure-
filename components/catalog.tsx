@@ -288,7 +288,7 @@ export function TripCarousel({
 export function HomeStories() {
   const { rail, progress, move, onKeyDown, onScroll, canScroll } = useRail({ centerOnDesktop: true });
   return (
-    <section className="section home-stories" data-section="guest-stories">
+    <section className="section home-stories" id="guest-stories" data-section="guest-stories">
       <div className="wrap">
         <div className="section-heading center">
           <Eyebrow>Guest stories</Eyebrow>
@@ -314,34 +314,29 @@ export function HomeStories() {
         role="region"
         aria-label="Tanzania guest stories"
       >
-        {storyPhotos.map((photo, i) => (
-          <article key={photo} className="story" data-story-featured={i === 3 || undefined}>
-            <div className="story-photo">
-              <Photo
-                src={photo}
-                alt="From the Tanzania photo gallery"
-                sizes="240px"
-              />
-              <span className="story-category">{stories[i]?.type ?? "Photo gallery"}</span>
-            </div>
-            {stories[i] ? (
-              <>
-                <h3>{stories[i].title}</h3>
-                <p>{stories[i].author}</p>
-                <small>Tripadvisor</small>
-              </>
-            ) : (
-              <>
-                <h3>
-                  {i === 5
-                    ? "On safari in Tanzania"
-                    : "A journey with local guides"}
-                </h3>
-                <small>Tanzania photo gallery</small>
-              </>
-            )}
-          </article>
-        ))}
+        {storyPhotos.map((photo, i) => {
+          const story = stories[i];
+          return (
+            <article key={photo.src} className="story" data-story-featured={i === 3 || undefined}>
+              <div className="story-photo">
+                <Photo {...photo} />
+                <span className="story-category">{story?.type ?? "Photo gallery"}</span>
+              </div>
+              <div className="story-details">
+                {story ? (
+                  <small className="story-source">
+                    <Image src={tripadvisorLogo} alt="" width={13} height={13} />
+                    Tripadvisor
+                  </small>
+                ) : (
+                  <small className="story-source">Tanzania photo gallery</small>
+                )}
+                <h3>{story?.title ?? (i === 5 ? "On safari in Tanzania" : "A journey with local guides")}</h3>
+                {story && <p>{story.author}</p>}
+              </div>
+            </article>
+          );
+        })}
       </div>
       <div className="slider-controls story-controls" hidden={!canScroll}>
         <button
