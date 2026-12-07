@@ -126,7 +126,7 @@ export const serengetiGuide = {
       "Scenic landscapes, birdlife and diverse habitats"
     ],
     [
-      null,
+      "mikumi",
       "Mikumi",
       "Southern Tanzania wildlife and open landscapes"
     ],

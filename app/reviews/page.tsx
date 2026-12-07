@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ReviewList } from "@/components/catalog";
+import { ReviewDirectory } from "@/components/review-directory";
 import { Hero, SiteMain } from "@/components/shell";
-import { Action, Arrow, Eyebrow, Promo } from "@/components/ui";
+import { Action, Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
+import { writeTripadvisorReview } from "@/lib/reviews";
 import { asset, maps, safariBookings, tripadvisor } from "@/lib/site";
+import "./reviews.css";
 export const metadata = seo(
   "AAA Express Adventure Reviews",
   "Read published traveller accounts of Tanzania safaris and Kilimanjaro treks with AAA Express Adventure, and find our Tripadvisor and SafariBookings profiles.",
@@ -22,15 +24,23 @@ export default function ReviewsPage() {
         description="Real experiences from travellers who explored Tanzania with AAA Express Adventure."
         crumb="Reviews"
       />
-      <section className="section review-summary" data-section="review-summary">
-        <div className="wrap split">
-          <div className="copy">
-            <Eyebrow>Traveller reviews</Eyebrow>
-            <h2>130+</h2>
-            <p>Published traveller reviews on Tripadvisor</p>
-            <Action href={tripadvisor} variant="secondary">
-              Read or write a review
-            </Action>
+      <section className="review-summary" data-section="review-summary" aria-labelledby="review-count">
+        <div className="wrap review-summary-layout">
+          <div>
+            <div className="review-rating-card">
+              <Image src={asset("95:1094", "imgLogoTripadvisor")} width={72} height={72} alt="" />
+              <div>
+                <h2 id="review-count">155+ <span className="sr-only">traveller reviews</span></h2>
+                <p>traveller reviews on Tripadvisor &amp; Google</p>
+              </div>
+            </div>
+            <div className="actions review-summary-actions">
+              <Action href={tripadvisor}>Read on Tripadvisor</Action>
+              <Link prefetch={false} href={writeTripadvisorReview} className="action secondary">
+                <img src={asset("95:1094", "write-review", "svg")} alt="" />
+                Write a review
+              </Link>
+            </div>
           </div>
           <div className="review-platforms">
             {[
@@ -40,33 +50,41 @@ export default function ReviewsPage() {
                 tripadvisor,
                 "imgLogoTripadvisor",
               ],
-              ["Google", "Find us on Google Maps", maps, "imgLogoGoogle"],
+              ["Google", "Reviews on Google Maps", maps, "imgLogoGoogle"],
               [
                 "SafariBookings",
-                "See our operator profile",
+                "Our verified operator profile",
                 safariBookings,
                 "imgLogoSafariBookings",
               ],
             ].map(([name, text, href, img]) => (
-              <Link key={name} href={href} className="fact-card">
+              <Link key={name} href={href} prefetch={false} className="review-platform">
                 <Image
                   src={asset("95:1094", img)}
-                  width={32}
-                  height={32}
+                  width={36}
+                  height={36}
                   alt=""
+                  className="review-platform-logo"
                 />
                 <span>
                   <strong>{name}</strong>
                   <small>{text}</small>
                 </span>
-                <Arrow diagonal />
+                <img src={asset("95:1094", "platform-arrow", "svg")} alt="" />
               </Link>
             ))}
           </div>
         </div>
       </section>
-      <ReviewList />
-      <Promo node="95:1404" title="Your own story" emphasis="starts here." />
+      <ReviewDirectory />
+      <Promo
+        node="95:1404"
+        layout="planning"
+        title="Your own story"
+        emphasis="starts here."
+        text="Watch the herds cross the Mara River, track big cats at sunrise and create memories in one of Africa’s greatest wildernesses."
+        reviewsLabel="155+ reviews"
+      />
     </SiteMain>
   );
 }

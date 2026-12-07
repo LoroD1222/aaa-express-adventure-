@@ -3,6 +3,8 @@ import { Hero, SiteMain } from "@/components/shell";
 import { Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import { asset } from "@/lib/site";
+import "./destinations.css";
+
 export const metadata = seo(
   "Tanzania Safari Destinations",
   "Explore Tanzania safari destinations from the Serengeti and Ngorongoro Crater to Mikumi, Nyerere, Mount Kilimanjaro and Zanzibar.",
@@ -25,6 +27,9 @@ export default function DestinationsPage() {
         node="96:1239"
         title="Your Tanzania story"
         emphasis="starts here."
+        text="Watch the herds cross the Mara River, track big cats at sunrise and create memories in one of Africa’s greatest wildernesses."
+        layout="planning"
+        reviewsLabel="155+ reviews"
       />
     </SiteMain>
   );

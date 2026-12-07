@@ -19,10 +19,14 @@ export function GuideGrid({ dedicated = false }: { dedicated?: boolean }) {
           </h2>
           <p className="body-copy">
             {dedicated
-              ? "Meet the Arusha team behind your wildlife drives and mountain treks. Our guides know the parks and trails from years in the field."
+              ? "Tanzanian-born experts who know every track, trail and village."
               : "Let our local team guide your Tanzanian adventure. Our guides are highly experienced professionals dedicated to making your journey safe, educational and unforgettable: skilled drivers, mountain experts and storytellers."}
           </p>
-          {!dedicated && (
+          {dedicated ? (
+            <p className="guide-directory-note">
+              + David Metili &amp; John Mollel on Kilimanjaro
+            </p>
+          ) : (
             <Action href="/inquiry">
               Travel with us
             </Action>
@@ -31,7 +35,11 @@ export function GuideGrid({ dedicated = false }: { dedicated?: boolean }) {
         <div className="guide-grid">
           {guides.map((g) => (
             <article className="guide-card" key={g.name}>
-              <div className="guide-photo" data-embedded-caption={g.embeddedCaption}>
+              <div
+                className="guide-photo"
+                data-embedded-caption={g.embeddedCaption}
+                data-photo={dedicated && g.embeddedCaption ? g.image : undefined}
+              >
                 <Photo
                   src={asset(dedicated ? "98:1258" : "11:227", g.image)}
                   alt={g.name}
@@ -41,14 +49,33 @@ export function GuideGrid({ dedicated = false }: { dedicated?: boolean }) {
                   }
                 />
               </div>
-              <h3>{g.name}</h3>
-              <p>{g.role}</p>
-              <small className={dedicated ? undefined : "guide-detail"}>
-                {!dedicated && g.detail !== "Tanzania safaris" && (
-                  <Icon node="11:227" name={g.detail === "Summit treks" ? "guide-mountain" : "guide-language"} size={14} />
-                )}
-                {!dedicated && g.detail === "English · Italian · Spanish" ? "EN · IT · ES" : g.detail}
-              </small>
+              {dedicated ? (
+                <div className="guide-card-copy">
+                  <h3>{g.name}</h3>
+                  <p>{g.directoryRole ?? g.role}</p>
+                  <ul className="guide-credentials">
+                    <li>
+                      <img src={asset("98:1258", "experience", "svg")} alt="" />
+                      {g.experience}
+                    </li>
+                    <li>
+                      <img src={asset("98:1258", g.credential[0], "svg")} alt="" />
+                      {g.credential[1]}
+                    </li>
+                  </ul>
+                </div>
+              ) : (
+                <>
+                  <h3>{g.name}</h3>
+                  <p>{g.role}</p>
+                  <small className="guide-detail">
+                    {g.detail !== "Tanzania safaris" && (
+                      <Icon node="11:227" name={g.detail === "Summit treks" ? "guide-mountain" : "guide-language"} size={14} />
+                    )}
+                    {g.detail === "English · Italian · Spanish" ? "EN · IT · ES" : g.detail}
+                  </small>
+                </>
+              )}
             </article>
           ))}
         </div>

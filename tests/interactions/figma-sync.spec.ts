@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { destinations } from "../../lib/site";
 
 test("Serengeti guide connects the route, seasonal guidance, and inquiry", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -8,6 +9,16 @@ test("Serengeti guide connects the route, seasonal guidance, and inquiry", async
   const comparison = page.getByRole("table", { name: "Serengeti vs other Tanzania safari parks" });
   await expect(comparison.getByRole("row")).toHaveCount(7);
   await expect(comparison.getByRole("link", { name: "Tarangire" })).toHaveAttribute("href", "/destinations/tarangire");
+  await expect(comparison.getByRole("link", { name: "Mikumi" })).toHaveAttribute("href", "/destinations/mikumi");
+
+  const tarangire = comparison.locator("summary").filter({ hasText: "Elephants, baobabs and seasonal wildlife" });
+  const tarangireDetails = comparison.getByText(/^Follow the Tarangire River/);
+  await expect(tarangireDetails).toBeHidden();
+  await tarangire.press("Enter");
+  await expect(tarangireDetails).toBeVisible();
+  await comparison.locator("summary").filter({ hasText: "Crater scenery and concentrated wildlife" }).click();
+  await expect(comparison.getByText(/^Descend from the forested rim/)).toBeVisible();
+  await expect(tarangireDetails).toBeHidden();
 
   await page.getByRole("link", { name: "Home of the Great Migration" }).click();
   await expect(page).toHaveURL(/#migration$/);
@@ -25,6 +36,36 @@ test("Serengeti guide connects the route, seasonal guidance, and inquiry", async
   await expect(page.getByText(/Lions, elephants, giraffes/)).toBeVisible();
   await page.getByRole("link", { name: "Plan your Serengeti safari" }).click();
   await expect(page).toHaveURL(/\/inquiry\?parks=Serengeti(%20|\+)National(%20|\+)Park/);
+});
+
+test("every destination uses the shared guide with its own map, comparison and inquiry", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  for (const destination of destinations.filter(({ slug }) => slug !== "serengeti")) {
+    await page.goto("/destinations/" + destination.slug);
+    const guide = page.locator(".destination-guide");
+    await expect(guide).toHaveAttribute("data-destination", destination.slug);
+    await expect(guide.getByRole("heading", { name: "About " + destination.name })).toBeVisible();
+    await expect(guide.getByRole("img", { name: "Illustrated map of Tanzania showing " + destination.name })).toBeVisible();
+
+    const current = guide.locator("tr[data-current]");
+    await expect(current.getByRole("rowheader")).toHaveText(destination.short);
+    await current.locator("summary").press("Enter");
+    await expect(current.locator("details > p")).toHaveText(destination.detail);
+    await expect(current.locator("details > p")).toBeVisible();
+    await expect(guide.locator("#best-time article")).toHaveCount(4);
+
+    const booking = page.locator('[data-section="plan-your-trip"]').getByRole("link", { name: /Plan your/ });
+    const inquiry = new URL((await booking.getAttribute("href")) ?? "", page.url());
+    expect(inquiry.pathname).toBe("/inquiry");
+    expect(inquiry.searchParams.get("parks")).toBe(destination.name);
+
+    if (destination.slug === "zanzibar") {
+      await expect(page.getByRole("heading", { name: "Safaris from Zanzibar" })).toBeVisible();
+      expect(inquiry.searchParams.get("type")).toBe("Beach holiday");
+    }
+  }
 });
 
 test("the river-crossing price and navigation lead into the correct itinerary", async ({ page }) => {

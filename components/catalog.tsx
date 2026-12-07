@@ -21,11 +21,15 @@ import Image from "next/image";
 export function DestinationTile({
   destination: d,
   image,
+  sizes,
+  title,
   featured: feature = false,
   home = false,
 }: {
   destination: Destination;
   image?: string;
+  sizes?: string;
+  title?: string;
   featured?: boolean;
   home?: boolean;
 }) {
@@ -39,9 +43,9 @@ export function DestinationTile({
         src={image || destinationImage(d)}
         alt=""
         sizes={
-          feature
+          sizes ?? (feature
             ? "(max-width: 660px) 100vw, 50vw"
-            : "(max-width: 660px) 100vw, 34vw"
+            : "(max-width: 660px) 100vw, 34vw")
         }
       />
       <div className="tile-top">
@@ -57,7 +61,7 @@ export function DestinationTile({
             <span><Icon node="18:212" name="travel-car" size={13} /> ~7h drive or 1h flight from Arusha</span>
           </div>
         )}
-        <h3>{home ? d.short : d.name}</h3>
+        <h3>{title ?? (home ? d.short : d.name)}</h3>
         <p>{d.description}</p>
       </div>
     </Link>
@@ -70,6 +74,13 @@ const homeParks = [
   [6, "imgDestinationZanzibar"],
   [8, "imgDestinationNyerereMikumi"],
 ] as const;
+
+const directoryTileSizes = {
+  featured: "(max-width: 900px) 90vw, (max-width: 1440px) 59vw, 840px",
+  standard: "(max-width: 660px) 90vw, (max-width: 900px) 44vw, (max-width: 1440px) 30vw, 420px",
+  paired: "(max-width: 660px) 90vw, (max-width: 1440px) 44vw, 630px",
+};
+
 export function DestinationGrid({ home = false }: { home?: boolean }) {
   const [filter, setFilter] = useState("All");
   const list = (
@@ -85,8 +96,30 @@ export function DestinationGrid({ home = false }: { home?: boolean }) {
               : destinations[i],
           image: asset("18:212", name),
         }))
-      : destinations.map((destination) => ({ destination, image: undefined }))
+      : destinations.map((destination) => ({
+          destination,
+          image:
+            destination.slug === "ngorongoro"
+              ? asset("96:1025", "imgHeroImage")
+              : undefined,
+        }))
   ).filter(({ destination: d }) => filter === "All" || filter === d.circuit);
+  const showBento = !home && filter === "All";
+  const renderTile = (
+    { destination, image }: (typeof list)[number],
+    size: keyof typeof directoryTileSizes = "standard",
+  ) => (
+    <DestinationTile
+      key={destination.slug}
+      destination={destination}
+      image={image}
+      sizes={home ? undefined : directoryTileSizes[size]}
+      home={home}
+      title={!home && destination.slug === "zanzibar" ? destination.short : undefined}
+      featured={size === "featured"}
+    />
+  );
+
   return (
     <section
       className={
@@ -107,7 +140,7 @@ export function DestinationGrid({ home = false }: { home?: boolean }) {
               <h2>Where we’ll take you</h2>
             </div>
           )}
-          <div className="filters" aria-label="Filter destinations">
+          <div className="filters" role="group" aria-label="Filter destinations">
             {["All", ...circuits].map((c) => (
               <button
                 type="button"
@@ -121,7 +154,7 @@ export function DestinationGrid({ home = false }: { home?: boolean }) {
             ))}
           </div>
           {!home && (
-            <p role="status" className="muted">
+            <p role="status" className="destination-count">
               {list.length} {list.length === 1 ? "destination" : "destinations"}
             </p>
           )}
@@ -129,22 +162,35 @@ export function DestinationGrid({ home = false }: { home?: boolean }) {
         <div
           data-section={home ? undefined : "destination-grid"}
           className={
-            filter === "All"
-              ? home
+            showBento
+              ? "destination-bento"
+              : home && filter === "All"
                 ? "bento home-bento"
-                : "bento destination-bento"
-              : "cards-three"
+                : "cards-three"
           }
         >
-          {list.map(({ destination, image }, i) => (
-            <DestinationTile
-              key={destination.slug}
-              destination={destination}
-              image={image}
-              home={home}
-              featured={filter === "All" && i === 0}
-            />
-          ))}
+          {showBento ? (
+            <>
+              <div className="destination-row destination-row-featured">
+                {list.slice(0, 2).map((item, index) =>
+                  renderTile(item, index === 0 ? "featured" : "standard"),
+                )}
+              </div>
+              <div className="destination-row">
+                {list.slice(2, 5).map((item) => renderTile(item))}
+              </div>
+              <div className="destination-row destination-row-featured">
+                {list.slice(5, 7).map((item, index) =>
+                  renderTile(item, index === 0 ? "featured" : "standard"),
+                )}
+              </div>
+              <div className="destination-row destination-row-paired">
+                {list.slice(7).map((item) => renderTile(item, "paired"))}
+              </div>
+            </>
+          ) : list.map((item, index) =>
+            renderTile(item, home && filter === "All" && index === 0 ? "featured" : "standard"),
+          )}
         </div>
         {home && (
           <div className="inline-promo">
@@ -542,70 +588,30 @@ export function Catalog({
   );
 }
 
-const reviewImages = [
-  "imgGuestPhoto3",
-  "imgGuestPhoto4",
-  "imgGuestPhoto",
-  "imgGuestPhoto5",
-  "imgGuestPhoto1",
-];
 export function ReviewList({
   limit,
-  node = "95:1160",
+  node,
 }: {
-  limit?: number;
-  node?: string;
+  limit: number;
+  node: string;
 }) {
-  const [filter, setFilter] = useState("All reviews");
-  const [shown, setShown] = useState(limit ?? 4);
-  const filtered = stories.filter(
-    (s) => filter === "All reviews" || s.type === filter,
-  );
   return (
     <section className="section review-list" data-section="reviews">
       <div className="wrap">
-        {limit ? (
-          <div className="section-heading">
-            <Eyebrow>Guest stories</Eyebrow>
-            <h2>What our customers say</h2>
-            <p>
-              Read how travellers experienced safaris and treks with AAA Express
-              Adventure.
-            </p>
-          </div>
-        ) : (
-          <div className="filters" data-section="review-filters">
-            {["All reviews", "Wildlife safari", "Kilimanjaro", "Cultural"].map(
-              (f) => (
-                <button
-                  type="button"
-                  className="pill-button"
-                  key={f}
-                  aria-pressed={f === filter}
-                  onClick={() => {
-                    setFilter(f);
-                    setShown(4);
-                  }}
-                >
-                  {f}
-                </button>
-              ),
-            )}
-          </div>
-        )}
-        <div
-          className={limit ? "cards-four" : "review-grid"}
-          data-section={limit ? undefined : "review-grid"}
-        >
-          {filtered.slice(0, shown).map((s, i) => (
+        <div className="section-heading">
+          <Eyebrow>Guest stories</Eyebrow>
+          <h2>What our customers say</h2>
+          <p>
+            Read how travellers experienced safaris and treks with AAA Express
+            Adventure.
+          </p>
+        </div>
+        <div className="cards-four">
+          {stories.slice(0, limit).map((s, i) => (
             <article key={s.title} className="review-card">
               <div className="review-photo">
                 <Photo
-                  src={
-                    node === "78:335"
-                      ? asset(node, "imgGuestPhoto" + (i || ""))
-                      : asset(node, reviewImages[stories.indexOf(s)])
-                  }
+                  src={asset(node, "imgGuestPhoto" + (i || ""))}
                   alt="From the Tanzania photo gallery"
                   sizes="(max-width: 660px) 100vw, 32vw"
                 />
@@ -622,17 +628,6 @@ export function ReviewList({
             </article>
           ))}
         </div>
-        {!limit && shown < filtered.length && (
-          <div className="center rail-cta" data-section="review-more">
-            <button
-              type="button"
-              className="action secondary"
-              onClick={() => setShown(shown + 4)}
-            >
-              Load more reviews <Arrow />
-            </button>
-          </div>
-        )}
       </div>
     </section>
   );

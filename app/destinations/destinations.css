@@ -1,0 +1,139 @@
+.section.destination-list {
+  padding: 0 0 clamp(56px, 6.67vw, 96px);
+}
+
+.destination-list .catalog-heading {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin: 0;
+  padding: clamp(28px, 3.89vw, 56px) 0 clamp(22px, 2.23vw, 32px);
+}
+
+.destination-list .pill-button {
+  min-height: 0;
+  padding: 10px 16px;
+  border: 0;
+  background: var(--cream);
+  font-weight: 500;
+}
+
+.destination-list .pill-button[aria-pressed="true"] {
+  color: var(--white);
+  background: var(--forest);
+}
+
+.destination-count {
+  font-family: Fraunces, Georgia, serif;
+  font-size: clamp(19px, 1.67vw, 24px);
+  font-weight: 600;
+  font-variation-settings: "SOFT" 0, "WONK" 1;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.destination-bento,
+.destination-row,
+.destination-list .cards-three {
+  display: grid;
+  gap: 20px;
+}
+
+.destination-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.destination-row-featured {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.destination-row-paired {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.destination-list .tile {
+  min-height: 360px;
+  padding: 20px 20px 24px;
+}
+
+.destination-row-featured .tile {
+  min-height: 440px;
+}
+
+.destination-list .tile::after {
+  background: linear-gradient(180deg, transparent 35%, rgb(20 26 20 / 60%));
+}
+
+.destination-list .tile .pill {
+  padding: 7px 12px;
+  font-weight: 500;
+}
+
+.destination-list .tile .pill::before {
+  background: url("/figma/9-677/eyebrow-dot.svg") center no-repeat;
+}
+
+.destination-list .tile .circle {
+  border: 0;
+}
+
+.destination-list .tile > :last-child {
+  margin-inline: 4px;
+}
+
+.destination-list .tile h3 {
+  margin-bottom: 6px;
+  font-size: clamp(25px, 2.5vw, 32px);
+  line-height: 1.35;
+}
+
+.destination-list .tile p {
+  line-height: 1.5;
+}
+
+@media (hover: hover) {
+  .destination-list .pill-button[aria-pressed="false"]:hover {
+    color: var(--forest);
+    background: var(--sand);
+  }
+}
+
+@media (min-width: 1021px) {
+  .page-hero[data-hero="96-1025"] .page-hero-copy {
+    justify-content: flex-start;
+    padding-block: clamp(20px, 2.02vw, 29px) 28px;
+  }
+}
+
+@media (max-width: 900px) {
+  .destination-bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .destination-row {
+    display: contents;
+  }
+
+  .destination-list .tile {
+    min-height: clamp(265px, 36vw, 340px);
+  }
+
+  .destination-bento .tile-feature {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 660px) {
+  .destination-list .pill-button {
+    min-height: 44px;
+    padding-inline: 13px;
+  }
+
+  .destination-bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .planning-promo[data-promo="96-1239"] .promo-split > img {
+    opacity: 1;
+  }
+}

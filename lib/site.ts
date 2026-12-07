@@ -35,8 +35,19 @@ export const circuits = [
   "Beach & islands",
 ] as const;
 type Circuit = (typeof circuits)[number];
+export type DestinationSlug =
+  | "serengeti"
+  | "ngorongoro"
+  | "tarangire"
+  | "lake-manyara"
+  | "arusha-national-park"
+  | "kilimanjaro"
+  | "zanzibar"
+  | "mikumi"
+  | "nyerere";
+
 export type Destination = {
-  slug: string;
+  slug: DestinationSlug;
   name: string;
   short: string;
   circuit: Circuit;
@@ -431,12 +442,17 @@ export const guides = [
     image: "imgPhotoEmilyBaridi",
     role: "Driver guide",
     detail: "English · Italian · Spanish",
+    experience: "Almost 10 years",
+    credential: ["languages", "EN · IT · ES"],
   },
   {
     name: "Joseph Igombe",
     image: "imgPhotoJosephIgombe",
     role: "Kilimanjaro mountain guide",
     detail: "Summit treks",
+    directoryRole: "Mountain & safari guide",
+    experience: "12+ years",
+    credential: ["summits", "100+ summits"],
   },
   {
     name: "Gabriel Mreama",
@@ -444,6 +460,8 @@ export const guides = [
     embeddedCaption: true,
     role: "Driver guide",
     detail: "English",
+    experience: "Almost 7 years",
+    credential: ["languages", "English"],
   },
   {
     name: "Luther",
@@ -451,6 +469,8 @@ export const guides = [
     embeddedCaption: true,
     role: "Driver guide",
     detail: "Tanzania safaris",
+    experience: "Almost 10 years",
+    credential: ["languages", "EN · IT · ES"],
   },
 ];
 export const planningFaq = [

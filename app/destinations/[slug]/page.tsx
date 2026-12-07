@@ -1,15 +1,14 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import "./serengeti.css";
-import { SerengetiGuide, SerengetiPromo } from "@/components/serengeti-guide";
+import "./destination-guide.css";
+import { DestinationGuide } from "@/components/destination-guide";
+import { destinationProfiles } from "@/lib/destination-guides";
 import { serengetiFaq } from "@/lib/serengeti-guide";
-import { DestinationTile } from "@/components/catalog";
 import { Hero, SiteMain } from "@/components/shell";
 import {
   Action,
   Eyebrow,
   Faq,
-  Photo,
   Promo,
   TripCard,
 } from "@/components/ui";
@@ -34,7 +33,7 @@ export async function generateMetadata({ params }: Props) {
   return d
     ? seo(
         d.name +
-          (slug === "kilimanjaro" ? " Travel Guide" : " Safari & Travel Guide"),
+          (slug === "kilimanjaro" || slug === "zanzibar" ? " Travel Guide" : " Safari & Travel Guide"),
         d.description + " " + d.detail.split(". ")[0] + ".",
         "/destinations/" + slug,
         destinationImage(d),
@@ -46,16 +45,23 @@ export default async function DestinationPage({ params }: Props) {
   const d = destinations.find((x) => x.slug === slug);
   if (!d) notFound();
   const serengeti = slug === "serengeti";
+  const profile = d.slug === "serengeti" ? undefined : destinationProfiles[d.slug];
+  const trek = slug === "kilimanjaro";
+  const beach = slug === "zanzibar";
+  const tripType = trek ? "trek" : beach ? "stay" : "safari";
+  const tourHeading = beach
+    ? "Safaris from Zanzibar"
+    : `${d.name} ${trek ? "treks" : slug === "arusha-national-park" ? "tours" : "safari tours"}`;
   const path = "/destinations/" + d.slug;
   const href =
     "/inquiry?parks=" +
     encodeURIComponent(d.name) +
-    (slug === "kilimanjaro" ? "&type=Kilimanjaro%20trek" : "");
+    (trek ? "&type=Kilimanjaro%20trek" : beach ? "&type=Beach%20holiday" : "");
   const { trips: publicTrips, bySlug } = await getTripContent();
   const publishedRiverTrip = bySlug.get(riverTrip.slug);
   const related = serengeti
     ? [trips[0], trips[3], trips[4]]
-    : publicTrips.filter((t) => t.parks.includes(slug)).slice(0, 3);
+    : publicTrips.filter((t) => t.parks.includes(slug) && (!trek || t.type === "Kilimanjaro")).slice(0, 3);
   return (
     <SiteMain>
       <BreadcrumbSchema
@@ -77,8 +83,8 @@ export default async function DestinationPage({ params }: Props) {
       <Hero
         node="97:1138"
         image={serengeti ? undefined : destinationImage(d)}
-        title={serengeti ? "Serengeti" : d.name}
-        emphasis={serengeti ? "National Park Safari." : undefined}
+        title={profile?.hero[0] ?? "Serengeti"}
+        emphasis={profile?.hero[1] ?? "National Park Safari."}
         description={serengeti
           ? "Experience one of Tanzania’s most iconic wildlife destinations, where vast savannas, abundant wildlife and dramatic landscapes create an unforgettable African adventure."
           : d.description}
@@ -88,54 +94,26 @@ export default async function DestinationPage({ params }: Props) {
         eyebrow={d.circuit + " · Tanzania"}
       >
         <div className="actions">
-          <Action href={href}>{serengeti ? "Let’s plan your safari" : "Plan a trip"}</Action>
+          <Action href={href}>Let’s plan your {tripType}</Action>
           <Action href="#trips-here" variant="secondary">
             View trips
           </Action>
         </div>
       </Hero>
-      {serengeti ? (
-        <SerengetiGuide inquiryHref={href} />
-      ) : (
-        <>
-          <section className="wrap destination-facts cards-four" aria-label="Destination facts" data-section="destination-facts">
-            {[["Region", d.circuit], ...d.tags.map((tag) => ["Explore", tag])].map(([label, value]) => (
-              <div className="fact-card" key={value}>
-                <span>{label}</span>
-                <strong>{value}</strong>
-              </div>
-            ))}
-          </section>
-          <section className="section" data-section="overview">
-            <div className="wrap split">
-              <div className="copy">
-                <Eyebrow>{d.circuit}</Eyebrow>
-                <h2>Explore {d.short}</h2>
-                <p>{d.detail}</p>
-                <Action href={href} variant="secondary">Ask our Arusha team</Action>
-              </div>
-              <div className="photo-box">
-                <Photo src={destinationImage(d)} alt={d.name} />
-              </div>
-            </div>
-          </section>
-        </>
-      )}
+      <DestinationGuide destination={d} profile={profile} inquiryHref={href} />
       <section
-        className={serengeti ? "section serengeti-trips" : "section"}
+        className="section destination-trips"
         id="trips-here"
         data-section="trips-here"
       >
         <div className="wrap">
           <div className="catalog-heading">
             <div className="stack">
-              <Eyebrow>
-                {serengeti ? "Trips that visit the Serengeti" : "Plan your trip"}
-              </Eyebrow>
-              <h2>{serengeti ? "Serengeti National Park safari tours" : "Explore it with us"}</h2>
+              <Eyebrow>{serengeti ? "Trips that visit the Serengeti" : beach ? "Trips from the island" : "Trips that visit this destination"}</Eyebrow>
+              <h2>{tourHeading}</h2>
             </div>
-            <Action href="/safaris" variant="secondary">
-              View all safaris
+            <Action href={trek ? "/kilimanjaro" : "/safaris"} variant="secondary">
+              {trek ? "View all treks" : "View all safaris"}
             </Action>
           </div>
           {related.length > 0 ? (
@@ -144,6 +122,7 @@ export default async function DestinationPage({ params }: Props) {
                 <TripCard
                   key={t.slug}
                   trip={t}
+                  featured
                   photo={
                     serengeti
                       ? asset("97:1410", "imgPhotoTour" + (i || ""))
@@ -153,7 +132,7 @@ export default async function DestinationPage({ params }: Props) {
               ))}
             </div>
           ) : (
-            <div className="inline-promo">
+            <div className="inline-promo destination-custom-trip">
               <p>
                 Tell us your dates and travel style and we’ll suggest a route
                 that includes {d.short}.
@@ -170,35 +149,20 @@ export default async function DestinationPage({ params }: Props) {
           )}
         </div>
       </section>
-      {!serengeti && (
-        <section className="section tone" data-section="related-destinations">
-          <div className="wrap">
-            <div className="section-heading">
-              <Eyebrow>Explore more</Eyebrow>
-              <h2>Elsewhere in Tanzania</h2>
-            </div>
-            <div className="cards-three">
-              {destinations
-                .filter((x) => x.slug !== slug)
-                .slice(0, 3)
-                .map((dest) => (
-                  <DestinationTile key={dest.slug} destination={dest} />
-                ))}
-            </div>
-          </div>
-        </section>
-      )}
-      {serengeti ? (
-        <>
-          <Faq items={serengetiFaq} eyebrow="FAQ" compact />
-          <SerengetiPromo href={href} />
-        </>
-      ) : (
-        <>
-          <Faq items={planningFaq} title="Trip planning questions" />
-          <Promo node="97:1585" title="Your Tanzania story" emphasis="starts here." href={href} />
-        </>
-      )}
+      <Faq items={profile ? [...profile.faq, planningFaq[1]] : serengetiFaq} eyebrow="FAQ" compact />
+      <Promo
+        node="97:1585"
+        image={profile?.feature.photo.src}
+        title="Ready to experience"
+        emphasis={serengeti ? "the Serengeti?" : `${d.short}?`}
+        text={serengeti
+          ? "Tell AAA Express Adventure your travel dates, number of travellers and the type of safari you want, and we’ll help you plan a Serengeti safari around your Tanzania trip."
+          : `Tell our Arusha team your travel dates, group size and what you want to see. We’ll help you plan your ${tripType} and connect it with the rest of your Tanzania itinerary.`}
+        layout="planning"
+        href={href}
+        primaryLabel={`Plan your ${d.short} ${tripType}`}
+        reviewsLabel="155+ reviews"
+      />
     </SiteMain>
   );
 }

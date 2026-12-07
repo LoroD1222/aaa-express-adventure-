@@ -289,19 +289,25 @@ export function Faq({
 }
 export function Promo({
   node,
+  image,
   title = "Karibu",
   emphasis = "Tanzania.",
   text = "Tell us your dates, group and budget. Our Arusha team will put together a free quote.",
   href = "/inquiry",
   layout,
+  primaryLabel,
+  reviewsLabel = "Traveller reviews",
   children,
 }: {
   node: string;
+  image?: string;
   title?: string;
   emphasis?: string;
   text?: string;
   href?: string;
   layout?: "planning";
+  primaryLabel?: string;
+  reviewsLabel?: string;
   children?: ReactNode;
 }) {
   const home = node === "23:328";
@@ -314,7 +320,7 @@ export function Promo({
     >
       <div className={home ? "promo promo-home" : "promo promo-split"}>
         <Photo
-          src={asset(
+          src={image ?? asset(
             node,
             node === "23:328" ? "imgCtaSceneMatchesHero" : "imgPhoto",
           )}
@@ -337,7 +343,7 @@ export function Promo({
           <p>{text}</p>
           <div className="actions">
             <Action href={href}>
-              {home ? "Get free quote" : planning ? "Start planning" : "Plan my trip"}
+              {primaryLabel ?? (home ? "Get free quote" : planning ? "Start planning" : "Plan my trip")}
             </Action>
             {home || planning ? (
               <Link
@@ -361,7 +367,7 @@ export function Promo({
           {planning && (
             <div className="safari-promo-trust">
               <Link prefetch={false} href={tripadvisor}>
-                <Image src={tripadvisorLogo} alt="" width={18} height={18} /> Traveller reviews
+                <Image src={tripadvisorLogo} alt="" width={18} height={18} /> {reviewsLabel}
               </Link>
               <Link prefetch={false} href={tato}>
                 <Image src={asset("77:484", "member", "svg")} alt="" width={14} height={14} unoptimized /> TATO member

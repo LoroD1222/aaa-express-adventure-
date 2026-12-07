@@ -1,0 +1,972 @@
+.destination-guide {
+  --guide-padding: clamp(48px, 6.667vw, 96px);
+  --guide-gap: clamp(18px, 2.78vw, 40px);
+}
+.destination-guide-section {
+  padding-block: var(--guide-padding);
+  scroll-margin-top: 24px;
+}
+.destination-guide-tone {
+  background: var(--cream);
+}
+.destination-guide-copy,
+.destination-guide-section-heading > div {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 20px;
+}
+.destination-guide h2,
+.faq-compact h2 {
+  font-size: clamp(33px, 3.333vw, 48px);
+}
+.destination-guide p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.destination-guide-copy p {
+  max-width: 62ch;
+}
+.destination-guide-section-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(0, 560px);
+  gap: var(--guide-gap) clamp(36px, 5vw, 64px);
+  align-items: end;
+  margin-bottom: var(--guide-gap);
+}
+.destination-guide-section-heading p {
+  max-width: 56ch;
+}
+.destination-guide-section-heading h2 {
+  white-space: pre-line;
+}
+.destination-guide .eyebrow,
+.faq-compact .eyebrow {
+  margin: 0;
+}
+.destination-guide-fact-section {
+  padding-top: clamp(24px, 2.778vw, 40px);
+}
+.destination-guide-fact-section h2 {
+  font: 600 17px/1.3 Inter, Arial, sans-serif;
+  margin-bottom: 16px;
+}
+.destination-guide-fact-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+  margin: 0;
+}
+.destination-guide-fact-grid > div {
+  position: relative;
+  min-height: 76px;
+  padding: 16px 18px 16px 74px;
+  border-radius: 20px;
+  background: var(--cream);
+}
+.destination-guide-fact-grid dt img {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.destination-guide :is(.destination-guide-feature, .destination-guide-photo-note) img {
+  flex: none;
+}
+.destination-guide-fact-grid dt {
+  font-size: 12px;
+  line-height: 1.42;
+  color: var(--muted);
+}
+.destination-guide-fact-grid dd {
+  margin: 2px 0 0;
+  line-height: 1.3;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.destination-guide-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(0, 600px);
+  column-gap: clamp(30px, 5vw, 72px);
+  row-gap: var(--guide-gap);
+}
+.destination-guide-intro {
+  padding-block: clamp(48px, 5.556vw, 80px) 48px;
+}
+.destination-guide-overview-copy {
+  gap: 24px;
+}
+.destination-guide-overview-copy h2 {
+  font-size: clamp(35px, 3.61vw, 52px);
+}
+.destination-guide-photo-pair {
+  position: relative;
+  min-width: 0;
+  align-self: start;
+}
+.destination-guide-main-photo,
+.destination-guide-small-photo,
+.destination-guide-map,
+.destination-guide-experience-photo,
+.destination-guide-activity-photo,
+.destination-guide-season-photo,
+  .destination-guide-animals figure {
+  position: relative;
+  overflow: hidden;
+  background: var(--sand);
+}
+:is(.destination-guide-main-photo, .destination-guide-small-photo, .destination-guide-map, .destination-guide-experience-photo,
+  .destination-guide-activity-photo, .destination-guide-season-photo, .destination-guide-animals figure) > img {
+  object-fit: cover;
+}
+.destination-guide-main-photo {
+  width: 76.667%;
+  margin-left: auto;
+  aspect-ratio: 460 / 540;
+  border-radius: 28px;
+}
+.destination-guide-photo-note:hover strong {
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.destination-guide-small-photo {
+  position: absolute;
+  left: 1.33%;
+  top: 43.7%;
+  width: 40%;
+  aspect-ratio: 6 / 7;
+  border: 6px solid white;
+  border-radius: 24px;
+}
+.destination-guide-photo-note {
+  position: absolute;
+  top: 11.1%;
+  left: 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: min(100%, 290px);
+  padding: 12px;
+  background: white;
+  box-shadow: var(--shadow);
+  border-radius: 20px;
+  line-height: 1.3;
+}
+.destination-guide-photo-note small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.destination-guide-highlights,
+.destination-guide-activity-grid,
+.destination-guide-transport-grid,
+.destination-guide-season-grid,
+.destination-guide-stay-grid {
+  display: grid;
+  gap: 20px;
+}
+.destination-guide-highlights,
+.destination-guide-activity-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.destination-guide-highlights {
+  padding-block: 24px;
+  align-items: start;
+}
+.destination-guide-feature,
+.destination-guide-activity-grid article,
+.destination-guide-stay {
+  background: var(--cream);
+  border-radius: 24px;
+}
+.destination-guide-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: clamp(16px, 1.667vw, 24px);
+}
+.destination-guide h3 {
+  font-size: clamp(21px, 1.667vw, 24px);
+  line-height: 1.25;
+}
+.destination-guide-feature p,
+.destination-guide-activity-body p {
+  margin-top: 6px;
+}
+.destination-guide-location .destination-guide-pair {
+  grid-template-columns: repeat(2, minmax(0, 560px));
+  gap: var(--guide-gap) clamp(32px, 4.444vw, 64px);
+  align-items: center;
+  justify-content: space-between;
+}
+.destination-guide-location .destination-guide-copy > p {
+  max-width: none;
+}
+.destination-guide-location .destination-guide-copy > p:first-of-type {
+  font-size: 18px;
+  line-height: 1.55;
+}
+.destination-guide-map,
+.destination-guide-experience-photo {
+  aspect-ratio: 1;
+  border-radius: 28px;
+}
+.destination-guide-map {
+  border-radius: 32px;
+}
+.destination-guide-map > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.destination-guide-map-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: calc(100% * 760 / 560);
+}
+.destination-guide-map-art > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.destination-guide-map-country {
+  position: absolute;
+  top: 42%;
+  left: 54%;
+  color: var(--muted);
+  font-size: clamp(9px, 1.2vw, 13px);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.destination-guide-map-pin {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transform: translate(calc(-100% + var(--destination-pin-size) / 2), -50%);
+  color: var(--white);
+  --destination-pin-size: clamp(24px, 2.2vw, 30px);
+}
+.destination-guide-map-pin > span {
+  padding: 5px 10px;
+  border-radius: var(--pill);
+  background: var(--forest);
+  box-shadow: var(--shadow);
+  font-size: clamp(10px, 1.05vw, 13px);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.destination-guide-map-pin i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--destination-pin-size);
+  height: var(--destination-pin-size);
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  background: var(--forest);
+}
+.destination-guide-circuit {
+  display: grid;
+  gap: 14px;
+  background: var(--cream);
+  border-radius: 20px;
+  padding: 20px;
+  width: 100%;
+}
+.destination-guide .destination-guide-circuit h3 {
+  font: 500 15px/1.3 Inter, Arial, sans-serif;
+}
+.destination-guide-circuit ol,
+.destination-guide-stay-grid ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  list-style: none;
+  gap: 8px;
+  padding: 0;
+}
+.destination-guide-circuit li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.destination-guide-circuit li + li::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: url("/figma/serengeti-guide/circuit-arrow.svg") no-repeat center;
+}
+.destination-guide-circuit li > *,
+.destination-guide-stay li {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: var(--pill);
+  background: white;
+}
+.destination-guide-circuit li > * {
+  padding-block: 8px;
+  line-height: 1.3;
+}
+.destination-guide-circuit a:hover {
+  background: var(--sand);
+  color: var(--forest);
+}
+.destination-guide-circuit [aria-current] {
+  background: var(--forest);
+  color: white;
+}
+.destination-guide-wildlife {
+  padding-top: 0;
+  padding-bottom: clamp(32px, 3.333vw, 48px);
+}
+.destination-guide :is(.destination-guide-location, .destination-guide-wildlife, #best-time) h2 {
+  letter-spacing: -0.02em;
+}
+.destination-guide-animals {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: var(--guide-gap);
+}
+.destination-guide-animals figure {
+  aspect-ratio: 200 / 260;
+  border-radius: 20px;
+}
+.destination-guide:not([data-destination="serengeti"]) .destination-guide-animals {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.destination-guide:not([data-destination="serengeti"]) .destination-guide-animals figure {
+  aspect-ratio: 4 / 3;
+}
+.destination-guide :is(.destination-guide-animals, .destination-guide-activity-grid):has(> :nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.destination-guide-animals figure::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 50%, rgb(10 18 13 / 70%));
+  pointer-events: none;
+}
+.destination-guide-animals figcaption {
+  position: absolute;
+  z-index: 1;
+  inset: auto clamp(12px, 1.25vw, 18px) clamp(12px, 1.25vw, 18px);
+  color: white;
+  font: 600 clamp(17px, 1.667vw, 24px)/1.25 Fraunces, Georgia, serif;
+  font-variation-settings: "SOFT" 0, "WONK" 1;
+  letter-spacing: -0.01em;
+}
+.destination-guide-experience .destination-guide-pair {
+  grid-template-columns: minmax(0, 560px) minmax(0, 656px);
+  gap: var(--guide-gap) clamp(30px, 4.444vw, 64px);
+  align-items: center;
+}
+.destination-guide-disclosure summary {
+  width: fit-content;
+  max-width: 100%;
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 17px;
+  min-height: 44px;
+  border-radius: var(--pill);
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--forest);
+  font-size: 13px;
+  font-weight: 600;
+}
+.destination-guide-disclosure summary:hover {
+  border-color: var(--forest);
+  background: var(--sand);
+}
+.destination-guide-disclosure summary span {
+  font-size: 17px;
+}
+.destination-guide-disclosure[open] summary span {
+  transform: rotate(45deg);
+}
+.destination-guide-disclosure dl,
+.destination-guide-disclosure > p {
+  margin: 16px 0;
+}
+.destination-guide-disclosure dl {
+  display: grid;
+  gap: 12px;
+}
+.destination-guide-disclosure dt {
+  font-weight: 600;
+}
+.destination-guide-disclosure dd {
+  margin: 0;
+}
+.destination-guide-disclosure a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.destination-guide-activities {
+  padding-bottom: 48px;
+}
+.destination-guide-activity-grid article,
+.destination-guide-season-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+.destination-guide-activity-photo {
+  aspect-ratio: 413 / 220;
+}
+.destination-guide-activity-body {
+  padding: clamp(18px, 1.667vw, 24px);
+}
+.destination-guide-activity-body img {
+  display: block;
+  margin-bottom: 12px;
+}
+.destination-guide-transport {
+  padding-block: 48px;
+}
+.destination-guide-transport .destination-guide-section-heading {
+  margin-bottom: min(var(--guide-gap), 32px);
+}
+.destination-guide-transport-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.destination-guide-transport .destination-guide-feature {
+  gap: 20px;
+  padding: clamp(20px, 2.083vw, 30px);
+}
+.destination-guide-transport-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.destination-guide-transport-title span {
+  color: var(--forest);
+  background: white;
+  border-radius: var(--pill);
+  font-size: 12px;
+  padding: 4px 9px;
+}
+.destination-guide-compare {
+  padding-top: 48px;
+}
+.destination-guide-compare h2 {
+  letter-spacing: -0.02em;
+}
+.destination-guide-table {
+  margin-top: 32px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  overflow: hidden;
+}
+.destination-guide-table table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+.destination-guide-table :is(th, td) {
+  padding: 18px clamp(12px, 2vw, 28px);
+  overflow-wrap: anywhere;
+}
+.destination-guide-table thead {
+  background: var(--forest);
+  color: white;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.destination-guide-table thead th {
+  font-weight: 500;
+}
+.destination-guide-table th:first-child {
+  width: 25%;
+}
+.destination-guide-table tbody th {
+  vertical-align: top;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.destination-guide-table-park {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.destination-guide-table-park img {
+  flex: none;
+}
+.destination-guide-table-park svg {
+  flex: none;
+  color: var(--forest);
+}
+.destination-guide-table tbody td {
+  color: var(--muted);
+}
+.destination-guide-table tr[data-current] {
+  background: var(--cream);
+}
+.destination-guide-table tr[data-current] td {
+  color: var(--ink);
+}
+.destination-guide-table tbody tr + tr {
+  border-top: 1px solid var(--border);
+}
+.destination-guide-table td:has(details) {
+  padding-block: 0;
+}
+.destination-guide-table summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 59px;
+  padding-block: 12px;
+  line-height: 1.5;
+  cursor: pointer;
+  list-style: none;
+}
+.destination-guide-table summary::-webkit-details-marker {
+  display: none;
+}
+.destination-guide-table summary:focus-visible {
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.destination-guide-table tr:has(details[open]) {
+  background: var(--cream);
+}
+.destination-guide-table .destination-guide-compared-park-detail {
+  max-width: 64ch;
+  padding-bottom: 18px;
+}
+.destination-guide-compare-toggle {
+  display: grid;
+  flex: 0 0 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--forest);
+  font-weight: 600;
+}
+.destination-guide-compare-toggle::before {
+  content: "+";
+}
+.destination-guide-table details[open] .destination-guide-compare-toggle {
+  color: var(--white);
+  background: var(--forest);
+}
+.destination-guide-table details[open] .destination-guide-compare-toggle::before {
+  content: "−";
+}
+@media (hover: hover) {
+  .destination-guide-table a:hover,
+  .destination-guide-table summary:hover {
+    color: var(--forest);
+  }
+  .destination-guide-table summary:hover .destination-guide-compare-toggle {
+    color: var(--white);
+    background: var(--forest);
+  }
+}
+#best-time .destination-guide-section-heading > p {
+  max-width: 520px;
+  font-size: 18px;
+  line-height: 1.55;
+}
+#best-time .eyebrow {
+  background: var(--white);
+}
+.destination-guide-season-grid {
+  grid-template-columns: repeat(3, minmax(0, 291fr)) minmax(0, 347fr);
+  align-items: start;
+}
+.destination-guide-season-card {
+  border-radius: 24px;
+  overflow: hidden;
+  background: white;
+}
+.destination-guide-season-card[data-popular] {
+  box-shadow: 0 14px 32px rgb(23 33 26 / 10%);
+}
+.destination-guide-season-card > div:last-child {
+  padding: 22px;
+}
+.destination-guide-season-card p {
+  margin-top: 8px;
+  line-height: 23px;
+}
+.destination-guide-season-photo {
+  aspect-ratio: 291 / 190;
+}
+.destination-guide-season-labels {
+  position: absolute;
+  inset: 14px 8px auto 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+}
+.destination-guide-season-labels span {
+  padding: 6px 12px;
+  border-radius: var(--pill);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.destination-guide-season-months {
+  border: 1px solid rgb(255 255 255 / 35%);
+  background: rgb(255 255 255 / 20%);
+  backdrop-filter: blur(10px);
+  text-shadow: 0 1px 3px rgb(22 32 26 / 70%);
+}
+.destination-guide:not([data-destination="serengeti"]) .destination-guide-season-months {
+  background: rgb(22 32 26 / 55%);
+}
+.destination-guide-season-popular {
+  background: var(--forest);
+}
+.destination-guide-best-season {
+  display: flex;
+  align-self: stretch;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 28px;
+  border-radius: 24px;
+  background: var(--forest);
+  color: white;
+}
+.destination-guide-best-season small {
+  color: rgb(255 255 255 / 70%);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.destination-guide .destination-guide-best-season h3 {
+  font-size: clamp(22px, 2vw, 28px);
+}
+.destination-guide-best-season p {
+  color: rgb(255 255 255 / 78%);
+}
+.destination-guide-best-season a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  margin-bottom: -8px;
+  padding-block: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.destination-guide-best-season .arrow[data-diagonal] {
+  --arrow-art: url("/figma/serengeti-guide/season-arrow.svg");
+  width: 14px;
+  height: 14px;
+}
+.destination-guide-best-season a:focus-visible {
+  outline-color: var(--white);
+}
+.destination-guide-best-season a:hover {
+  color: var(--sand);
+}
+.destination-guide-stay-grid {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+.destination-guide-stay-grid article {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 15px;
+  padding: clamp(24px, 2.5vw, 36px);
+  border-radius: 28px;
+}
+.destination-guide-stay-grid h2 {
+  font-size: clamp(28px, 2.5vw, 36px);
+}
+.destination-guide-stay p {
+  max-width: 68ch;
+}
+.destination-guide-stay li {
+  font-size: 13px;
+  font-weight: 600;
+}
+.destination-guide-packing {
+  border: 1px solid var(--border);
+}
+.destination-guide-packing ul {
+  display: grid;
+  row-gap: 10px;
+}
+.destination-guide-packing li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.destination-guide-packing li span {
+  width: 23px;
+  flex: 0 0 23px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: white;
+  background: var(--forest);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+}
+.faq-compact {
+  padding-block: clamp(48px, 6.667vw, 96px) clamp(48px, 5vw, 72px);
+}
+.faq-compact .faq-layout {
+  grid-template-columns: minmax(0, 380fr) minmax(0, 828fr);
+  gap: clamp(24px, 5vw, 72px);
+}
+.faq-compact .faq-list {
+  gap: 10px;
+}
+.faq-compact .faq-list details {
+  background: var(--cream);
+  border-color: transparent;
+  border-radius: 18px;
+}
+.faq-compact .faq-list summary {
+  min-height: 70px;
+}
+.faq-compact .faq-list summary:hover {
+  background: var(--sand);
+}
+.faq-compact .faq-list summary:focus-visible {
+  outline-offset: -4px;
+}
+.faq-compact .faq-list summary span {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: white;
+  display: grid;
+  place-items: center;
+}
+.faq-compact .faq-list details[open] summary span {
+  color: white;
+  background: var(--forest);
+}
+.destination-trips .catalog-heading {
+  margin-bottom: clamp(24px, 2.78vw, 40px);
+}
+.section.destination-trips {
+  padding-top: clamp(28px, 3.33vw, 48px);
+  padding-bottom: clamp(56px, 6.67vw, 96px);
+}
+.destination-trips .destination-custom-trip {
+  margin-top: 0;
+}
+.destination-trips .catalog-heading h2 {
+  font-size: clamp(33px, 3.61vw, 52px);
+  letter-spacing: -0.02em;
+}
+.destination-trips .trip-card {
+  display: flex;
+  flex-direction: column;
+}
+.destination-trips .trip-copy {
+  flex: 1;
+  padding-block: 22px 20px;
+}
+.destination-trips .trip-copy h3 {
+  margin-top: 0;
+}
+.destination-trips .trip-meta {
+  gap: 4px 16px;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+.destination-trips .trip-days {
+  padding: 7px 12px;
+  font-weight: 500;
+}
+.destination-trips .trip-bottom {
+  margin-top: 0;
+  padding-top: 18px;
+}
+.destination-trips .trip-bottom a {
+  font-weight: 500;
+}
+.destination-trips .trip-bottom .arrow[data-diagonal] {
+  --arrow-art: url("/figma/95-1094/platform-arrow.svg");
+  width: 16px;
+  height: 16px;
+}
+.promo-wrap.planning-promo[data-promo="97-1585"] {
+  padding-bottom: 24px;
+}
+@media (min-width: 1021px) {
+  .destination-guide[data-destination="serengeti"] .destination-guide-intro {
+    min-height: 787px;
+  }
+  .destination-guide-highlights {
+    min-height: 208px;
+  }
+  .destination-guide-highlights .destination-guide-feature:last-child {
+    max-width: 100%;
+    min-height: 160px;
+  }
+  .destination-guide-highlights .destination-guide-feature:last-child h3 {
+    max-width: 14ch;
+  }
+  .destination-guide-activity-grid article {
+    min-height: 454px;
+  }
+  .destination-guide-activity-grid article:nth-child(2) {
+    min-height: 431px;
+    align-self: start;
+  }
+  .destination-guide-compare h2,
+  .faq-compact h2 {
+    font-size: 44px;
+  }
+  .destination-guide-season-photo {
+    height: clamp(155px, 13.2vw, 190px);
+    aspect-ratio: auto;
+  }
+  .destination-guide-stay-grid article {
+    min-height: 465px;
+  }
+  .destination-trips .trip-photo {
+    height: clamp(330px, 31.945vw, 460px);
+  }
+  .section.destination-trips {
+    padding-bottom: 65px;
+  }
+}
+@media (max-width: 920px) {
+  .destination-guide-fact-grid,
+  .destination-guide-season-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .destination-guide-animals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .destination-guide-feature {
+    gap: 10px;
+  }
+  .destination-guide-feature > img {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (max-width: 680px) {
+  .destination-guide-pair,
+  .destination-guide-location .destination-guide-pair,
+  .destination-guide-experience .destination-guide-pair,
+  .destination-guide-section-heading,
+  .destination-guide-highlights,
+  .destination-guide-activity-grid,
+  .destination-guide-transport-grid,
+  .destination-guide-stay-grid,
+  .faq-compact .faq-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .destination-guide-section-heading,
+  .destination-guide-copy {
+    gap: 15px;
+  }
+  .destination-guide-section-heading h2 {
+    white-space: normal;
+  }
+  .destination-guide-desktop-break {
+    display: none;
+  }
+  .destination-guide-fact-grid > div {
+    min-height: 0;
+    padding: 12px 12px 12px 50px;
+  }
+  .destination-guide-fact-grid dt img {
+    left: 12px;
+    width: 30px;
+    height: 30px;
+  }
+  .destination-guide-fact-grid dd {
+    font-size: 13px;
+  }
+  .destination-guide-photo-note {
+    width: min(84%, 270px);
+    padding: 9px;
+    font-size: 13px;
+  }
+  .destination-guide-experience .destination-guide-copy {
+    grid-row: 1;
+  }
+  .destination-guide-table th:first-child {
+    width: 39%;
+  }
+  .destination-guide-table :is(tbody th, td) {
+    font-size: 14px;
+  }
+  .destination-guide-season-card > div:last-child,
+  .destination-guide-best-season {
+    padding: 16px;
+  }
+  #best-time .destination-guide-section-heading > p {
+    font-size: 16px;
+  }
+}
+@media (max-width: 660px) {
+  .planning-promo[data-promo="97-1585"] .promo-split > img {
+    opacity: 1;
+  }
+}
+@media (max-width: 550px) {
+  .destination-guide-animals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .destination-guide-season-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .destination-guide:not([data-destination="serengeti"]) .destination-guide-animals,
+  .destination-guide .destination-guide-activity-grid:has(> :nth-child(2):last-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 360px) {
+  .destination-guide-fact-grid > div {
+    padding: 12px;
+  }
+
+  .destination-guide-fact-grid dt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .destination-guide-fact-grid dt img {
+    position: static;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    transform: none;
+  }
+
+  .destination-guide-fact-grid dd {
+    margin-top: 6px;
+  }
+}

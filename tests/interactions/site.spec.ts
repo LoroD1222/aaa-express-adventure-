@@ -178,10 +178,22 @@ test("destination filters, season selector and guest review filters", async ({
   );
   await expect(page.locator(".season-pin")).toHaveText("Mara River");
   await page.goto("/reviews");
+  await expect(page.locator(".review-card")).toHaveCount(9);
   await page.getByRole("button", { name: "Load more reviews" }).click();
-  await expect(page.locator(".review-card")).toHaveCount(5);
+  await expect(page.locator(".review-card")).toHaveCount(10);
   await page.getByRole("button", { name: "Kilimanjaro", exact: true }).click();
   await expect(page.locator(".review-card")).toHaveCount(2);
+  await expect(page.getByRole("status")).toHaveText("Showing 2 of 2 Kilimanjaro reviews");
+  await page.getByLabel("Sort reviews").selectOption("oldest");
+  await expect(page.locator(".review-card").first()).toContainText("Himalaya");
+  await page.getByRole("button", { name: "Zanzibar", exact: true }).click();
+  await expect(page.locator(".review-card")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Browse traveller reviews on Tripadvisor" })).toBeVisible();
+  await page.getByRole("button", { name: "Clear filter" }).press("Enter");
+  const allReviews = page.getByRole("button", { name: "All", exact: true });
+  await expect(allReviews).toBeFocused();
+  await expect(allReviews).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".review-card")).toHaveCount(9);
 });
 
 test("trip tabs, gallery, itinerary and FAQs work", async ({ page }) => {
