@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { asset } from "@/lib/site";
 import { Action, Eyebrow, Icon } from "./ui";
@@ -77,7 +77,7 @@ export function SeasonPlanner({ initialMonth }: { initialMonth: string }) {
   const nextYear = year + (month < initial ? 1 : 0);
   const monthQuery = `${nextYear}-${String(month + 1).padStart(2, "0")}`;
   return (
-    <section className="section" data-section="when-to-go">
+    <section className="section" id="when-to-go" data-section="when-to-go">
       <div className="wrap split season-layout">
         <div className="season-map">
           <div className="season-card">
@@ -100,6 +100,7 @@ export function SeasonPlanner({ initialMonth }: { initialMonth: string }) {
             </div>
             <div className="season-notes" role="status">
               <strong>In {monthName}</strong>
+              <span className="sr-only">Typical herd location: {plan.place}</span>
               <ul>
                 {notes.map((note, i) => (
                   <li key={note}>
@@ -113,18 +114,22 @@ export function SeasonPlanner({ initialMonth }: { initialMonth: string }) {
               Plan {[3, 7, 9].includes(month) ? "an" : "a"} {monthName} safari
             </Action>
           </div>
-          <div className="season-map-art">
-            <Image src={asset("105:1489", "season-map")} alt="" fill unoptimized />
-            <Image src={asset("105:1489", "migration-path", "svg")} alt="" fill unoptimized />
-            <div className="season-route-arrow season-route-arrow-west"><Icon node="105:1489" name="migration-arrow-west" size={14} /></div>
-            <div className="season-route-arrow season-route-arrow-east"><Icon node="105:1489" name="migration-arrow-east" size={14} /></div>
-            <span className="season-map-label season-label-mara">Mara River · Jul–Oct</span>
-            <span className="season-map-label season-label-west">Western corridor · May–Jun</span>
-            <div className="season-location" style={{ left: `${plan.x}%`, top: `${plan.y}%` }}>
-              <i aria-hidden="true" />
+          <div className="season-map-art" style={{ "--herd-x": `${plan.x}%`, "--herd-y": `${plan.y}%` } as CSSProperties}>
+            <div className="season-map-viewport" aria-hidden="true">
+              <div className="season-map-scene">
+                <Image src={asset("105:1489", "season-map")} alt="" fill unoptimized />
+                <Image src={asset("105:1489", "migration-path", "svg")} alt="" fill unoptimized />
+                <div className="season-route-arrow season-route-arrow-west"><Icon node="105:1489" name="migration-arrow-west" size={14} /></div>
+                <div className="season-route-arrow season-route-arrow-east"><Icon node="105:1489" name="migration-arrow-east" size={14} /></div>
+                <div className="season-location"><i /></div>
+              </div>
             </div>
-            <span className="season-map-label season-current" style={{ top: `calc(${plan.y}% + 18px)` }}>
-              Herds now · <span className="season-pin">{plan.place}</span>
+            <div className="season-map-regions">
+              <span className="season-map-label season-label-west">Western corridor <span>May–Jun</span></span>
+              <span className="season-map-label season-label-mara">Mara River <span>Jul–Oct</span></span>
+            </div>
+            <span className="season-map-label season-current">
+              Herds near <span className="season-pin">{plan.place}</span>
             </span>
             <div className="season-legend">
               <span><Icon node="105:1489" name="legend-path" size={22} /> Migration path</span>

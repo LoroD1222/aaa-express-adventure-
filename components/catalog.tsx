@@ -435,7 +435,7 @@ export function Catalog({
   }
   return (
     <section
-      className="catalog section"
+      className={compact ? "catalog catalog-compact section" : "catalog section"}
       data-section="trip-catalog"
       id="trip-results"
     >
@@ -487,9 +487,9 @@ export function Catalog({
               {filtered.length} {filtered.length === 1 ? "trip" : "trips"}{" "}
               <small>across Tanzania</small>
             </h2>
-            <label className={compact ? undefined : "catalog-sort"}>
-              {!compact && <Icon node="84:622" name="sort" size={16} />}
-              <span>{compact ? "Sort" : "Sort:"}</span>{" "}
+            <label className="catalog-sort">
+              <Icon node="84:622" name="sort" size={16} />
+              <span>Sort:</span>
               <select
                 aria-label="Sort"
                 value={sort}
@@ -502,7 +502,7 @@ export function Catalog({
                 <option>Shortest first</option>
                 <option>Longest first</option>
               </select>
-              {!compact && <Icon node="84:622" name="sort-chevron" size={12} />}
+              <Icon node="84:622" name="sort-chevron" size={12} />
             </label>
           </div>
         </div>

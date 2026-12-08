@@ -273,14 +273,27 @@
   padding: 18px;
 }
 
-.season-map-art {
+.season-map-art,
+.season-map-viewport,
+.season-map-scene {
   position: absolute;
   inset: 0;
+}
+
+.season-map-art {
   overflow: hidden;
 }
 
-.season-map-art > img {
+.season-map-scene > img {
   object-fit: fill;
+}
+
+.season-map-regions {
+  display: contents;
+}
+
+.season-map-regions .season-map-label > span::before {
+  content: "· ";
 }
 
 .season-route-arrow {
@@ -323,11 +336,13 @@
 
 .season-label-west {
   left: 39.7%;
-  top: 12%;
+  top: 18px;
 }
 
 .season-location {
   position: absolute;
+  left: var(--herd-x);
+  top: var(--herd-y);
 }
 
 .season-location > i,
@@ -350,6 +365,7 @@
 }
 
 .season-current {
+  top: calc(var(--herd-y) + 18px);
   right: clamp(20px, 5.4vw, 76px);
   display: flex;
   align-items: center;
@@ -505,14 +521,103 @@
     padding-inline: 6px;
   }
 
+  .season-map-regions .season-map-label {
+    left: auto;
+    right: 14px;
+    padding-inline: 9px;
+    font-size: 11px;
+  }
+
   .season-label-west {
-    left: max(304px, 39.7%);
-    top: 74px;
-    font-size: 12px;
+    top: 12px;
+  }
+
+  .season-label-mara {
+    top: 42px;
   }
 
   .season-current {
     right: 18px;
+  }
+}
+
+@media (max-width: 760px) {
+  .safari-listing .season-map {
+    display: grid;
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .safari-listing .season-card {
+    align-self: start;
+    max-width: none;
+    padding: 16px;
+  }
+
+  .season-map-art {
+    position: relative;
+    inset: auto;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    width: min(100%, 380px);
+    margin: 14px auto 0;
+    overflow: visible;
+  }
+
+  .season-map-regions {
+    order: -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .season-map-regions .season-map-label {
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    padding: 8px;
+    text-align: center;
+  }
+
+  .season-map-regions .season-map-label > span {
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  .season-map-regions .season-map-label > span::before {
+    content: none;
+  }
+
+  .season-map-viewport {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    aspect-ratio: 500 / 480;
+    overflow: hidden;
+    border-radius: 14px;
+  }
+
+  /* Reframe the original 760 × 560 artwork without separating its overlays. */
+  .season-map-scene {
+    inset: -6.25% 0 auto auto;
+    width: 152%;
+    aspect-ratio: 760 / 560;
+  }
+
+  .season-map-label,
+  .season-legend {
+    position: static;
+    font-size: 11px;
+    white-space: normal;
+  }
+
+  .season-legend {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 12px;
+    padding: 6px 10px;
   }
 }
 
@@ -561,45 +666,5 @@
 
   .safari-listing .trip-grid {
     gap: 30px;
-  }
-
-  .safari-listing .season-map {
-    display: grid;
-    padding: 0;
-    min-height: 0;
-  }
-
-  .safari-listing .season-card {
-    align-self: start;
-    width: auto;
-    max-width: none;
-    margin: 14px 14px 0;
-    padding: 16px;
-  }
-
-  .season-map-art {
-    position: relative;
-    aspect-ratio: 760 / 560;
-  }
-
-  .season-map-label {
-    font-size: 11px;
-  }
-
-  .season-label-mara {
-    inset: 7px 8px auto auto;
-  }
-
-  .season-label-west {
-    inset: 7px auto auto 8px;
-  }
-
-  .season-current {
-    right: 10px;
-  }
-
-  .season-legend {
-    inset: auto 10px 10px auto;
-    font-size: 11px;
   }
 }

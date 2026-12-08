@@ -53,6 +53,22 @@ test("footer links use the verified business destinations", async ({ page }) => 
   );
 });
 
+test("footer social links change color without underlining or shifting", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+
+  for (const name of ["Facebook", "Instagram", "LinkedIn"]) {
+    const link = footer.getByRole("link", { name, exact: true });
+    await link.scrollIntoViewIfNeeded();
+    const initialBackground = await link.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const initialBounds = await link.boundingBox();
+    await link.hover();
+    await expect(link).not.toHaveCSS("background-color", initialBackground);
+    await expect(link).toHaveCSS("text-decoration-line", "none");
+    expect(await link.boundingBox()).toEqual(initialBounds);
+  }
+});
+
 test("the mobile footer FAQ and back-to-top work with the keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/destinations");

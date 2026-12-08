@@ -1409,8 +1409,7 @@ summary::-webkit-details-marker {
 .footer-utilities a {
   min-width: 28px;
   min-height: 30px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  border-radius: 6px;
 }
 #homepage-video a {
   text-decoration: underline;
@@ -1428,13 +1427,6 @@ summary::-webkit-details-marker {
   width: 36px;
   height: 36px;
   padding: 0;
-}
-.footer :is(.contact-map, .footer-legal a, .footer-social a):hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.footer-social .footer-top:hover {
-  background: var(--forest-hover);
 }
 @media (max-width: 899px) {
   .footer-grid {
@@ -2497,6 +2489,45 @@ body:has(.booking-calendar[open]) {
 .catalog-results label {
   font-size: 13px;
   color: var(--muted);
+}
+.catalog-compact .catalog-results {
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+.catalog-compact .catalog-sort {
+  position: relative;
+  max-width: 100%;
+}
+.catalog-compact .catalog-sort select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 34px 8px 72px;
+  border-radius: var(--pill);
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 500;
+}
+.catalog-compact .catalog-sort > :is(img, span) {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.catalog-compact .catalog-sort > img:first-child {
+  left: 15px;
+}
+.catalog-compact .catalog-sort > span {
+  left: 38px;
+}
+.catalog-compact .catalog-sort > img:last-child {
+  right: 14px;
+}
+@media (max-width: 480px) {
+  .catalog-compact .catalog-sort {
+    width: 100%;
+  }
 }
 .catalog-custom {
   background: var(--cream);
@@ -4737,7 +4768,9 @@ body:has(.mobile-menu[open], .lightbox[open]) {
   .footer-brand .brand:hover {
     color: var(--forest);
   }
-  :is(.footer-links, .footer-contact) a:hover {
+  :is(.footer-links, .footer-contact, .footer-legal) a:hover,
+  .footer-social a:not(.footer-top):hover,
+  .contact-map:hover {
     --footer-link-highlight: #e8f0e3;
     background-color: var(--footer-link-highlight);
     color: var(--forest);
@@ -4745,8 +4778,12 @@ body:has(.mobile-menu[open], .lightbox[open]) {
   .footer-links a:hover {
     box-shadow: 0 0 0 5px var(--footer-link-highlight);
   }
-  .footer-contact a:hover .footer-contact-label {
+  .footer-contact a:hover .footer-contact-label,
+  .contact-map:hover .contact-map-caption {
     color: inherit;
+  }
+  .footer-social .footer-top:hover {
+    background-color: var(--forest-hover);
   }
   :is(.action, .circle):hover:not(:disabled, :active) {
     box-shadow: 0 5px 14px #16201a24;
@@ -4798,7 +4835,7 @@ body:has(.mobile-menu[open], .lightbox[open]) {
   .trip-photo:hover > img {
     filter: brightness(0.96);
   }
-  :is(.inquiry-card input[type="checkbox"], .footer-top):hover {
+  .inquiry-card input[type="checkbox"]:hover {
     outline: 2px solid var(--forest);
     outline-offset: 2px;
   }
@@ -4807,6 +4844,9 @@ body:has(.mobile-menu[open], .lightbox[open]) {
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .brand {
     transition: color 160ms ease;
+  }
+  .footer :is(.contact-map, .footer-legal a, .footer-social a) {
+    transition: background-color 150ms ease-out, color 150ms ease-out;
   }
   :is(.action, .circle, .trip-bottom a) > .arrow {
     --arrow-hover-x: 3px;

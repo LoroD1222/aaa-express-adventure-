@@ -162,6 +162,63 @@ test("catalog filters, sorts, and opens a catalog trip", async ({ page }) => {
   await expect(page).toHaveURL(tripPath(trips[9]));
 });
 
+test("day trips sort stays usable on narrow screens and reorders the results", async ({ page }) => {
+  await page.setViewportSize({ width: 546, height: 1065 });
+  await page.goto("/day-trips#results-heading");
+  const toolbar = page.locator("#results-heading");
+  const sort = toolbar.getByRole("combobox", { name: "Sort" });
+  const durations = page.locator("#trip-results .trip-card .trip-days");
+  const readDays = async () => (await durations.allTextContents()).map((days) => parseInt(days.trim(), 10));
+  const recommended = await readDays();
+
+  await expect(sort).toHaveValue("Recommended");
+  await expect(sort).toHaveCSS("min-height", "44px");
+  await sort.selectOption("Shortest first");
+  const shortest = await readDays();
+  expect(shortest).toEqual([...shortest].sort((a, b) => a - b));
+  await sort.selectOption("Longest first");
+  const longest = await readDays();
+  expect(longest).toEqual([...longest].sort((a, b) => b - a));
+  expect(shortest[0]).toBeLessThan(longest[0]);
+  await sort.selectOption("Recommended");
+  expect(await readDays()).toEqual(recommended);
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  const toolbarBounds = (await toolbar.boundingBox())!;
+  const sortBounds = (await sort.boundingBox())!;
+  expect(sortBounds.x).toBeCloseTo(toolbarBounds.x);
+  expect(sortBounds.width).toBeCloseTo(toolbarBounds.width);
+  await sort.focus();
+  await expect(sort).toBeFocused();
+});
+
+test("the migration marker moves inside the centered mobile map", async ({ page }) => {
+  await page.setViewportSize({ width: 512, height: 1065 });
+  await page.goto("/safaris#when-to-go");
+  const planner = page.locator("#when-to-go");
+  const viewport = planner.locator(".season-map-viewport");
+  const marker = viewport.locator(".season-location > i");
+  const pin = planner.locator(".season-pin");
+
+  await planner.getByRole("button", { name: "December", exact: true }).click();
+  await expect(pin).toHaveText("Ndutu");
+  const mapBounds = (await viewport.boundingBox())!;
+  const southern = (await marker.boundingBox())!;
+  const southernCenter = southern.x + southern.width / 2;
+  expect(southernCenter).toBeGreaterThan(mapBounds.x + mapBounds.width * 0.4);
+  expect(southernCenter).toBeLessThan(mapBounds.x + mapBounds.width * 0.6);
+
+  await planner.getByRole("button", { name: "August", exact: true }).click();
+  await expect(pin).toHaveText("Mara River");
+  await expect(planner.getByRole("status")).toContainText("Typical herd location: Mara River");
+  const northern = (await marker.boundingBox())!;
+  const northernOffset = northern.y - (await viewport.boundingBox())!.y;
+  expect(northernOffset).toBeGreaterThan(0);
+  expect(northernOffset).toBeLessThan(southern.y - mapBounds.y);
+  await expect(planner.getByRole("link", { name: "Plan an August safari" }))
+    .toHaveAttribute("href", /^\/inquiry\?month=\d{4}-08$/);
+});
+
 test("destination filters, season selector and guest review filters", async ({
   page,
 }) => {
