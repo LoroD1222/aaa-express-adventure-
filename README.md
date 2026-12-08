@@ -15,12 +15,12 @@ See [design system and route mapping](docs/design-system.md), [search intent and
 
 ## Sanity itineraries and accommodations
 
-The standalone Studio in `studio/` manages the itineraries at the existing safari URLs. Open **Itineraries → Day by day** to edit days, meals, route stops, and overnight stays. Create or update reusable stays under **Accommodations**, then link them to an itinerary day. Publishing an accommodation updates its details on every linked itinerary.
+Open **Itineraries → Day by day** to edit days, meals, route stops, and overnight stays. Create or update reusable stays under **Accommodations**, then link them to an itinerary day. Publishing an accommodation updates its details on every linked itinerary. [Open the AAA Express Adventure Studio](https://aaa-express-adventure.sanity.studio/)
 
 1. Install the website and Studio dependencies with `npm ci` and `npm --prefix studio ci`.
-2. Copy `studio/.env.example` to `studio/.env.local` and fill in the AAA project ID and dataset. Run `npm --prefix studio run dev` and open `http://localhost:3333`.
+2. Copy `studio/.env.example` to `studio/.env.local`. The hosted Studio uses project `5grwsjtg` and dataset `production`. Run `npm --prefix studio run dev` and open `http://localhost:3333`.
 3. Run `npm --prefix studio run import:content` to validate the bundled content. To import, sign in using `sanity login` and run `npx sanity exec scripts/import-content.ts --with-user-token -- --apply` from `studio/`. The import creates missing documents and preserves published documents and drafts. Imported images use existing website assets until an editor uploads a replacement.
-4. Deploy from `studio/` with `npx sanity deploy`. Set `SANITY_PROJECT_ID` and `SANITY_DATASET` for the website. Set the server-side `SANITY_READ_TOKEN` only for a private dataset.
+4. Deploy from `studio/` with `npx sanity deploy --url aaa-express-adventure --yes --schema-required`. Set `SANITY_PROJECT_ID` and `SANITY_DATASET` for the website. Set the server-side `SANITY_READ_TOKEN` only for a private dataset.
 
 The public site reads published changes on new requests. Existing safari URLs and redirects come from the website. Bundled itinerary content serves as a fallback for an unavailable dataset or for a trip without a published document, except for the two original pilot trips, which retain their unpublish behavior. The advertised duration is separate from the number of itinerary entries, so arrival and departure can have their own entries.
 
