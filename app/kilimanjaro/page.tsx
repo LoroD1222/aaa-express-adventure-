@@ -2,22 +2,25 @@ import { Catalog } from "@/components/catalog";
 import { Hero, SiteMain } from "@/components/shell";
 import { Faq, Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
-import { asset } from "@/lib/site";
 import { getTripContent } from "@/lib/trip-content";
+
+const heroImage = "/kilimanjaro/mount-kilimanjaro.webp";
 
 export const metadata = seo(
   "Kilimanjaro Climbing Tours & Mount Meru Treks",
   "Compare guided Kilimanjaro climbing tours on the Lemosho and Machame routes, or plan a Mount Meru trek with the AAA Express Adventure team in Arusha.",
   "/kilimanjaro",
-  asset("94:952", "imgHeroImage"),
+  heroImage,
 );
 export default async function KilimanjaroPage() {
   const { trips } = await getTripContent();
   return (
-    <SiteMain>
+    <SiteMain className="kilimanjaro-page">
       <BreadcrumbSchema items={[["Kilimanjaro", "/kilimanjaro"]]} />
       <Hero
         node="94:952"
+        image={heroImage}
+        imageAlt="Aerial view of the snow-capped summit of Mount Kilimanjaro above the clouds"
         title="Climb Mount"
         emphasis="Kilimanjaro."
         description="Compare Lemosho and Machame itineraries with our local mountain team, or ask us about trekking Mount Meru."
@@ -48,6 +51,7 @@ export default async function KilimanjaroPage() {
       />
       <Promo
         node="94:1231"
+        layout="planning"
         title="Plan your"
         emphasis="mountain trek."
         href="/inquiry?type=Kilimanjaro%20trek"

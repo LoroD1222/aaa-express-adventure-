@@ -29,7 +29,6 @@ export default function DestinationsPage() {
         emphasis="starts here."
         text="Watch the herds cross the Mara River, track big cats at sunrise and create memories in one of Africa’s greatest wildernesses."
         layout="planning"
-        reviewsLabel="155+ reviews"
       />
     </SiteMain>
   );

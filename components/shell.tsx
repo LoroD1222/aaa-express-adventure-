@@ -25,6 +25,8 @@ export function Hero({
   size = "standard",
   image,
   imageAlt = "",
+  imageSizes = "100vw",
+  imageQuality,
   eyebrow,
   pretitle,
   badge,
@@ -39,6 +41,8 @@ export function Hero({
   size?: string;
   image?: string;
   imageAlt?: string;
+  imageSizes?: string;
+  imageQuality?: 75 | 85;
   eyebrow?: string;
   pretitle?: ReactNode;
   badge?: ReactNode;
@@ -55,7 +59,8 @@ export function Hero({
           <Photo
             src={image || asset(node, "imgHeroImage")}
             alt={imageAlt}
-            sizes="100vw"
+            sizes={imageSizes}
+            quality={imageQuality}
             eager
           />
         </div>

@@ -8,6 +8,7 @@ import {
   tato,
   tripadvisor,
   tripadvisorLogo,
+  tripadvisorReviewCount,
   tripImage,
   tripPath,
   whatsapp,
@@ -56,6 +57,7 @@ export function Photo({
   alt,
   sizes = "(max-width: 720px) 100vw, 45vw",
   eager = false,
+  quality = 75,
   position,
   onLoad,
 }: {
@@ -63,6 +65,7 @@ export function Photo({
   alt: string;
   sizes?: string;
   eager?: boolean;
+  quality?: 75 | 85;
   position?: string;
   onLoad?: ImageProps["onLoad"];
 }) {
@@ -74,7 +77,7 @@ export function Photo({
       sizes={sizes}
       loading={eager ? "eager" : undefined}
       fetchPriority={eager ? "high" : undefined}
-      quality={75}
+      quality={quality}
       onLoad={onLoad}
       style={position ? { objectPosition: position } : undefined}
     />
@@ -296,7 +299,6 @@ export function Promo({
   href = "/inquiry",
   layout,
   primaryLabel,
-  reviewsLabel = "Traveller reviews",
   children,
 }: {
   node: string;
@@ -307,7 +309,6 @@ export function Promo({
   href?: string;
   layout?: "planning";
   primaryLabel?: string;
-  reviewsLabel?: string;
   children?: ReactNode;
 }) {
   const home = node === "23:328";
@@ -366,8 +367,8 @@ export function Promo({
           </div>
           {planning && (
             <div className="safari-promo-trust">
-              <Link prefetch={false} href={tripadvisor}>
-                <Image src={tripadvisorLogo} alt="" width={18} height={18} /> {reviewsLabel}
+              <Link prefetch={false} href={tripadvisor} aria-label={`${tripadvisorReviewCount} reviews on Tripadvisor`}>
+                <Image src={tripadvisorLogo} alt="" width={18} height={18} /> {tripadvisorReviewCount} reviews
               </Link>
               <Link prefetch={false} href={tato}>
                 <Image src={asset("77:484", "member", "svg")} alt="" width={14} height={14} unoptimized /> TATO member

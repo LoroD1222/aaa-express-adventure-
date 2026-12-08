@@ -30,7 +30,7 @@ export default async function PhotoCredits() {
   const { records, trips } = await getTripContent();
   return (
     <SiteMain>
-      <Hero node="93:938" title="Photo and video credits" description="Sources and licenses for the homepage video and itinerary photography." crumb="Photo and video credits" />
+      <Hero node="93:938" title="Photo and video credits" description="Sources and licenses for the homepage video and trip photography." crumb="Photo and video credits" />
       <section className="section tone">
         <div className="wrap copy">
           <section id="homepage-video" className="copy" aria-labelledby="homepage-video-heading">
@@ -62,6 +62,11 @@ export default async function PhotoCredits() {
               </li>
             </ul>
           </section>
+          <h2>Kilimanjaro hero photo</h2>
+          <p>
+            <a href="https://app.envato.com/search/photos/6a7c31d4-f869-4f95-b3c6-ce02b2b6e554?itemType=photos&amp;term=kilimanjaro">Kilimanjaro. Tanzania</a> by k_elvira.{" "}
+            <a href="https://elements.envato.com/license-terms">Envato Commercial License</a>
+          </p>
           <h2>Itinerary photography</h2>
           <p>
             Photo titles link to the original work. The listed license also applies

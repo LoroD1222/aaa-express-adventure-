@@ -13,6 +13,7 @@ export const address =
   "KKKT Building, Ground Floor, Suite 4, India Street, Arusha 23101";
 export const tripadvisor =
   "https://www.tripadvisor.com/Attraction_Review-g297913-d7146000-Reviews-AAA_Express_Adventure-Arusha_Arusha_Region.html";
+export const tripadvisorReviewCount = 136;
 export const tato = "https://tatotz.org/portfolio/aaa-express-adventure-ltd/";
 export const maps =
   "https://www.google.com/maps/search/?api=1&query=AAA+Express+Adventure+India+Street+Arusha";

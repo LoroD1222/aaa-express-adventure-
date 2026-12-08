@@ -10,6 +10,10 @@
   padding-top: 40px;
 }
 
+.promo-wrap.planning-promo[data-promo="94-1231"] {
+  padding-top: clamp(40px, 6.67vw, 96px);
+}
+
 .planning-promo[data-promo="84-1164"] .promo-content {
   width: 47.4%;
 }

@@ -4,7 +4,7 @@ import { GuideGrid } from "@/components/guides";
 import { Hero, SiteMain } from "@/components/shell";
 import { Eyebrow, Photo, Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
-import { asset, logo, safariBookings, tato, tripadvisor } from "@/lib/site";
+import { asset, logo, safariBookings, tato, tripadvisor, tripadvisorReviewCount } from "@/lib/site";
 import "./about.css";
 
 export const metadata = seo(
@@ -22,8 +22,8 @@ const reasons = [
   ],
   [
     "star",
-    "155+ reviews",
-    "Rated by travellers on Tripadvisor and Google.",
+    `${tripadvisorReviewCount} reviews`,
+    "Rated by travellers on Tripadvisor.",
   ],
   [
     "route",
@@ -33,7 +33,7 @@ const reasons = [
 ];
 export default function AboutPage() {
   return (
-    <SiteMain>
+    <SiteMain className="about-page">
       <BreadcrumbSchema items={[["About us", "/about"]]} />
       <Hero
         node="94:952"
@@ -165,7 +165,6 @@ export default function AboutPage() {
         title="Explore Tanzania"
         emphasis="with people who live it."
         text="Tell us your dates and budget. Our Arusha team will plan a trip around you, with a free quote within 24 hours."
-        reviewsLabel="155+ reviews"
       />
     </SiteMain>
   );

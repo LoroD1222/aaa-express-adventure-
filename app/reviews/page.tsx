@@ -5,7 +5,7 @@ import { Hero, SiteMain } from "@/components/shell";
 import { Action, Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import { writeTripadvisorReview } from "@/lib/reviews";
-import { asset, maps, safariBookings, tripadvisor } from "@/lib/site";
+import { asset, maps, safariBookings, tripadvisor, tripadvisorReviewCount } from "@/lib/site";
 import "./reviews.css";
 export const metadata = seo(
   "AAA Express Adventure Reviews",
@@ -30,8 +30,8 @@ export default function ReviewsPage() {
             <div className="review-rating-card">
               <Image src={asset("95:1094", "imgLogoTripadvisor")} width={72} height={72} alt="" />
               <div>
-                <h2 id="review-count">155+ <span className="sr-only">traveller reviews</span></h2>
-                <p>traveller reviews on Tripadvisor &amp; Google</p>
+                <h2 id="review-count">{tripadvisorReviewCount} <span className="sr-only">traveller reviews on Tripadvisor</span></h2>
+                <p>traveller reviews on Tripadvisor</p>
               </div>
             </div>
             <div className="actions review-summary-actions">
@@ -83,7 +83,6 @@ export default function ReviewsPage() {
         title="Your own story"
         emphasis="starts here."
         text="Watch the herds cross the Mara River, track big cats at sunrise and create memories in one of Africa’s greatest wildernesses."
-        reviewsLabel="155+ reviews"
       />
     </SiteMain>
   );

@@ -31,6 +31,7 @@ import {
   tripPath,
   tripadvisor,
   tripadvisorLogo,
+  tripadvisorReviewCount,
   trips,
   whatsapp,
 } from "@/lib/site";
@@ -150,7 +151,7 @@ export default async function TripPage({ params }: Props) {
         badge={(detail || safariLayout) && (
           <Link className="river-trip-review-badge" href={tripadvisor}>
             <Image src={tripadvisorLogo} alt="" width={24} height={24} />
-            {safariLayout ? "155+ reviews on Tripadvisor" : "Traveller reviews on Tripadvisor"} · TATO member
+            {safariLayout ? `${tripadvisorReviewCount} reviews on Tripadvisor` : "Traveller reviews on Tripadvisor"} · TATO member
           </Link>
         )}
         pretitle={

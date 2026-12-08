@@ -286,10 +286,6 @@
   transition: background-color 150ms ease-out, color 150ms ease-out;
 }
 
-.promo-wrap.planning-promo[data-promo="94-1231"] {
-  padding-top: clamp(40px, 6.67vw, 96px);
-}
-
 @media (hover: hover) {
   .membership a:hover {
     background: #e8f0e3;
@@ -304,7 +300,13 @@
 }
 
 @media (min-width: 1021px) {
-  .page-hero[data-hero="94-952"] .page-hero-copy {
+  .about-page .page-hero-media > img {
+    top: -101.78% !important;
+    height: 345.68% !important;
+    object-fit: fill;
+  }
+
+  .about-page .page-hero-copy {
     justify-content: flex-start;
     padding-block: clamp(44px, 4.8vw, 69px) 32px;
   }

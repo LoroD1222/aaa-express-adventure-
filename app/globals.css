@@ -3899,6 +3899,9 @@ body:has(.booking-calendar[open]) {
 .page-hero-media > img {
   object-fit: cover;
 }
+.kilimanjaro-page .page-hero-media > img {
+  object-position: 63% 46%;
+}
 .page-hero .shade {
   background: linear-gradient(180deg, #0a120da6, #0a120d66 50%, #0a120db3);
 }
@@ -3921,15 +3924,10 @@ body:has(.booking-calendar[open]) {
   .page-hero[data-hero="94-952"] .hero-frame {
     min-height: 540px;
   }
-  .page-hero[data-hero="94-952"] .page-hero-media > img {
-    top: -101.78% !important;
-    height: 345.68% !important;
-    object-fit: fill;
-  }
   .page-hero[data-hero="84-500"] .hero-frame {
     min-height: 560px;
   }
-  .page-hero[data-hero="84-500"] .page-hero-media > img {
+  .safari-listing .page-hero[data-hero="84-500"] .page-hero-media > img {
     left: -21.95% !important;
     top: -68.6% !important;
     width: 121.95% !important;

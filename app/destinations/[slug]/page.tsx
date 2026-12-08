@@ -161,7 +161,6 @@ export default async function DestinationPage({ params }: Props) {
         layout="planning"
         href={href}
         primaryLabel={`Plan your ${d.short} ${tripType}`}
-        reviewsLabel="155+ reviews"
       />
     </SiteMain>
   );

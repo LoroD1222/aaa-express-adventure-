@@ -1,3 +1,7 @@
+.day-trips .page-hero-media > img {
+  object-position: 44% 45%;
+}
+
 .day-trip-ideas {
   padding-block: clamp(52px, 6.67vw, 96px);
 }

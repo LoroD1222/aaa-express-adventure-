@@ -19,6 +19,7 @@ import {
   tato,
   tripadvisor,
   tripadvisorLogo,
+  tripadvisorReviewCount,
 } from "@/lib/site";
 import { seo } from "@/lib/seo";
 import { getTripContent } from "@/lib/trip-content";
@@ -41,8 +42,8 @@ export const revalidate = 86400;
 
 const homeFacts = [
   {
-    value: "155+",
-    label: "Traveller reviews on Tripadvisor & Google",
+    value: tripadvisorReviewCount,
+    label: "Traveller reviews on Tripadvisor",
     href: tripadvisor,
     icon: "stat-star",
     width: 17.9334,

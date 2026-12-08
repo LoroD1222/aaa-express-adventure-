@@ -13,6 +13,7 @@ import {
   storyPhotos,
   tripadvisor,
   tripadvisorLogo,
+  tripadvisorReviewCount,
   type Destination,
   type Trip,
 } from "@/lib/site";
@@ -299,7 +300,7 @@ export function HomeStories() {
           <div className="review-chip">
             <Image src={tripadvisorLogo} alt="" width={40} height={40} />
             <span>
-              155+ traveller reviews<small>on Tripadvisor &amp; Google</small>
+              {tripadvisorReviewCount} traveller reviews<small>on Tripadvisor</small>
             </span>
             <Action href="/reviews">Read reviews</Action>
           </div>
