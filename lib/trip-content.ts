@@ -3,21 +3,25 @@ import { connection } from "next/server";
 import { cache } from "react";
 import { z } from "zod";
 import type { ItineraryPlan, ItineraryStop } from "./itinerary";
-import { pilotSlugs, sanityTrip, tripDocumentId, type SanityTrip } from "./sanity-trip-model";
+import { pilotSlugs, sanityTrip, sanityTripSummary, type SanityTrip, type SanityTripSummary } from "./sanity-trip-model";
 import { asset, catalogTrips, featured, riverTrip, trips, type Trip } from "./site";
 
 const imageFields = `"src": coalesce(image.asset->url, bundledPath), alt, caption, credit, sourceUrl, license, licenseUrl`;
-const query = `*[_type == "aaaTrip" && _id in $ids && slug.current in $slugs]{
-  "slug": slug.current, title, description, durationDays, type, budget, stay, activity, parks,
-  cover{${imageFields}}, hero{${imageFields}}, gallery[]{${imageFields}},
-  overviewTitle, overview, highlights, days[]{
-    label, title, description, meals, stay, image{${imageFields}},
-    stops[]{name, description, destination, coordinates}
-  }, inclusions[]{title, items}, exclusions, faqs[]{question, answer}, price{amount, currency},
-  "relatedTripSlugs": relatedTrips[]->slug.current, featuredOrder
+const query = `*[_type == "aaaTrip" && slug.current in $slugs && _id == ("aaaTrip-" + slug.current)]{
+  "slug": slug.current, title, description, durationDays, type, budget, stay, activity, parks, featuredOrder,
+  cover{${imageFields}},
+  ($allDetails || slug.current == $detailSlug) => {
+    hero{${imageFields}}, gallery[]{${imageFields}}, overviewTitle, overview, highlights, days[]{
+      label, title, description, meals, stay, image{${imageFields}}, stayPhotos[]{${imageFields}},
+      accommodations[]->{name, kind, description, photos[]{${imageFields}}},
+      stops[]{name, description, destination, coordinates}
+    }, inclusions[]{title, items}, exclusions, faqs[]{question, answer}, price{amount, currency},
+    "relatedTripSlugs": (relatedTrips[]->)[defined(slug.current)].slug.current
+  }
 }`;
 
 const bundledFeatured = [...featured, riverTrip, trips[7]];
+const slugs = JSON.stringify(trips.map(({ slug }) => slug));
 
 const listingPhotos: Record<string, [string, string]> = {
   "tarangire-serengeti-ngorongoro": ["imgPhotoTour", "Lion resting in dry grass"],
@@ -33,7 +37,7 @@ const listingPhotos: Record<string, [string, string]> = {
   "materuni-day-trip": ["imgPhotoTour10", "Materuni Waterfalls"],
 };
 
-export function withListingPhotos(list: Trip[], records: ReadonlyMap<string, SanityTrip>) {
+export function withListingPhotos(list: Trip[], records: ReadonlyMap<string, SanityTripSummary>) {
   return list.map((trip) => {
     const photo = listingPhotos[trip.slug];
     if (!photo || records.get(trip.slug)?.cover) return trip;
@@ -42,7 +46,7 @@ export function withListingPhotos(list: Trip[], records: ReadonlyMap<string, San
   });
 }
 
-async function readPilotTrips(projectId: string) {
+async function readTrips(projectId: string, detailsFor?: string | true) {
   const dataset = process.env.SANITY_DATASET || "production";
   if (!/^[a-z0-9]+$/.test(projectId) || !/^[a-z0-9][a-z0-9_-]*$/.test(dataset)) {
     throw new Error("Invalid SANITY_PROJECT_ID or SANITY_DATASET");
@@ -51,8 +55,9 @@ async function readPilotTrips(projectId: string) {
   const url = new URL(`https://${projectId}.api.sanity.io/v2025-02-19/data/query/${dataset}`);
   url.searchParams.set("perspective", "published");
   url.searchParams.set("query", query);
-  url.searchParams.set("$ids", JSON.stringify(pilotSlugs.map(tripDocumentId)));
-  url.searchParams.set("$slugs", JSON.stringify(pilotSlugs));
+  url.searchParams.set("$slugs", slugs);
+  url.searchParams.set("$allDetails", JSON.stringify(detailsFor === true));
+  url.searchParams.set("$detailSlug", JSON.stringify(typeof detailsFor === "string" ? detailsFor : null));
   const token = process.env.SANITY_READ_TOKEN;
   const response = await fetch(url, {
     cache: "no-store",
@@ -62,16 +67,22 @@ async function readPilotTrips(projectId: string) {
   if (!response.ok) throw new Error(`Sanity trip query returned ${response.status}`);
 
   const { result } = z.object({ result: z.array(z.unknown()) }).parse(await response.json());
-  const records = new Map<string, SanityTrip>();
+  const records = new Map<string, SanityTripSummary>();
+  const details = new Map<string, SanityTrip>();
   for (const row of result) {
-    const parsed = sanityTrip.safeParse(row);
+    const parsed = sanityTripSummary.safeParse(row);
     if (parsed.success) records.set(parsed.data.slug, parsed.data);
     else console.error("Invalid published Sanity trip:", parsed.error.issues.map(({ path }) => path.join(".")).join(", "));
+    if (parsed.success && (detailsFor === true || detailsFor === parsed.data.slug)) {
+      const detail = sanityTrip.safeParse(row);
+      if (detail.success) details.set(parsed.data.slug, detail.data);
+      else console.error("Invalid published Sanity itinerary:", parsed.data.slug, detail.error.issues.map(({ path }) => path.join(".")).join(", "));
+    }
   }
-  return records;
+  return { records, details };
 }
 
-function applyTripFields(bundled: Trip, content: SanityTrip): Trip {
+function applyTripFields(bundled: Trip, content: SanityTripSummary): Trip {
   return {
     ...bundled,
     title: content.title,
@@ -87,16 +98,18 @@ function applyTripFields(bundled: Trip, content: SanityTrip): Trip {
   };
 }
 
-export const getTripContent = cache(async () => {
+export const getTripContent = cache(async (detailsFor?: string | true) => {
   const projectId = process.env.SANITY_PROJECT_ID;
-  const managedSlugs = new Set<string>(projectId ? pilotSlugs : []);
-  let records = new Map<string, SanityTrip>();
+  let managedSlugs = new Set<string>();
+  let records = new Map<string, SanityTripSummary>();
+  let details = new Map<string, SanityTrip>();
   if (projectId) {
     await connection();
     try {
-      records = await readPilotTrips(projectId);
+      ({ records, details } = await readTrips(projectId, detailsFor));
+      managedSlugs = new Set(pilotSlugs);
     } catch (error) {
-      console.error("Unable to read the pilot trips from Sanity:", error);
+      console.error("Unable to read trips from Sanity:", error);
     }
   }
 
@@ -107,16 +120,29 @@ export const getTripContent = cache(async () => {
     else if (!managedSlugs.has(trip.slug)) bySlug.set(trip.slug, trip);
   }
 
-  const homepage = bundledFeatured.flatMap((trip, order) =>
-    managedSlugs.has(trip.slug) ? [] : [{ trip, order }],
+  const homepage: { trip: Trip & { photo?: string }; order: number }[] = bundledFeatured.flatMap((trip, order) =>
+    managedSlugs.has(trip.slug) || records.has(trip.slug) ? [] : [{ trip, order }],
   );
   for (const [slug, content] of records) {
     const trip = bySlug.get(slug);
-    if (trip && content.featuredOrder != null) homepage.push({ trip, order: content.featuredOrder });
+    if (!trip || content.featuredOrder == null) continue;
+    const featuredCard = featured.find((item) => item.slug === slug);
+    homepage.push({
+      order: content.featuredOrder,
+      trip: featuredCard ? {
+        ...trip,
+        budget: featuredCard.budget,
+        activity: featuredCard.activity,
+        stay: featuredCard.stay,
+        photo: content.cover?.src ?? featuredCard.photo,
+        alt: content.cover?.alt ?? featuredCard.alt,
+      } : trip,
+    });
   }
 
   return {
     records,
+    details,
     bySlug,
     trips: [...bySlug.values()],
     catalog: catalogTrips.flatMap(({ slug }) => bySlug.get(slug) ?? []),
@@ -142,7 +168,13 @@ export function sanityItinerary(content: SanityTrip, riverLayout: boolean): Itin
     return {
       label: day.label, title: day.title, description: day.description,
       stay: day.stay, meals: day.meals, photo: day.image ?? undefined,
-      stayOptions: undefined, stayPhotos: [],
+      stayOptions: day.accommodations.length ? day.accommodations.map((stay) => ({
+        name: stay.name,
+        icon: stay.kind === "Lodge" ? "premium-crown.svg" : stay.kind === "Tented camp" ? "signature-star.svg" : "accommodation.svg",
+        description: stay.description ?? "",
+        photos: stay.photos,
+      })) : undefined,
+      stayPhotos: day.stayPhotos,
       stopIndex: day.stops.length ? firstStop + Math.max(destinationStop, 0) : -1,
     };
   });

@@ -38,7 +38,16 @@ const stop = z.object({
   coordinates: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }),
 });
 
-export const sanityTrip = z.object({
+export const accommodationKinds = ["Lodge", "Tented camp", "Hotel", "Campsite", "Mountain hut", "Other"] as const;
+
+export const sanityAccommodation = z.object({
+  name: text,
+  kind: z.enum(accommodationKinds).nullish(),
+  description: optionalText,
+  photos: list(image),
+});
+
+export const sanityTripSummary = z.object({
   slug,
   title: text,
   description: text,
@@ -49,6 +58,10 @@ export const sanityTrip = z.object({
   activity: text,
   parks: list(slug),
   cover: image.nullish(),
+  featuredOrder: z.number().int().min(0).nullish(),
+});
+
+export const sanityTrip = sanityTripSummary.extend({
   hero: image.nullish(),
   gallery: list(image),
   overviewTitle: optionalText,
@@ -60,6 +73,8 @@ export const sanityTrip = z.object({
     description: text,
     meals: optionalText,
     stay: optionalText,
+    stayPhotos: list(image),
+    accommodations: list(sanityAccommodation.nullable()).transform((items) => items.filter((item) => item !== null)),
     image: image.nullish(),
     stops: list(stop),
   })).min(1).max(70),
@@ -68,7 +83,7 @@ export const sanityTrip = z.object({
   faqs: list(z.object({ question: text, answer: text })),
   price: z.object({ amount: z.number().positive(), currency: z.enum(tripCurrencies) }).nullish(),
   relatedTripSlugs: list(slug),
-  featuredOrder: z.number().int().min(0).nullish(),
 });
 
+export type SanityTripSummary = z.infer<typeof sanityTripSummary>;
 export type SanityTrip = z.infer<typeof sanityTrip>;

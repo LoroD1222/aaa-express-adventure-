@@ -50,7 +50,7 @@ const inclusionIcons = new Map([
 export const generateStaticParams = () => trips.map((t) => ({ slug: t.slug }));
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const { bySlug } = await getTripContent();
+  const { bySlug } = await getTripContent(slug);
   const t = bySlug.get(slug);
   if (!t) return {};
   return seo(t.title, t.description, tripPath(t), tripImage(t), t.alt);
@@ -78,13 +78,13 @@ function TripPrice({ price, inHero = false }: {
 
 export default async function TripPage({ params }: Props) {
   const { slug } = await params;
-  const { bySlug, records, trips: publicTrips } = await getTripContent();
+  const { bySlug, details, trips: publicTrips } = await getTripContent(slug);
   const t = bySlug.get(slug);
   if (!t) notFound();
   const detail = t.slug === riverTrip.slug;
   const safariLayout = slug === "tarangire-serengeti-ngorongoro";
   const privateSafari = safariLayout && featured.some((trip) => trip.slug === slug && trip.budget === "Private group");
-  const content = records.get(slug);
+  const content = details.get(slug);
   const photography = itineraryPhotography[slug];
   const overview = content?.gallery.length ? content.gallery : photography?.overview;
   const gallery = safariLayout && overview?.length === 1

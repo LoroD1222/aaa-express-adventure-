@@ -22,12 +22,14 @@ export function ItineraryAccommodation({
   const mealNote = useId();
   const [selectedOption, setSelectedOption] = useState(0);
   const [mealInfoOpen, setMealInfoOpen] = useState(false);
-  const featuredPhotos = options ? options[selectedOption].photos ?? photos : photos;
+  const activeOption = options?.[selectedOption] ?? options?.[0];
+  const featuredPhotos = activeOption?.photos.length ? activeOption.photos : photos;
+  const hasOptions = (options?.length ?? 0) > 1;
 
   return (
     <div className="itinerary-accommodation">
       <div className="itinerary-day-meta">
-        {stay && (
+        {(stay || activeOption || photos.length > 0) && (
           <h4>
             <Image src={assetPath + "accommodation.svg"} alt="" width={32} height={32} unoptimized />
             Accommodation
@@ -53,17 +55,18 @@ export function ItineraryAccommodation({
         </p>
       )}
       {stay && <p>{stay}</p>}
-      {options && (
+      {hasOptions && (
         <div className="itinerary-stays" role="group" aria-label="Accommodation options">
-          {options.map(({ name, icon }, index) => (
-            <button type="button" key={name} aria-pressed={selectedOption === index} onClick={() => setSelectedOption(index)}>
-              <Image src={assetPath + icon} alt="" width={22} height={22} unoptimized />
-              {name}
+          {options?.map((option, index) => (
+            <button type="button" key={`${option.name}-${index}`} aria-pressed={activeOption === option} onClick={() => setSelectedOption(index)}>
+              <Image src={assetPath + option.icon} alt="" width={22} height={22} unoptimized />
+              {option.name}
             </button>
           ))}
-          <p className="itinerary-stay-description" aria-live="polite">{options[selectedOption].description}</p>
         </div>
       )}
+      {activeOption && !hasOptions && !stay?.toLowerCase().includes(activeOption.name.toLowerCase()) && <p>{activeOption.name}</p>}
+      {activeOption?.description && <p className="itinerary-stay-description" aria-live="polite">{activeOption.description}</p>}
       {featuredPhotos.length === 1 && (
         <figure>
           <div className="itinerary-stay-photo">

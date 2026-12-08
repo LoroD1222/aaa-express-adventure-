@@ -7,7 +7,7 @@
     "dev": "sanity dev",
     "build": "sanity build",
     "typecheck": "tsc --noEmit",
-    "import:pilot": "node --import tsx scripts/import-pilot.ts"
+    "import:content": "node --import tsx scripts/import-content.ts"
   },
   "dependencies": {
     "@sanity/client": "8.17.0",

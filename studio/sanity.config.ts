@@ -7,6 +7,14 @@ export default defineConfig({
   title: "AAA Express Adventure",
   projectId: process.env.SANITY_STUDIO_PROJECT_ID!,
   dataset: process.env.SANITY_STUDIO_DATASET || "production",
-  plugins: [structureTool()],
+  plugins: [structureTool({
+    structure: (S) => S.list().title("AAA Express Adventure").items([
+      S.documentTypeListItem("aaaTrip").title("Itineraries"),
+      S.documentTypeListItem("aaaAccommodation").title("Accommodations"),
+    ]),
+  })],
+  document: {
+    newDocumentOptions: (options) => options.filter(({ templateId }) => templateId !== "aaaTrip"),
+  },
   schema: { types: schemaTypes },
 });

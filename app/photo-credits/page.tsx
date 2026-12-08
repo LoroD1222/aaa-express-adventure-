@@ -27,7 +27,7 @@ const labels = {
 const creditsByTrip = Map.groupBy(credits as Credit[], ({ slug }) => slug);
 
 export default async function PhotoCredits() {
-  const { records, trips } = await getTripContent();
+  const { details, trips } = await getTripContent(true);
   return (
     <SiteMain>
       <Hero node="93:938" title="Photo and video credits" description="Sources and licenses for the homepage video and trip photography." crumb="Photo and video credits" />
@@ -74,7 +74,7 @@ export default async function PhotoCredits() {
             to the same trip.
           </p>
           {trips.map(({ slug, title }) => {
-            const record = records.get(slug);
+            const record = details.get(slug);
             const photos = [...(creditsByTrip.get(slug) ?? [])];
             if (record) {
               const images = [
@@ -82,6 +82,10 @@ export default async function PhotoCredits() {
                 { image: record.hero, role: "hero" },
                 ...record.gallery.map((image) => ({ image, role: "gallery" as const })),
                 ...record.days.map((day) => ({ image: day.image, role: "day" as const, day: day.label })),
+                ...record.days.flatMap((day) => [
+                  ...day.stayPhotos,
+                  ...day.accommodations.flatMap(({ photos }) => photos),
+                ].map((image) => ({ image, role: "day" as const, day: day.label }))),
               ] as const;
               for (const item of images) {
                 const { image, role } = item;
@@ -93,11 +97,10 @@ export default async function PhotoCredits() {
                 });
               }
             }
-            if (!photos.length && !record) return null;
+            if (!photos.length) return null;
             return (
               <details id={slug} key={slug} open>
                 <summary>{title}</summary>
-                {!photos.length && <p>No additional photo credits listed.</p>}
                 <ul>
                   {photos.map(({ role, day, originalTitle, author, source, license, licenseUrl }, index) => (
                     <li key={index}>

@@ -1,5 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
-import { tripBudgets, tripCategories, tripCurrencies } from "../lib/sanity-trip-model";
+import { accommodationKinds, tripBudgets, tripCategories, tripCurrencies } from "../lib/sanity-trip-model";
 
 const image = defineType({
   name: "tripImage", title: "Trip image", type: "object",
@@ -29,6 +29,17 @@ const stop = defineType({
   ],
 });
 
+const accommodation = defineType({
+  name: "aaaAccommodation", title: "Accommodation", type: "document",
+  fields: [
+    defineField({ name: "name", type: "string", validation: (rule) => rule.required() }),
+    defineField({ name: "kind", title: "Type", type: "string", options: { list: [...accommodationKinds] } }),
+    defineField({ name: "description", type: "text", rows: 3 }),
+    defineField({ name: "photos", type: "array", of: [defineArrayMember({ type: "tripImage" })] }),
+  ],
+  preview: { select: { title: "name", subtitle: "kind", media: "photos.0.image" } },
+});
+
 const day = defineType({
   name: "tripDay", title: "Itinerary day", type: "object",
   fields: [
@@ -36,7 +47,14 @@ const day = defineType({
     defineField({ name: "title", type: "string", validation: (rule) => rule.required() }),
     defineField({ name: "description", type: "text", rows: 5, validation: (rule) => rule.required() }),
     defineField({ name: "meals", type: "string" }),
-    defineField({ name: "stay", title: "Accommodation", type: "string" }),
+    defineField({ name: "stay", title: "Overnight stay note", type: "string" }),
+    defineField({
+      name: "accommodations", title: "Accommodation options", type: "array",
+      description: "Choose stays from Accommodations. Guests can switch between options when you link more than one.",
+      of: [defineArrayMember({ type: "reference", to: [{ type: "aaaAccommodation" }] })],
+      validation: (rule) => rule.unique(),
+    }),
+    defineField({ name: "stayPhotos", title: "Day-specific stay photos", type: "array", of: [defineArrayMember({ type: "tripImage" })] }),
     defineField({ name: "image", type: "tripImage" }),
     defineField({ name: "stops", title: "Route stops", type: "array", of: [defineArrayMember({ type: "tripStop" })] }),
   ],
@@ -44,7 +62,7 @@ const day = defineType({
 });
 
 const trip = defineType({
-  name: "aaaTrip", title: "Trip", type: "document",
+  name: "aaaTrip", title: "Itinerary", type: "document",
   groups: [
     { name: "overview", title: "Overview", default: true },
     { name: "media", title: "Photos" },
@@ -89,4 +107,4 @@ const trip = defineType({
   preview: { select: { title: "title", subtitle: "type", media: "cover.image" } },
 });
 
-export const schemaTypes = [image, stop, day, trip];
+export const schemaTypes = [image, stop, day, trip, accommodation];

@@ -202,14 +202,14 @@ export function Itinerary({
                           <p key={i}>{paragraph}</p>
                         ))}
                       </div>
-                      {(day.stay || day.meals) && (
+                      {(day.stay || day.meals || day.stayOptions?.length || day.stayPhotos.length) ? (
                         <ItineraryAccommodation
                           stay={day.stay}
                           meals={day.meals}
                           options={day.stayOptions}
                           photos={day.stayPhotos}
                         />
-                      )}
+                      ) : null}
                     </div>
                   </details>
                 ))}
