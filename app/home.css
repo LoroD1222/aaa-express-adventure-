@@ -504,10 +504,6 @@
   transform: none;
 }
 
-.home-promo-wrap {
-  padding-bottom: 0;
-}
-
 .promo-home .shade {
   inset-block-end: -52px;
   background: linear-gradient(180deg, #0a120dad 0%, #0a120d80 40%, #0a120d4d 65%, #0a120da6 100%);

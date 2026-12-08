@@ -1158,7 +1158,7 @@ summary::-webkit-details-marker {
   color: var(--muted);
 }
 .promo-wrap {
-  padding: 40px 20px;
+  padding-block: 40px;
 }
 .promo {
   max-width: 1920px;
@@ -1621,7 +1621,7 @@ summary::-webkit-details-marker {
     padding: 20px;
   }
   .promo-wrap {
-    padding: 25px 10px;
+    padding-block: 25px;
   }
   .promo {
     border-radius: 22px;

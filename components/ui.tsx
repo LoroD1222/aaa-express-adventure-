@@ -319,7 +319,7 @@ export function Promo({
       data-promo={node.replace(":", "-")}
       data-section="plan-your-trip"
     >
-      <div className={home ? "promo promo-home" : "promo promo-split"}>
+      <div className={"promo wrap " + (home ? "promo-home" : "promo-split")}>
         <Photo
           src={image ?? asset(
             node,
