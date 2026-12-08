@@ -1,0 +1,89 @@
+.listing-grid {
+  gap: 48px 32px;
+}
+
+.listing-grid .trip-card,
+.listing-grid .catalog-custom {
+  display: flex;
+  flex-direction: column;
+}
+
+.catalog .listing-grid .trip-photo {
+  aspect-ratio: 405 / 460;
+}
+
+.listing-grid .trip-days {
+  gap: 6px;
+  padding: 7px 12px;
+  font-weight: 500;
+}
+
+.listing-grid .trip-copy {
+  padding-block: 22px 20px;
+}
+
+.listing-grid .trip-card h3 {
+  margin-top: 0;
+}
+
+.listing-grid .trip-meta {
+  gap: 6px 16px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.listing-grid .trip-bottom {
+  margin-top: auto;
+  padding-top: 12px;
+  font-size: 13px;
+}
+
+.listing-grid .catalog-custom {
+  align-items: start;
+  gap: 18px;
+  min-height: 0;
+  padding: clamp(22px, 2.23vw, 32px);
+}
+
+.listing-grid .catalog-custom-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--white);
+}
+
+.listing-grid :is(.catalog-custom-icon, .trip-card) img[src$=".svg"] {
+  width: auto;
+  height: auto;
+}
+
+.listing-grid .catalog-custom h3 {
+  max-width: 9ch;
+  font-size: clamp(32px, 3.06vw, 44px);
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.listing-grid .catalog-custom :is(p, small) {
+  color: var(--muted);
+}
+
+.listing-grid .catalog-custom-actions {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin-top: auto;
+}
+
+.listing-grid .catalog-custom small {
+  font-size: 12px;
+}
+
+@media (max-width: 660px) {
+  .listing-grid {
+    gap: 30px;
+  }
+}

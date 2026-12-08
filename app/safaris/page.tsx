@@ -5,7 +5,7 @@ import { Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import { todayInArusha } from "@/lib/booking-date";
 import { asset } from "@/lib/site";
-import { getTripContent } from "@/lib/trip-content";
+import { getTripContent, withListingPhotos } from "@/lib/trip-content";
 import "./listing.css";
 
 export const metadata = seo(
@@ -15,20 +15,6 @@ export const metadata = seo(
   asset("84:500", "imgHeroImage"),
 );
 
-const listingPhotos: Record<string, [string, string]> = {
-  "tarangire-serengeti-ngorongoro": ["imgPhotoTour", "Lion resting in dry grass"],
-  "manyara-ngorongoro-tarangire": ["imgPhotoTour1", "Ngorongoro Crater from above"],
-  "serengeti-lodge-safari": ["imgPhotoTour2", "Hippopotamus beside a shaded pool"],
-  "maasai-village-lake-natron": ["imgPhotoTour3", "A Maasai guide in a village"],
-  "northern-circuit-camping": ["imgPhotoTour4", "Giraffe on the northern safari circuit"],
-  "manyara-ngorongoro-camping": ["imgPhotoTour5", "Herd grazing on open grassland"],
-  "lake-eyasi-hadzabe": ["imgPhotoTour6", "Traveller looking out from a safari vehicle"],
-  "mikumi-flying-safari": ["imgPhotoTour7", "Elephant crossing a safari track"],
-  "kilimanjaro-lemosho": ["imgPhotoTour8", "Hikers at Stella Point on Kilimanjaro"],
-  "kilimanjaro-machame": ["imgPhotoTour9", "Hikers at a Kilimanjaro mountain camp"],
-  "materuni-day-trip": ["imgPhotoTour10", "Materuni Waterfalls"],
-};
-
 export default async function SafarisPage({
   searchParams,
 }: {
@@ -36,11 +22,7 @@ export default async function SafarisPage({
 }) {
   const [{ type }, { catalog, records }] = await Promise.all([searchParams, getTripContent()]);
   const circuit = typeof type === "string" ? type : undefined;
-  const listing = catalog.map((trip) => {
-    const photo = listingPhotos[trip.slug];
-    if (!photo || records.get(trip.slug)?.cover) return trip;
-    return { ...trip, image: asset("84:668", photo[0]), alt: photo[1] };
-  });
+  const listing = withListingPhotos(catalog, records);
   return (
     <SiteMain className="safari-listing">
       <BreadcrumbSchema items={[["Safaris", "/safaris"]]} />

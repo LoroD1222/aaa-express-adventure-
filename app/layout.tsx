@@ -11,6 +11,7 @@ import {
 } from "@/lib/site";
 import { JsonLd } from "@/lib/seo";
 import "./globals.css";
+import "./catalog-cards.css";
 import "./planning-promo.css";
 
 export const metadata: Metadata = {

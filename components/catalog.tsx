@@ -380,10 +380,12 @@ export function Catalog({
   initialType,
   allowed,
   compact = false,
+  listingCards = !compact,
 }: {
   initialType?: string;
   allowed: Trip[];
   compact?: boolean;
+  listingCards?: boolean;
 }) {
   const [active, setActive] = useState(
     types.includes(initialType || "") ? initialType! : "All trips",
@@ -524,14 +526,14 @@ export function Catalog({
           </div>
         )}
         <div data-section="trip-grid" className="catalog-grid-region">
-          <div className="trip-grid">
+          <div className={listingCards ? "trip-grid listing-grid" : "trip-grid"}>
             {displayed.map((t) => (
-              <TripCard key={t.slug} trip={t} catalog={!compact} />
+              <TripCard key={t.slug} trip={t} catalog={listingCards} />
             ))}
             <article className="catalog-custom">
-              {compact ? <Eyebrow>Tailor-made</Eyebrow> : (
+              {listingCards ? (
                 <span className="catalog-custom-icon"><Icon node="84:668" name="custom-route" size={24} /></span>
-              )}
+              ) : <Eyebrow>Tailor-made</Eyebrow>}
               <h3>Can’t find your trip?</h3>
               <p>
                 Mix parks, Kilimanjaro, culture and Zanzibar beaches. Tell us
@@ -539,7 +541,7 @@ export function Catalog({
               </p>
               <div className="catalog-custom-actions">
                 <Action href="/inquiry">Build a custom trip</Action>
-                {!compact && <small>Free quote within 24 hours · No payment needed</small>}
+                {listingCards && <small>Free quote within 24 hours · No payment needed</small>}
               </div>
             </article>
           </div>

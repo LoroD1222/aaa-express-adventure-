@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Catalog } from "@/components/catalog";
 import { Hero, SiteMain } from "@/components/shell";
-import { Action, Eyebrow, Promo } from "@/components/ui";
+import { Arrow, Eyebrow, Icon, Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import { asset } from "@/lib/site";
-import { getTripContent } from "@/lib/trip-content";
+import { getTripContent, withListingPhotos } from "@/lib/trip-content";
+import "./day-trips.css";
 
 export const metadata = seo(
   "Arusha Day Trips & Tanzania Cultural Tours",
@@ -12,10 +13,36 @@ export const metadata = seo(
   "/day-trips",
   asset("84:500", "imgHeroImage"),
 );
+
+const ideas = [
+  {
+    title: "Arusha National Park",
+    text: "Look for giraffes, forest wildlife and birds around the Momella Lakes.",
+    href: "/destinations/arusha-national-park",
+    action: "Explore the park",
+    icon: { node: "94:1094", name: "pin" },
+  },
+  {
+    title: "Tarangire National Park",
+    text: "Set out early for baobabs and elephant country on a full-day game drive.",
+    href: "/destinations/tarangire",
+    action: "Explore Tarangire",
+    icon: { node: "105:1489", name: "season-wildlife" },
+  },
+  {
+    title: "Tengeru coffee",
+    text: "Ask about visiting a coffee producer near Arusha and seeing how the beans are prepared.",
+    href: "/inquiry?type=Day%20trip",
+    action: "Ask about Tengeru",
+    icon: { node: "94:1094", name: "route" },
+  },
+];
+
 export default async function DayTripsPage() {
-  const { trips } = await getTripContent();
+  const { trips, records } = await getTripContent();
+  const dayTrips = trips.filter((trip) => trip.days === 1 || trip.type === "Cultural");
   return (
-    <SiteMain>
+    <SiteMain className="day-trips">
       <BreadcrumbSchema items={[["Day trips", "/day-trips"]]} />
       <Hero
         node="84:500"
@@ -24,47 +51,24 @@ export default async function DayTripsPage() {
         description="Spend a day in the forest, on a coffee farm or in the company of local hosts. Our Arusha team will help you plan the details."
         crumb="Day trips"
       />
-      <Catalog
-        compact
-        allowed={trips.filter(
-          (t) => t.days === 1 || t.type === "Cultural",
-        )}
-      />
-      <section className="section tone" data-section="day-trip-ideas">
+      <Catalog compact listingCards allowed={withListingPhotos(dayTrips, records)} />
+      <section className="section tone day-trip-ideas" id="from-arusha" data-section="day-trip-ideas">
         <div className="wrap">
           <div className="section-heading">
             <Eyebrow>From Arusha</Eyebrow>
             <h2>Make the most of a free day</h2>
           </div>
           <div className="cards-three">
-            <article className="fact-card">
-              <h3>Arusha National Park</h3>
-              <p>
-                Look for giraffes, forest wildlife and birds around the Momella
-                Lakes.
-              </p>
-              <Link href="/destinations/arusha-national-park">
-                Explore the park →
-              </Link>
-            </article>
-            <article className="fact-card">
-              <h3>Tarangire National Park</h3>
-              <p>
-                Set out early for baobabs and elephant country on a full-day
-                game drive.
-              </p>
-              <Link href="/destinations/tarangire">Explore Tarangire →</Link>
-            </article>
-            <article className="fact-card">
-              <h3>Tengeru coffee</h3>
-              <p>
-                Ask about visiting a coffee producer near Arusha and seeing how
-                the beans are prepared.
-              </p>
-              <Action href="/inquiry?type=Day%20trip" variant="secondary">
-                Ask about Tengeru
-              </Action>
-            </article>
+            {ideas.map(({ title, text, href, action, icon }) => (
+              <article className="fact-card" key={href}>
+                <span className="day-trip-idea-icon"><Icon {...icon} size={20} /></span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+                <Link className="day-trip-idea-link" href={href} prefetch={false}>
+                  {action} <Arrow />
+                </Link>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -73,6 +77,8 @@ export default async function DayTripsPage() {
         title="Plan a day"
         emphasis="with us."
         href="/inquiry?type=Day%20trip"
+        layout="planning"
+        reviewsLabel="155+ reviews"
       />
     </SiteMain>
   );

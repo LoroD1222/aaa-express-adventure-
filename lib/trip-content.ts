@@ -4,7 +4,7 @@ import { cache } from "react";
 import { z } from "zod";
 import type { ItineraryPlan, ItineraryStop } from "./itinerary";
 import { pilotSlugs, sanityTrip, tripDocumentId, type SanityTrip } from "./sanity-trip-model";
-import { catalogTrips, featured, riverTrip, trips, type Trip } from "./site";
+import { asset, catalogTrips, featured, riverTrip, trips, type Trip } from "./site";
 
 const imageFields = `"src": coalesce(image.asset->url, bundledPath), alt, caption, credit, sourceUrl, license, licenseUrl`;
 const query = `*[_type == "aaaTrip" && _id in $ids && slug.current in $slugs]{
@@ -18,6 +18,29 @@ const query = `*[_type == "aaaTrip" && _id in $ids && slug.current in $slugs]{
 }`;
 
 const bundledFeatured = [...featured, riverTrip, trips[7]];
+
+const listingPhotos: Record<string, [string, string]> = {
+  "tarangire-serengeti-ngorongoro": ["imgPhotoTour", "Lion resting in dry grass"],
+  "manyara-ngorongoro-tarangire": ["imgPhotoTour1", "Ngorongoro Crater from above"],
+  "serengeti-lodge-safari": ["imgPhotoTour2", "Hippopotamus beside a shaded pool"],
+  "maasai-village-lake-natron": ["imgPhotoTour3", "A guide holding a bow near a thatched home"],
+  "northern-circuit-camping": ["imgPhotoTour4", "Giraffe on the northern safari circuit"],
+  "manyara-ngorongoro-camping": ["imgPhotoTour5", "Herd grazing on open grassland"],
+  "lake-eyasi-hadzabe": ["imgPhotoTour6", "Traveller looking out from a safari vehicle"],
+  "mikumi-flying-safari": ["imgPhotoTour7", "Elephant crossing a safari track"],
+  "kilimanjaro-lemosho": ["imgPhotoTour8", "Hikers at Stella Point on Kilimanjaro"],
+  "kilimanjaro-machame": ["imgPhotoTour9", "Hikers at a Kilimanjaro mountain camp"],
+  "materuni-day-trip": ["imgPhotoTour10", "Materuni Waterfalls"],
+};
+
+export function withListingPhotos(list: Trip[], records: ReadonlyMap<string, SanityTrip>) {
+  return list.map((trip) => {
+    const photo = listingPhotos[trip.slug];
+    if (!photo || records.get(trip.slug)?.cover) return trip;
+    const [name, alt] = photo;
+    return { ...trip, image: asset("84:668", name), alt };
+  });
+}
 
 async function readPilotTrips(projectId: string) {
   const dataset = process.env.SANITY_DATASET || "production";

@@ -53,13 +53,12 @@
   border-inline-start: 1px solid var(--border);
 }
 
-.safari-listing .catalog-field-icon,
-.safari-listing .catalog-custom-icon {
+.safari-listing .catalog-field-icon {
   display: grid;
   place-items: center;
 }
 
-.safari-listing :is(.catalog-selectors, .catalog-sort, .catalog-custom-icon, .trip-card, .season-card, .season-legend, .feature) img[src$=".svg"] {
+.safari-listing :is(.catalog-selectors, .catalog-sort, .season-card, .season-legend, .feature) img[src$=".svg"] {
   width: auto;
   height: auto;
 }
@@ -174,85 +173,6 @@
   border: 0;
   border-radius: 0;
   cursor: pointer;
-}
-
-.safari-listing .trip-grid {
-  gap: 48px 32px;
-}
-
-.safari-listing .trip-card {
-  display: flex;
-  flex-direction: column;
-}
-
-.safari-listing .catalog .trip-photo {
-  aspect-ratio: 405 / 460;
-}
-
-.safari-listing .trip-days {
-  gap: 6px;
-  padding: 7px 12px;
-  font-weight: 500;
-}
-
-.safari-listing .trip-copy {
-  padding-block: 22px 20px;
-}
-
-.safari-listing .trip-card h3 {
-  margin-top: 0;
-}
-
-.safari-listing .trip-meta {
-  gap: 6px 16px;
-  margin-top: 8px;
-  font-size: 14px;
-}
-
-.safari-listing .trip-bottom {
-  margin-top: auto;
-  padding-top: 12px;
-  font-size: 13px;
-}
-
-.safari-listing .catalog-custom {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  gap: 18px;
-  min-height: 0;
-  padding: clamp(22px, 2.23vw, 32px);
-}
-
-.safari-listing .catalog-custom-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
-  background: var(--white);
-}
-
-.safari-listing .catalog-custom h3 {
-  max-width: 9ch;
-  font-size: clamp(32px, 3.06vw, 44px);
-  line-height: 1;
-  font-weight: 400;
-  letter-spacing: -0.03em;
-}
-
-.safari-listing .catalog-custom p,
-.safari-listing .catalog-custom small {
-  color: var(--muted);
-}
-
-.safari-listing .catalog-custom-actions {
-  display: grid;
-  gap: 10px;
-  width: 100%;
-  margin-top: auto;
-}
-
-.safari-listing .catalog-custom small {
-  font-size: 12px;
 }
 
 .safari-listing .catalog-pagination {
@@ -662,9 +582,5 @@
   .safari-listing .category-filter .pill-button,
   .safari-listing .catalog-sort {
     min-height: 44px;
-  }
-
-  .safari-listing .trip-grid {
-    gap: 30px;
   }
 }

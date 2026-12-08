@@ -1,0 +1,86 @@
+.day-trip-ideas {
+  padding-block: clamp(52px, 6.67vw, 96px);
+}
+
+.day-trip-ideas .section-heading {
+  margin-bottom: clamp(24px, 3.33vw, 48px);
+}
+
+.day-trip-ideas .section-heading .eyebrow {
+  background: var(--white);
+}
+
+.day-trip-ideas h2 {
+  font-size: clamp(34px, 3.33vw, 48px);
+  letter-spacing: -0.02em;
+}
+
+.day-trip-ideas .cards-three {
+  gap: 20px;
+}
+
+.day-trip-ideas .fact-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  border: 0;
+  border-radius: var(--radius);
+  padding: clamp(20px, 1.95vw, 28px);
+}
+
+.day-trip-ideas .fact-card h3 {
+  font-size: 24px;
+}
+
+.day-trip-ideas .fact-card p {
+  line-height: 1.5;
+}
+
+.day-trip-idea-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--cream);
+}
+
+.day-trip-idea-icon img {
+  object-fit: contain;
+}
+
+.day-trip-idea-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: auto;
+  color: var(--forest);
+  font: 600 14px/1.4 Inter, sans-serif;
+}
+
+.day-trips .planning-promo .promo-split > img {
+  border-radius: 0;
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .day-trips .listing-grid h3 a:hover {
+    color: var(--forest);
+    text-decoration: none;
+  }
+
+  .day-trips .listing-grid .trip-bottom a:hover,
+  .day-trips .safari-promo-trust a:hover,
+  .day-trip-idea-link:hover {
+    color: var(--forest-hover);
+    text-decoration: none;
+  }
+}
+
+@media (max-width: 660px) {
+  .day-trips .catalog .listing-grid .trip-photo {
+    aspect-ratio: 4 / 3;
+  }
+}
