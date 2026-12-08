@@ -70,9 +70,47 @@
   font: 600 14px/1.4 Inter, sans-serif;
 }
 
-.day-trips .planning-promo .promo-split > img {
+.day-trips .planning-promo .promo-split > :is(img, .shade) {
   border-radius: 0;
-  opacity: 1;
+}
+
+.day-trips .planning-promo .safari-promo-trust {
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.day-trips .safari-promo-trust a:first-child img {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+
+.day-trips .safari-promo-trust img[src$=".svg"] {
+  margin-inline: 2px;
+}
+
+.day-trips .safari-promo-badge {
+  background: rgb(15 26 18 / 45%);
+  box-shadow: none;
+  backdrop-filter: blur(10px);
+  text-shadow: none;
+}
+
+.day-trips .safari-promo-badge small {
+  margin-top: 1px;
+  color: rgb(255 255 255 / 80%);
+}
+
+@media (min-width: 1021px) {
+  .day-trips .promo-wrap.planning-promo .promo-split {
+    min-height: 0;
+  }
+
+  .day-trips .planning-promo .promo-split .shade {
+    inset: 0 auto 0 47.36%;
+    width: min(341px, 24.36%);
+    background: linear-gradient(90deg, var(--cream), rgb(247 244 238 / 75%) 35%, transparent);
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
