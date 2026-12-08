@@ -1,6 +1,22 @@
 import { test, expect } from "@playwright/test";
 import { viewports } from "../../lib/routes";
 
+test("homepage planning banner centers its content and background", async ({ page }) => {
+  await page.setViewportSize({ width: 1255, height: 1065 });
+  await page.goto("/");
+  const banner = page.locator(".promo-home");
+  const content = banner.locator(".promo-content");
+  const image = banner.locator(":scope > img");
+  const bannerBounds = (await banner.boundingBox())!;
+  const contentBounds = (await content.boundingBox())!;
+  const imageBounds = (await image.boundingBox())!;
+
+  expect(contentBounds.x + contentBounds.width / 2)
+    .toBeCloseTo(bannerBounds.x + bannerBounds.width / 2);
+  expect(imageBounds).toEqual(bannerBounds);
+  await expect(image).toHaveCSS("object-fit", "cover");
+});
+
 for (const viewport of [...viewports, { width: 881, height: 900 }, { width: 2048, height: 1080 }])
   test(
     "home, safari results and inquiry fit " + viewport.width + "×" + viewport.height,

@@ -144,6 +144,26 @@ test("destination and safari card hover keeps dimensions stable before opening t
   await expect(page).toHaveURL(path);
 });
 
+test("day trip ideas highlight on hover and keyboard focus without shifting", async ({ page }) => {
+  await page.goto("/day-trips#from-arusha");
+  const card = page.locator("#from-arusha .fact-card").first();
+  const link = card.getByRole("link", { name: "Explore the park" });
+  const initial = await background(card);
+  const size = await dimensions(card);
+
+  await link.hover();
+  await expect(card).not.toHaveCSS("background-color", initial);
+  await expect(link).toHaveCSS("text-decoration-line", "none");
+  expect(await dimensions(card)).toEqual(size);
+
+  await page.getByRole("heading", { name: "Make the most of a free day" }).hover();
+  await expect(card).toHaveCSS("background-color", initial);
+  await link.focus();
+  await expect(link).toHaveCSS("outline-style", "solid");
+  await expect(card).not.toHaveCSS("background-color", initial);
+  expect(await dimensions(card)).toEqual(size);
+});
+
 test("catalog resets incompatible filters and follows filter links on the same route", async ({ page }) => {
   await page.goto("/safaris?type=Northern%20circuit");
   await expect(page.getByRole("button", { name: "Northern circuit", exact: true })).toHaveAttribute("aria-pressed", "true");

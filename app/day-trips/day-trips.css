@@ -27,6 +27,12 @@
   border: 0;
   border-radius: var(--radius);
   padding: clamp(20px, 1.95vw, 28px);
+  background-color: color-mix(in srgb, var(--day-trip-idea-highlight, var(--white)), var(--white));
+  box-shadow: inset 0 0 0 1px var(--day-trip-idea-highlight, transparent);
+}
+
+.day-trip-ideas .fact-card:has(.day-trip-idea-link:focus-visible) {
+  --day-trip-idea-highlight: #e8f0e3;
 }
 
 .day-trip-ideas .fact-card h3 {
@@ -43,7 +49,7 @@
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: var(--cream);
+  background-color: var(--day-trip-idea-highlight, var(--cream));
 }
 
 .day-trip-idea-icon img {
@@ -66,6 +72,10 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .day-trip-ideas .fact-card:hover {
+    --day-trip-idea-highlight: #e8f0e3;
+  }
+
   .day-trips .listing-grid h3 a:hover {
     color: var(--forest);
     text-decoration: none;
@@ -76,6 +86,16 @@
   .day-trip-idea-link:hover {
     color: var(--forest-hover);
     text-decoration: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .day-trip-ideas .fact-card {
+    transition: background-color 160ms ease-out, box-shadow 160ms ease-out;
+  }
+
+  .day-trip-idea-icon {
+    transition: background-color 160ms ease-out;
   }
 }
 

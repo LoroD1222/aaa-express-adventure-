@@ -570,18 +570,9 @@
     padding-bottom: clamp(40px, 4.167vw, 60px);
   }
 
-  .promo-home > img {
-    left: -2.49% !important;
-    width: 104.99% !important;
-    height: 105.6% !important;
-    max-width: none;
-    object-fit: fill;
-  }
-
   .promo-home .promo-content {
-    align-self: flex-start;
-    width: min(40%, 560px);
-    margin: clamp(48px, 4.722vw, 68px) 0 28px 14.286%;
+    width: min(100%, 560px);
+    margin: clamp(48px, 4.722vw, 68px) auto 28px;
     padding: 0;
     gap: 24px;
   }
