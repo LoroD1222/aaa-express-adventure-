@@ -180,10 +180,6 @@ export default async function Home() {
           </div>
           <Navigation />
           <div className="home-hero-copy">
-            <span className="eyebrow">
-              <Icon node="9:69" name="imgIconPin" size={16} />
-              Tanzania safari specialists · Arusha
-            </span>
             <h1>
               <span className="home-hero-line"><span>Tanzania,</span></span>{" "}
               <em className="home-hero-line"><span>the wild way.</span></em>

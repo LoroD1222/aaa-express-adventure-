@@ -108,13 +108,11 @@
     animation: home-hero-fade-up .7s 2.65s ease-out backwards;
   }
 
-  .home-hero-copy > .eyebrow,
   .home-hero .hero-proof,
   .home-hero-copy .action.secondary {
     animation: home-hero-fade .65s 1.75s ease-out backwards;
   }
 
-  .home-hero-copy > .eyebrow { animation-delay: 1.55s; }
   .home-hero-copy .action.secondary { animation-delay: 3.35s; }
 
   .home-hero .migration {
@@ -138,7 +136,7 @@
 
   .home-hero:is([data-hero-settled], :has(:focus-visible, .mobile-menu[open], .nav-item[data-open="true"])) :is(
     .hero-frame, .home-hero-media, .site-header, .home-hero-line > span, .home-hero-lead,
-    .home-hero-copy > .eyebrow, .hero-proof, .migration, .home-hero-copy .action.secondary,
+    .hero-proof, .migration, .home-hero-copy .action.secondary,
     .home-hero-label, .home-hero-primary .arrow
   ),
   .home-hero:is([data-hero-settled], :has(:focus-visible, .mobile-menu[open], .nav-item[data-open="true"])) .migration-seasons .active::before,

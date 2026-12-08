@@ -677,7 +677,6 @@ img {
   justify-items: center;
   gap: 24px;
 }
-.home-hero-copy .eyebrow,
 .promo:not(.promo-split) .eyebrow,
 .page-hero .eyebrow {
   justify-self: center;
@@ -3900,10 +3899,13 @@ body:has(.booking-calendar[open]) {
   object-fit: cover;
 }
 .kilimanjaro-page .page-hero-media > img {
-  object-position: 63% 46%;
+  object-position: 56% 16%;
 }
 .page-hero .shade {
   background: linear-gradient(180deg, #0a120da6, #0a120d66 50%, #0a120db3);
+}
+.kilimanjaro-page .page-hero .shade {
+  background: linear-gradient(180deg, #0a120d87, #0a120d33 29%, #0a120d6e 56%, #0a120db0);
 }
 .trip-hero .shade {
   background: linear-gradient(

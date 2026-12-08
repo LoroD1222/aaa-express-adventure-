@@ -4,7 +4,7 @@ import { Faq, Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import { getTripContent } from "@/lib/trip-content";
 
-const heroImage = "/kilimanjaro/mount-kilimanjaro.webp";
+const heroImage = "/kilimanjaro/road-to-kilimanjaro.webp";
 
 export const metadata = seo(
   "Kilimanjaro Climbing Tours & Mount Meru Treks",
@@ -20,7 +20,9 @@ export default async function KilimanjaroPage() {
       <Hero
         node="94:952"
         image={heroImage}
-        imageAlt="Aerial view of the snow-capped summit of Mount Kilimanjaro above the clouds"
+        imageAlt="Snow-capped Mount Kilimanjaro beyond a dirt road and open grassland"
+        imageSizes="(max-width: 850px) 850px, 100vw"
+        imageQuality={85}
         title="Climb Mount"
         emphasis="Kilimanjaro."
         description="Compare Lemosho and Machame itineraries with our local mountain team, or ask us about trekking Mount Meru."

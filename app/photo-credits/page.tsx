@@ -64,7 +64,7 @@ export default async function PhotoCredits() {
           </section>
           <h2>Kilimanjaro hero photo</h2>
           <p>
-            <a href="https://app.envato.com/search/photos/6a7c31d4-f869-4f95-b3c6-ce02b2b6e554?itemType=photos&amp;term=kilimanjaro">Kilimanjaro. Tanzania</a> by k_elvira.{" "}
+            <a href="https://app.envato.com/search/photos/7c751651-6ae4-4ef0-8e45-b1d01f7b21ad?itemType=photos&amp;term=kilimanjaro">the road to Kilimanjaro</a> by moroka.{" "}
             <a href="https://elements.envato.com/license-terms">Envato Commercial License</a>
           </p>
           <h2>Itinerary photography</h2>

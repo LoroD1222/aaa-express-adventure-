@@ -72,7 +72,7 @@ test("desktop plays the landscape video and switches to the tablet still", async
 });
 
 test("the mobile intro preserves layout and the planner reveals once", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 780 });
+  await page.setViewportSize({ width: 320, height: 700 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const frame = page.locator(".home-hero .hero-frame");
