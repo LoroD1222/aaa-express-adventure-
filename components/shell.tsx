@@ -246,12 +246,17 @@ export function Footer() {
     </footer>
   );
 }
-export function SiteMain({ children, className }: { children: ReactNode; className?: string }) {
+export function SiteMain({ children, className, header }: {
+  children: ReactNode;
+  className?: string;
+  header?: ReactNode;
+}) {
   return (
     <>
       <a href="#main" className="skip-link">
         Skip to content
       </a>
+      {header}
       <main id="main" tabIndex={-1} className={className}>
         {children}
       </main>

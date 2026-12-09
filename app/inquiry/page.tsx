@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { isBookingMonth, todayInArusha } from "@/lib/booking-date";
 import { InquiryForm } from "@/components/inquiry-form";
-import { Hero, SiteMain } from "@/components/shell";
+import { Navigation } from "@/components/navigation";
+import { SiteMain } from "@/components/shell";
 import { Icon, Photo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import {
@@ -86,15 +87,8 @@ export default async function InquiryPage({
     message: trip && "Trip: " + trip.title,
   };
   return (
-    <SiteMain>
+    <SiteMain header={<div className="inquiry-header"><Navigation /></div>}>
       <BreadcrumbSchema items={[["Plan your trip", "/inquiry"]]} />
-      <Hero
-        node="93:938"
-        title="Let’s plan your"
-        emphasis="Tanzania trip."
-        description="Tell us a little about your dream trip. Our Arusha team replies with a free, tailor-made quote within 24 hours."
-        crumb="Plan your trip"
-      />
       <section className="section inquiry-section" data-section="inquiry">
         <div className="wrap inquiry-layout">
           <InquiryForm
@@ -106,12 +100,12 @@ export default async function InquiryPage({
             <div className="inquiry-chat-card">
               <div className="inquiry-chat-heading">
                 <span className="inquiry-chat-icon"><Icon node="93:1025" name="contact-whatsapp" size={16} /></span>
-                <div><h3>Prefer to chat?</h3><p>Message our Arusha team</p></div>
+                <div><h2>Prefer to chat?</h2><p>Message our Arusha team</p></div>
               </div>
               <Link prefetch={false} className="action primary" href={whatsapp()}>WhatsApp {mobile}</Link>
             </div>
             <div>
-              <h3>Visit or call us</h3>
+              <h2>Visit or call us</h2>
               <dl>
                 {contactRows.map(({ label, icon, text, href }) => (
                   <div className="inquiry-contact-row" key={label}>

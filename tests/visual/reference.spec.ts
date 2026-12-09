@@ -13,7 +13,13 @@ for (const { route } of figmaRoutes)
         [...document.images].map((img) => img.decode().catch(() => undefined)),
       );
     });
-    await expect(page.locator('[data-section="hero"]')).toBeVisible();
+    const hero = page.locator('[data-section="hero"]');
+    if (route === "/inquiry") {
+      await expect(hero).toHaveCount(0);
+      await expect(page.getByRole("heading", { level: 1, name: "Book your Tanzania trip" })).toBeVisible();
+    } else {
+      await expect(hero).toBeVisible();
+    }
     await expect(page.locator('[data-section="footer"]')).toBeVisible();
     expect(
       await page.evaluate(() =>

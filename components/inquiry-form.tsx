@@ -473,13 +473,13 @@ export function InquiryForm({
     "aria-describedby": errors[name]?.length ? "error-" + name : undefined,
   });
   const title = (index: number) => (
-    <h3 id={"inquiry-step-" + index} data-step-title tabIndex={-1}>{questions[index]}</h3>
+    <h2 id={"inquiry-step-" + index} data-step-title tabIndex={-1}>{questions[index]}</h2>
   );
 
   return (
     <form ref={form} className="inquiry-card inquiry-wizard" onSubmit={onSubmit} aria-labelledby="form-title" aria-busy={busy} data-inquiry-step={step + 1} noValidate>
       <div>
-        <h2 id="form-title">Book your Tanzania trip</h2>
+        <h1 id="form-title">Book your Tanzania trip</h1>
         <p className="muted">Free quote within 24 hours. No payment needed now.</p>
       </div>
       <div className="inquiry-progress">
@@ -574,7 +574,7 @@ export function InquiryForm({
         )}
         {isMonthChoice && /^\d{4}$/.test(selectedYear) && Number(selectedYear) >= year && (
           <div className="inquiry-choice-block">
-            <h4>Choose a month</h4>
+            <h3>Choose a month</h3>
             <InquiryOptions
               label="Travel month" options={calendarMonths}
               selected={monthLabel}
@@ -613,7 +613,7 @@ export function InquiryForm({
                 {fieldError("departure")}
               </div>
             </div>
-            <h4>How flexible are your dates?</h4>
+            <h3>How flexible are your dates?</h3>
             <InquiryOptions
               label="Date flexibility" options={flexibilityChoices}
               selected={flexibilityChoices[flexibilityDays.indexOf(flexibility)]}
@@ -630,7 +630,7 @@ export function InquiryForm({
           if (!duration) return null;
           return (
             <div key={experience} className="inquiry-choice-block">
-              <h4>{experience} duration</h4>
+              <h3>{experience} duration</h3>
               <InquiryChoiceCards
                 label={experience + " duration"} options={duration.choices}
                 image={duration.image} selected={durations[experience]}
@@ -657,7 +657,7 @@ export function InquiryForm({
         {title(4)}
         {hasClimb && (
           <div className="inquiry-choice-block">
-            <h4>How would you like to climb Kilimanjaro?</h4>
+            <h3>How would you like to climb Kilimanjaro?</h3>
             <InquiryOptions label="Kilimanjaro climb style" options={climbStyles} selected={climb} onSelect={setClimb} />
           </div>
         )}
@@ -708,7 +708,7 @@ export function InquiryForm({
         {title(finalStep)}
         <section className="inquiry-summary" aria-labelledby="inquiry-summary-title">
           <div className="inquiry-summary-heading">
-            <h4 id="inquiry-summary-title">Your trip summary</h4>
+            <h3 id="inquiry-summary-title">Your trip summary</h3>
             <Image src="/inquiry/line-safari.svg" alt="" width={66} height={45} unoptimized />
           </div>
           <dl className="inquiry-review">
@@ -732,7 +732,7 @@ export function InquiryForm({
             ))}
           </dl>
         </section>
-        <h4>Your contact details</h4>
+        <h3>Your contact details</h3>
         <div className="fields-two inquiry-contact-fields">
           <label>Full name <span aria-hidden="true">*</span>
             <input name="name" autoComplete="name" required maxLength={100} {...attributes("name")} />
@@ -754,7 +754,7 @@ export function InquiryForm({
             </label>
           </div>
         </div>
-        <h4>How should we contact you?</h4>
+        <h3>How should we contact you?</h3>
         <InquiryOptions label="Preferred contact method" options={contactMethods} selected={contact} onSelect={setContact} />
         <label className="consent">
           <input name="consent" type="checkbox" required {...attributes("consent")} />

@@ -2724,8 +2724,28 @@ body:has(.booking-calendar[open]) {
     margin-top: 0;
   }
 }
+.inquiry-header {
+  border-bottom: 1px solid var(--border);
+}
+.inquiry-header .site-header {
+  max-width: calc(var(--measure) + 80px);
+  margin-inline: auto;
+  color: var(--ink);
+}
+.inquiry-header .nav-item > a {
+  text-shadow: none;
+}
+.inquiry-header .nav-item > :is(a, button):focus-visible {
+  outline-color: var(--forest);
+}
+.inquiry-header .nav-item:is([data-open="true"], :focus-within) {
+  background: var(--cream);
+}
+.inquiry-header .mobile-toggle {
+  background-color: var(--forest);
+}
 .inquiry-section {
-  padding-top: 50px;
+  padding-top: clamp(24px, 4vw, 48px);
   padding-bottom: 52px;
 }
 .inquiry-layout {
@@ -2742,7 +2762,7 @@ body:has(.booking-calendar[open]) {
   gap: 27px;
   position: relative;
 }
-.inquiry-card h2 {
+.inquiry-card h1 {
   font-size: clamp(32px, 3.25vw, 48px);
   margin-bottom: 8px;
 }
@@ -2853,11 +2873,17 @@ body:has(.booking-calendar[open]) {
   min-width: 0;
   gap: clamp(16px, 1.75vw, 25px);
 }
-.inquiry-step h3 {
+.inquiry-step h2,
+.inquiry-aside h2 {
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.inquiry-step h2 {
   font-size: clamp(24px, 3vw, 34px);
   text-align: center;
 }
-.inquiry-step h4 {
+.inquiry-step h3 {
   color: var(--forest);
   font-size: 18px;
   text-align: center;
@@ -3193,7 +3219,7 @@ body:has(.booking-calendar[open]) {
   gap: 8px;
   margin-bottom: 8px;
 }
-.inquiry-summary-heading h4 {
+.inquiry-summary-heading h3 {
   text-align: left;
 }
 .inquiry-review {
@@ -3349,6 +3375,9 @@ body:has(.booking-calendar[open]) {
 .inquiry-aside {
   display: grid;
   gap: 20px;
+}
+.inquiry-aside h2 {
+  font-size: var(--small-heading);
 }
 .inquiry-aside > div {
   background: var(--cream);
@@ -4567,7 +4596,7 @@ body:has(.mobile-menu[open], .lightbox[open]) {
     scroll-margin-top: 114px;
   }
   .inquiry-section {
-    padding-block: 80px 96px;
+    padding-bottom: 96px;
   }
   .inquiry-layout {
     grid-template-columns: minmax(0, 832fr) minmax(280px, 400fr);
@@ -4788,6 +4817,15 @@ body:has(.mobile-menu[open], .lightbox[open]) {
 @media (hover: hover) and (pointer: fine) {
   .site-header .brand:hover {
     color: var(--sand);
+  }
+  .inquiry-header .site-header .brand:hover {
+    color: var(--forest);
+  }
+  .inquiry-header .nav-item:hover {
+    background: var(--cream);
+  }
+  .inquiry-header .mobile-toggle:hover {
+    background-color: var(--forest-hover);
   }
   .footer-brand .brand:hover {
     color: var(--forest);
