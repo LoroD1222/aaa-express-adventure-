@@ -1396,8 +1396,27 @@ summary::-webkit-details-marker {
 .footer-legal {
   gap: 4px 16px;
 }
-.footer-legal p > span {
-  margin-inline: 4px;
+.footer-copyright {
+  display: flex;
+  align-items: center;
+  gap: 4px 14px;
+}
+.footer-credit {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: var(--pill);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+}
+.footer-credit img {
+  display: block;
+  width: 23px;
+  height: auto;
 }
 .footer-utilities a,
 .footer-social a {
@@ -1462,6 +1481,11 @@ summary::-webkit-details-marker {
   .footer-links a {
     align-content: center;
     min-height: 44px;
+  }
+  .footer-copyright {
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: flex-start;
   }
   .footer-social a,
   .footer-social .footer-top,
@@ -4768,7 +4792,7 @@ body:has(.mobile-menu[open], .lightbox[open]) {
   .footer-brand .brand:hover {
     color: var(--forest);
   }
-  :is(.footer-links, .footer-contact, .footer-legal) a:hover,
+  :is(.footer-links, .footer-contact, .footer-legal) a:where(:not(.footer-credit)):hover,
   .footer-social a:not(.footer-top):hover,
   .contact-map:hover {
     --footer-link-highlight: #e8f0e3;
@@ -4784,6 +4808,10 @@ body:has(.mobile-menu[open], .lightbox[open]) {
   }
   .footer-social .footer-top:hover {
     background-color: var(--forest-hover);
+  }
+  .footer-credit:hover {
+    background-color: var(--sand);
+    color: var(--forest);
   }
   :is(.action, .circle):hover:not(:disabled, :active) {
     box-shadow: 0 5px 14px #16201a24;
@@ -4845,8 +4873,14 @@ body:has(.mobile-menu[open], .lightbox[open]) {
   .brand {
     transition: color 160ms ease;
   }
-  .footer :is(.contact-map, .footer-legal a, .footer-social a) {
+  .footer :is(.contact-map, .footer-legal a:where(:not(.footer-credit)), .footer-social a) {
     transition: background-color 150ms ease-out, color 150ms ease-out;
+  }
+  .footer-credit {
+    transition: background-color 200ms ease, color 200ms ease, transform 200ms ease;
+  }
+  .footer-credit:hover {
+    transform: translateY(-2px);
   }
   :is(.action, .circle, .trip-bottom a) > .arrow {
     --arrow-hover-x: 3px;

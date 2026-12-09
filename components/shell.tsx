@@ -204,9 +204,20 @@ export function Footer() {
         </div>
         <div className="footer-bottom">
           <div className="footer-legal">
+            <div className="footer-copyright">
+              <p>© {new Date().getUTCFullYear()} {company}</p>
+              <a
+                className="footer-credit"
+                href="https://www.safaridigital.co.tz/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Website by Safari Digital"
+              >
+                <span>Website by</span>
+                <img src="/safari-digital-elephant.svg" alt="" width={317} height={248} />
+              </a>
+            </div>
             <p>
-              © {new Date().getUTCFullYear()} {company}
-              <span aria-hidden="true"> · </span>
               <a href={tato} target="_blank" rel="noopener noreferrer">
                 Member of the Tanzania Association of Tour Operators
               </a>

@@ -33,6 +33,7 @@ test("footer links use the verified business destinations", async ({ page }) => 
     ["We’re here · Arusha India Street, Arusha 23101", maps],
     ["Partner with us", origin + "/tanzania-tourism-investment-partnership/"],
     ["Member of the Tanzania Association of Tour Operators", tato],
+    ["Website by Safari Digital", "https://www.safaridigital.co.tz/"],
     ["Facebook", "https://www.facebook.com/AaaExpressAdventureLtd"],
     ["Instagram", "https://www.instagram.com/aaaexpressadventureltd/"],
     ["LinkedIn", "https://www.linkedin.com/company/aaa-express-adventure-ltd/posts/?feedView=all"],
