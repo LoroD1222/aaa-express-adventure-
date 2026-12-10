@@ -1,18 +1,21 @@
 {
   "11-day-tanzania-safari-and-ol-doinyo-lengai-climb": {
-    "src": "/kilimanjaro/cards/11-day-tanzania-safari-and-ol-doinyo-lengai-climb.webp",
+    "src": "/itinerary-photos/legacy/ol-doinyo-lengai.webp",
     "alt": "Ol Doinyo Lengai rising above the plains",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2025/01/7xm.xyz882771-1024x667.jpg"
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2025/01/7xm.xyz882771.jpg",
+    "highQuality": true
   },
   "11-days-tanzania-midrange-safari": {
-    "src": "/kilimanjaro/cards/11-days-tanzania-midrange-safari.webp",
-    "alt": "Rhinoceros walking across green grassland",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/08/pexels-linda-3401193-5915794-scaled.jpg"
+    "src": "/itinerary-photos/legacy/midrange-safari-rhino.webp",
+    "alt": "A rhinoceros walking across green grassland",
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/08/pexels-linda-3401193-5915794-scaled.jpg",
+    "highQuality": true
   },
   "12-days-trekking-maasai-land-with-maasai-warriors-game-drive-in-serengeti-ngorongoro-lake-manyara-and-tarangire": {
-    "src": "/kilimanjaro/cards/maasai-land-trek-and-safari.webp",
+    "src": "/itinerary-photos/legacy/maasai-trek-zebras.webp",
     "alt": "Zebras standing in golden grassland",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/08/12-Days-Trekking-Maasai-Land-With-Maasai-Warriors-Game-Drive-In-Serengeti-Ngorongoro-and-Lake-Manyara.jpg"
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/08/12-Days-Trekking-Maasai-Land-With-Maasai-Warriors-Game-Drive-In-Serengeti-Ngorongoro-and-Lake-Manyara.jpg",
+    "highQuality": true
   },
   "13-day-tanzania-safari-and-kilimanjaro-climb": {
     "src": "/kilimanjaro/cards/13-day-tanzania-safari-and-kilimanjaro-climb.webp",
@@ -25,14 +28,16 @@
     "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/04/00270001_9f900d848afefc079a4731fecfc983c5_arc614x376_w735_us1.jpg"
   },
   "17-day-tanzania-safari-and-kilimanjaro-climb": {
-    "src": "/kilimanjaro/cards/17-day-tanzania-safari-and-kilimanjaro-climb.webp",
+    "src": "/itinerary-photos/legacy/kilimanjaro-safari-elephants.webp",
     "alt": "Elephants beside a safari vehicle in open grassland",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/08/pexels-mayuri-35634915-scaled.jpg"
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/08/pexels-mayuri-35634915.jpg",
+    "highQuality": true
   },
   "4-day-ngorongoro-crater-rim-trekking-and-game-drive": {
-    "src": "/kilimanjaro/cards/4-day-ngorongoro-crater-rim-trekking-and-game-drive.webp",
+    "src": "/itinerary-photos/legacy/ngorongoro-rim-giraffes.webp",
     "alt": "Two giraffes in a grassy clearing",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/08/pexels-microdac-37945463-scaled.jpg"
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/08/pexels-microdac-37945463-scaled.jpg",
+    "highQuality": true
   },
   "4-days-maasai-bushland-trekking": {
     "src": "/kilimanjaro/cards/4-days-maasai-bushland-trekking.webp",
@@ -40,34 +45,51 @@
     "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/04/caption.jpg"
   },
   "5-days-lake-natron-and-oldoinyo-lengai-safari": {
-    "src": "/kilimanjaro/cards/11-day-tanzania-safari-and-ol-doinyo-lengai-climb.webp",
+    "src": "/itinerary-photos/legacy/ol-doinyo-lengai.webp",
     "alt": "Ol Doinyo Lengai rising above the plains",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2025/01/7xm.xyz882771.jpg"
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2025/01/7xm.xyz882771.jpg",
+    "highQuality": true
   },
   "6-days-trek-ngorongoro-crater-rim-safari-lake-manyara-tarangire": {
-    "src": "/kilimanjaro/cards/6-days-trek-ngorongoro-crater-rim-safari-lake-manyara-tarangire.webp",
-    "alt": "Hippopotamus in a muddy river",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/08/pexels-frans-van-heerden-201846-33500836-scaled.jpg"
+    "src": "/itinerary-photos/legacy/ngorongoro-rim-hippo.webp",
+    "alt": "A hippopotamus in a muddy river",
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/08/pexels-frans-van-heerden-201846-33500836-scaled.jpg",
+    "highQuality": true
   },
   "7-days-ngorongoro-crater-highland-adventure-trekking": {
-    "src": "/kilimanjaro/cards/ngorongoro-highlands-trek.webp",
+    "src": "/itinerary-photos/legacy/ngorongoro-highlands-ridge.webp",
     "alt": "Trekkers on a ridge overlooking the Ngorongoro Highlands",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/08/7-Days-Ngorongoro-Crater-Highland-Adventure-Trekking2.jpg"
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/08/7-Days-Ngorongoro-Crater-Highland-Adventure-Trekking2.jpg",
+    "highQuality": true
+  },
+  "7-days-tanzania-lodge-safari": {
+    "src": "/itinerary-photos/legacy/lodge-safari-elephant.webp",
+    "alt": "An elephant facing the camera in open grassland",
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/08/pexels-vince-pictures-2148675359-30221303-scaled.jpg",
+    "highQuality": true
   },
   "8-day-kilimanjaro-northern-circuit-route": {
-    "src": "/kilimanjaro/cards/8-day-kilimanjaro-northern-circuit-route.webp",
-    "alt": "Orange tents below Kilimanjaro among the clouds",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/09/9-days-northern-circuit-1.webp"
+    "src": "/itinerary-photos/legacy/northern-circuit-trekkers.webp",
+    "alt": "A line of trekkers crossing a snowy slope on Kilimanjaro",
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2025/01/Kilimanjaro-Climbing-and-Hiking-Tours-21.jpg",
+    "highQuality": true
   },
   "8-day-ngorongoro-crater-rim-trek-and-game-drive": {
-    "src": "/kilimanjaro/cards/8-day-ngorongoro-crater-rim-trek-and-game-drive.webp",
-    "alt": "Lone zebra in dry grassland",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/08/pexels-ramyphotographer-35725386-scaled.jpg"
+    "src": "/itinerary-photos/legacy/ngorongoro-rim-zebra.webp",
+    "alt": "A lone zebra in dry grassland",
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/08/pexels-ramyphotographer-35725386-scaled.jpg",
+    "highQuality": true
   },
   "9-days-maasai-land-adventure-trek-with-maasai-warriors-to-mountain-of-god": {
     "src": "/kilimanjaro/cards/9-days-maasai-land-adventure-trek-with-maasai-warriors-to-mountain-of-god.webp",
     "alt": "A group of Maasai people standing together on open grassland",
     "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/04/The-Masai-Mara-Tribe-of-Tanzania.jpg"
+  },
+  "arusha-coffee-plantation-tour": {
+    "src": "/itinerary-photos/legacy/arusha-coffee-cherries.webp",
+    "alt": "Red and green coffee cherries on a branch",
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/10/coffee-plantation.jpg",
+    "highQuality": true
   },
   "kilimanjaro-lemosho": {
     "src": "/kilimanjaro/cards/kilimanjaro-lemosho.webp",
@@ -92,19 +114,22 @@
     "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/04/00270001_9f900d848afefc079a4731fecfc983c5_arc614x376_w735_us1.jpg"
   },
   "kilimanjaro-marangu-6-day": {
-    "src": "/kilimanjaro/cards/kilimanjaro-marangu-6-day.webp",
+    "src": "/itinerary-photos/legacy/marangu-kilimanjaro-summit.webp",
     "alt": "Aerial view of Kilimanjaro’s snow-covered summit",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/04/Mount-Kilimanjaro-Tanzania-3.jpg"
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/04/Mount-Kilimanjaro-Tanzania-3.jpg",
+    "highQuality": true
   },
   "kilimanjaro-rongai": {
-    "src": "/kilimanjaro/cards/kilimanjaro-rongai.webp",
+    "src": "/itinerary-photos/legacy/rongai-summit-group.webp",
     "alt": "Trekkers posing together in front of a Kilimanjaro trail sign",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/09/IMG_20230920_190130_444-1-500x360.webp"
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/09/IMG_20230920_190130_444-1.webp",
+    "highQuality": true
   },
   "kilimanjaro-shira": {
-    "src": "/kilimanjaro/cards/kilimanjaro-shira.webp",
-    "alt": "Trekkers crossing a snowfield on Kilimanjaro",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/09/8-days-lemosho-route.webp"
+    "src": "/itinerary-photos/legacy/shira-trekkers.webp",
+    "alt": "Trekkers gathered among rocks below Mount Kilimanjaro",
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/08/Kilimanjaro-Trekking-Shira-Route-7-Days.jpg",
+    "highQuality": true
   },
   "kilimanjaro-umbwe": {
     "src": "/kilimanjaro/cards/kilimanjaro-umbwe.webp",
@@ -115,6 +140,12 @@
     "src": "/kilimanjaro/cards/kilimanjaro-umbwe-western-breach.webp",
     "alt": "Trekkers beside a glacier high on Kilimanjaro",
     "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/09/6-days-umbwe.jpg"
+  },
+  "mikumi-flying-safari": {
+    "src": "/itinerary-photos/legacy/mikumi-lion-in-golden-grass.webp",
+    "alt": "A lion lying in golden grass",
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/08/pexels-natalia-msungu-1576571204-27462254.jpg",
+    "highQuality": true
   },
   "mount-meru-trek": {
     "src": "/kilimanjaro/cards/mount-meru-trek.webp",
@@ -127,8 +158,9 @@
     "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/04/mount-meru-climb.jpg"
   },
   "ngorongoro-crater-trekking-adventure": {
-    "src": "/kilimanjaro/cards/ngorongoro-crater-trekking-adventure.webp",
+    "src": "/itinerary-photos/legacy/ngorongoro-highlands-crater-lake.webp",
     "alt": "Crater lake surrounded by steep green slopes",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/08/Spectacular-Trekking-Adventure-Cross-Ngorongoro-Crater-From-East-Lake-Eyasi-To-West-Mt-Oldonyo-Lengai.jpg"
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/08/Spectacular-Trekking-Adventure-Cross-Ngorongoro-Crater-From-East-Lake-Eyasi-To-West-Mt-Oldonyo-Lengai.jpg",
+    "highQuality": true
   }
 }
