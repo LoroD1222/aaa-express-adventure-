@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Hero, SiteMain } from "@/components/shell";
 import credits from "@/lib/itinerary-photo-credits.json";
+import { destinations } from "@/lib/site";
 import { getTripContent } from "@/lib/trip-content";
 
 export const metadata: Metadata = { title: "Photo and video credits" };
@@ -68,11 +69,30 @@ export default async function PhotoCredits() {
             <a href="https://app.envato.com/search/photos/7c751651-6ae4-4ef0-8e45-b1d01f7b21ad?itemType=photos&amp;term=kilimanjaro">the road to Kilimanjaro</a> by moroka.{" "}
             <a href="https://elements.envato.com/license-terms">Envato Commercial License</a>
           </p>
+          <h2>Destination guide photography</h2>
+          {destinations.map(({ slug, short }) => {
+            const photos = creditsByTrip.get(slug);
+            if (!photos?.length) return null;
+            return (
+              <details key={slug}>
+                <summary>{short}</summary>
+                <ul>
+                  {photos.map(({ originalTitle, author, source, license, licenseUrl }) => (
+                    <li key={source ?? originalTitle}>
+                      {source ? <a href={source}>{originalTitle}</a> : originalTitle}
+                      {author && " by " + author}
+                      {license && <> · {licenseUrl ? <a href={licenseUrl}>{license}</a> : license}</>}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            );
+          })}
           <h2>Itinerary photography</h2>
           <p>
             Photo titles link to the original work. The listed license also applies
-            to our resized WebP copies. Trip covers may also appear on cards linking
-            to the same trip.
+            to our WebP copies, which are resized and may be cropped to fit. Trip covers
+            may also appear on cards linking to the same trip.
           </p>
           {trips.map(({ slug, title }) => {
             const record = details.get(slug);

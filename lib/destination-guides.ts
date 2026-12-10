@@ -16,6 +16,7 @@ export type DestinationProfile = {
   via: readonly GuideStop[];
   overview: string;
   highlights: readonly [string, string, string];
+  overviewPhoto?: Photo;
   secondPhoto: Photo;
   feature: {
     label: string;
@@ -28,6 +29,8 @@ export type DestinationProfile = {
   activities: readonly GuideActivity[];
   transport: { summary: string; options: readonly GuideTransport[] };
   seasons: readonly [preferred: string, second: string, rainy: string];
+  seasonPhotos?: readonly [preferred: Photo, second: Photo, rainy: Photo];
+  promoPhoto?: Photo;
   stay: { text: string; options: readonly string[]; tip: string };
   faq: string[][];
 };
@@ -37,9 +40,10 @@ const itineraryPhoto = (name: string, alt: string): Photo => ({
   alt,
 });
 
-const crater = itineraryPhoto("78307371", "Looking into Ngorongoro Crater from the rim");
+const craterRim = itineraryPhoto("526590d93dbb", "The wooded rim overlooking Ngorongoro Crater");
+const craterFloor = itineraryPhoto("4563b86a7a82", "A zebra crossing a road on the Ngorongoro Crater floor");
 const craterZebras = itineraryPhoto("fb89bd6d499c", "Two zebras on the Ngorongoro Crater floor");
-const craterFlamingos = itineraryPhoto("91d6d579ef34", "Flamingos in the shallows of Ngorongoro Crater");
+const craterFlamingos = itineraryPhoto("envato/ngorongoro-flamingo-colony", "A flock of flamingos in the wetlands of Ngorongoro Crater");
 const tarangireElephants = itineraryPhoto("6009700be07e", "Elephants in Tarangire National Park");
 const tarangireBaobab = itineraryPhoto("34061715466a", "Baobab in Tarangire National Park");
 const tarangireBird = itineraryPhoto("00dfe87db437", "Lilac-breasted roller in Tarangire National Park");
@@ -58,6 +62,12 @@ const coast = { src: "/inquiry/zanzibar.jpg", alt: "A small boat off the coast o
 const dhow = { src: asset("96:1239", "imgPhoto"), alt: "Sailing dhow on the Indian Ocean" };
 const zanzibarShore = { src: asset("96:1126", "imgDestinationZanzibarArchipelago"), alt: "Aerial view of the Zanzibar coastline" };
 
+export const serengetiPhotos = {
+  migration: itineraryPhoto("envato/serengeti-zebras-and-wildebeest-crossing", "Wildebeest and zebras crossing a river in the Serengeti"),
+  balloon: itineraryPhoto("envato/serengeti-balloon-at-dawn", "Hot-air balloons above the Serengeti at dawn"),
+  longRains: itineraryPhoto("8290a4b870f7", "A zebra and wildebeest grazing in green grass in the Serengeti"),
+};
+
 export const destinationProfiles: Record<Exclude<DestinationSlug, "serengeti">, DestinationProfile> = {
   ngorongoro: {
     hero: ["Ngorongoro", "Crater Safari."],
@@ -75,9 +85,9 @@ export const destinationProfiles: Record<Exclude<DestinationSlug, "serengeti">, 
       title: "From the rim into the caldera",
       description: "The drive down opens onto grasslands, woodland and wetlands. Spend time looking across the open floor before following your guide into the quieter habitats.",
       tip: "Ask for the crater descent and any highland walks to be listed separately in your itinerary so you can see how much time each one gets.",
-      photo: crater,
+      photo: craterFloor,
     },
-    sights: [["Crater rim", crater], ["Zebra herds", craterZebras], ["Crater wetlands", craterFlamingos]],
+    sights: [["Crater rim", craterRim], ["Zebra herds", craterZebras], ["Crater wetlands", craterFlamingos]],
     activities: [
       ["game-drives", "Drive the crater floor", "Search the grasslands and wetlands with your driver-guide.", craterZebras],
       ["landscapes", "Walk in the highlands", "Ask about a guided rim or highland walk for a different view of the volcanic landscape.", placePhotos.empakai],
@@ -95,6 +105,12 @@ export const destinationProfiles: Record<Exclude<DestinationSlug, "serengeti">, 
       "Green scenery after the short rains. The crater itself remains a wildlife destination throughout the year.",
       "Rain and low cloud can change views from the rim. Keep time flexible for the descent and the road onward.",
     ],
+    seasonPhotos: [
+      itineraryPhoto("05dbd9e98c12", "An elephant crossing the grasslands inside Ngorongoro Crater"),
+      craterZebras,
+      itineraryPhoto("8954faa82e5d", "Flamingos on Lake Magadi in Ngorongoro Crater"),
+    ],
+    promoPhoto: itineraryPhoto("envato/ngorongoro-zebras-in-green-grass", "Zebras standing in the grass inside Ngorongoro Crater"),
     stay: { text: "Choose between staying near the crater rim or basing yourself in Karatu. A rim stay puts you closer to the descent, while Karatu works well for a wider northern circuit.", options: ["Crater-rim stays", "Karatu lodges", "Tented camps"], tip: "If the crater is your priority, ask about the drive from your lodge to the descent road. Bring a warm layer for the higher rim." },
     faq: [
       ["Can I visit the crater in one day?", "Yes. A day focused on the crater floor works well. Add time if you want to visit Olduvai Gorge or walk in the highlands."],
@@ -279,6 +295,7 @@ export const destinationProfiles: Record<Exclude<DestinationSlug, "serengeti">, 
     via: [["Mainland Tanzania"], ["Flight or ferry"]],
     overview: "Explore the lanes and waterfront of Stone Town, then choose a coast that suits your pace. A beach stay can follow a northern or southern safari, with time set aside for the island transfer.",
     highlights: ["Walk the lanes and waterfront of the historic town.", "Choose a coastline for quiet beach time or days on the water.", "Explore the island’s Swahili architecture and living markets."],
+    overviewPhoto: itineraryPhoto("envato/zanzibar-muyuni-beach", "A wooden boat on the sand at Muyuni Beach, Zanzibar"),
     secondPhoto: dhow,
     feature: {
       label: "Stone Town and the coast",

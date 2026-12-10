@@ -152,7 +152,7 @@ export default async function DestinationPage({ params }: Props) {
       <Faq items={profile ? [...profile.faq, planningFaq[1]] : serengetiFaq} eyebrow="FAQ" compact />
       <Promo
         node="97:1585"
-        image={profile?.feature.photo.src}
+        image={profile?.promoPhoto?.src ?? profile?.feature.photo.src}
         title="Ready to experience"
         emphasis={serengeti ? "the Serengeti?" : `${d.short}?`}
         text={serengeti

@@ -1,9 +1,15 @@
 {
+  "10-day-empakai-and-olmoti-crater-serengeti-and-ngorongoro": {
+    "src": "/itinerary-photos/129952978.webp",
+    "alt": "Forested slopes framing the lake in Empakai Crater",
+    "highQuality": true,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Empakaii_Crater,_Ngorongoro_District.jpg"
+  },
   "11-day-tanzania-safari-and-ol-doinyo-lengai-climb": {
-    "src": "/itinerary-photos/legacy/ol-doinyo-lengai.webp",
-    "alt": "Ol Doinyo Lengai rising above the plains",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2025/01/7xm.xyz882771.jpg",
-    "highQuality": true
+    "src": "/itinerary-photos/146610795.webp",
+    "alt": "The slopes of Ol Doinyo Lengai beneath clouds in northern Tanzania",
+    "highQuality": true,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ol_Doinyo_Lengai,_Tanzania.jpg"
   },
   "11-days-tanzania-midrange-safari": {
     "src": "/itinerary-photos/legacy/midrange-safari-rhino.webp",
@@ -18,14 +24,16 @@
     "highQuality": true
   },
   "13-day-tanzania-safari-and-kilimanjaro-climb": {
-    "src": "/kilimanjaro/cards/13-day-tanzania-safari-and-kilimanjaro-climb.webp",
-    "alt": "Snow-capped Kilimanjaro beyond a rocky trail",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/04/00270001_9f900d848afefc079a4731fecfc983c5_arc614x376_w735_us1.jpg"
+    "src": "/live-trips/cd0464ba0936.webp",
+    "alt": "Climber holding the AAA Express Adventure flag beneath the Kilimanjaro summit sign",
+    "position": "47% 50%",
+    "highQuality": true
   },
   "14-days-tanzania-trekking-safari": {
-    "src": "/kilimanjaro/cards/13-day-tanzania-safari-and-kilimanjaro-climb.webp",
-    "alt": "Snow-capped Kilimanjaro beyond a rocky trail",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/04/00270001_9f900d848afefc079a4731fecfc983c5_arc614x376_w735_us1.jpg"
+    "src": "/itinerary-photos/40a19d3b5a3d.webp",
+    "alt": "People walking through the highlands near Empakai Crater",
+    "highQuality": true,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nature_of_Empakaai_Crater_(16).jpg"
   },
   "15-day-tanzania-budget-safari-off-the-beaten-track": {
     "src": "/itinerary-photos/client/elephant-on-safari-track.webp",
@@ -33,10 +41,16 @@
     "highQuality": true
   },
   "17-day-tanzania-safari-and-kilimanjaro-climb": {
-    "src": "/itinerary-photos/legacy/kilimanjaro-safari-elephants.webp",
-    "alt": "Elephants beside a safari vehicle in open grassland",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/08/pexels-mayuri-35634915.jpg",
+    "src": "/itinerary-photos/client/uhuru-peak-three-trekkers.webp",
+    "alt": "Three trekkers under Kilimanjaro’s Uhuru Peak sign",
+    "position": "55% 45%",
     "highQuality": true
+  },
+  "3-days-tented-camps-safari-tanzania": {
+    "src": "/itinerary-photos/033737831752.webp",
+    "alt": "An elephant and calf on a track in Lake Manyara National Park",
+    "highQuality": true,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Elephants,_Lake_Manyara_National_Park_(2015).jpg"
   },
   "4-day-ngorongoro-crater-rim-trekking-and-game-drive": {
     "src": "/itinerary-photos/legacy/ngorongoro-rim-giraffes.webp",
@@ -45,15 +59,48 @@
     "highQuality": true
   },
   "4-days-maasai-bushland-trekking": {
-    "src": "/kilimanjaro/cards/4-days-maasai-bushland-trekking.webp",
-    "alt": "A building with a steep angular roof and landscaped grounds",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/04/caption.jpg"
+    "src": "/itinerary-photos/90116a54e472.webp",
+    "alt": "Mount Longido's rocky summit seen from the ascent trail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mount_Longido_-_view_of_the_summit.JPG",
+    "highQuality": true
+  },
+  "4-days-tented-camps-safari-tanzania": {
+    "src": "/itinerary-photos/location/tarangire-elephant.webp",
+    "alt": "An elephant under an acacia in Tarangire National Park",
+    "highQuality": true,
+    "sourceUrl": "https://app.envato.com/library/downloads/photos/bac9ffbe-fd31-4db0-85e7-1a58ee95beb8"
   },
   "5-days-lake-natron-and-oldoinyo-lengai-safari": {
-    "src": "/itinerary-photos/legacy/ol-doinyo-lengai.webp",
-    "alt": "Ol Doinyo Lengai rising above the plains",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2025/01/7xm.xyz882771.jpg",
-    "highQuality": true
+    "src": "/itinerary-photos/146610798.webp",
+    "alt": "A flock of flamingos gathering on Lake Natron",
+    "highQuality": true,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flamingos_at_Lake_Natron,_Tanzania.jpg"
+  },
+  "5-days-tarangire-serengeti-ngorongoro-camping-safari": {
+    "src": "/itinerary-photos/61f18fa4a5dd.webp",
+    "alt": "A campsite among the kopjes at Lobo in the Serengeti",
+    "highQuality": true,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Serengeti_camp_Lobo_JF.jpg"
+  },
+  "5-days-tented-camps-safari-tanzania": {
+    "src": "/itinerary-photos/6b60a8e6c98f.webp",
+    "alt": "Giraffes walking along the shore of Lake Manyara",
+    "position": "50% 56%",
+    "highQuality": true,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lakeshore_and_wildlife,_Lake_Manyara_National_Park_(2015).jpg"
+  },
+  "6-days-luxury-honeymoon-safari-tanzania": {
+    "src": "/itinerary-photos/envato/grumeti-safari-table.webp",
+    "alt": "A table for two looking out over the Grumeti Game Reserve",
+    "position": "40% 58%",
+    "highQuality": true,
+    "sourceUrl": "https://app.envato.com/library/downloads/photos/2cdbdccc-8cf3-4072-9ba8-21df64b9fc80"
+  },
+  "6-days-tanzania-lodge-safari": {
+    "src": "/itinerary-photos/da56c820ba8b.webp",
+    "alt": "A male lion walking through the grass in Serengeti National Park",
+    "highQuality": true,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:002_Male_Lion_prowling_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg"
   },
   "6-days-tented-camps-safari-tanzania": {
     "src": "/itinerary-photos/client/aaa-safari-vehicle-guests.webp",
@@ -66,6 +113,12 @@
     "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/08/pexels-frans-van-heerden-201846-33500836-scaled.jpg",
     "highQuality": true
   },
+  "7-day-empakai-and-olmoti-crater-serengeti-ngorongoro": {
+    "src": "/itinerary-photos/e475c72cd0c9.webp",
+    "alt": "An elephant and calf walking through Serengeti grassland",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:African_bush_elephant_(Loxodonta_africana)_with_calf_Serengeti.jpg",
+    "highQuality": true
+  },
   "7-day-luxury-safari": {
     "src": "/itinerary-photos/location/aaa-safari-team.webp",
     "alt": "AAA Express Adventure guides and guests standing beside safari vehicles",
@@ -76,11 +129,24 @@
     "alt": "Two safari guests in an open vehicle with elephants in the background",
     "highQuality": true
   },
-  "7-days-ngorongoro-crater-highland-adventure-trekking": {
-    "src": "/itinerary-photos/legacy/ngorongoro-highlands-ridge.webp",
-    "alt": "Trekkers on a ridge overlooking the Ngorongoro Highlands",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/08/7-Days-Ngorongoro-Crater-Highland-Adventure-Trekking2.jpg",
+  "7-day-tarangire-serengeti-ngorongoro-safari": {
+    "src": "/live-trips/places/olmoti-waterfalls.webp",
+    "alt": "A waterfall tumbling through the green slopes of Olmoti Crater",
     "highQuality": true
+  },
+  "7-days-budget-camp-safaris-tanzania": {
+    "src": "/itinerary-photos/envato/tanzania-savanna-camping.webp",
+    "alt": "Camping tents pitched among trees in the Tanzanian savanna",
+    "position": "50% 56%",
+    "highQuality": true,
+    "sourceUrl": "https://app.envato.com/library/downloads/photos/70a3522b-1d85-4287-94b8-a0c452a6e963"
+  },
+  "7-days-ngorongoro-crater-highland-adventure-trekking": {
+    "src": "/itinerary-photos/3cb42c504be3.webp",
+    "alt": "A walker on the forested rim of Empakai Crater",
+    "position": "46% 50%",
+    "highQuality": true,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Empakai_Crater_in_Ngorongoro_Crater.jpg"
   },
   "7-days-tanzania-lodge-safari": {
     "src": "/itinerary-photos/legacy/lodge-safari-elephant.webp",
@@ -89,9 +155,8 @@
     "highQuality": true
   },
   "8-day-kilimanjaro-northern-circuit-route": {
-    "src": "/itinerary-photos/legacy/northern-circuit-trekkers.webp",
-    "alt": "A line of trekkers crossing a snowy slope on Kilimanjaro",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2025/01/Kilimanjaro-Climbing-and-Hiking-Tours-21.jpg",
+    "src": "/itinerary-photos/client/lava-tower-camp-trekkers.webp",
+    "alt": "Trekkers gathering at Lava Tower on Kilimanjaro",
     "highQuality": true
   },
   "8-day-ngorongoro-crater-rim-trek-and-game-drive": {
@@ -99,6 +164,12 @@
     "alt": "A lone zebra in dry grassland",
     "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/08/pexels-ramyphotographer-35725386-scaled.jpg",
     "highQuality": true
+  },
+  "9-day-night-game-drive-canoeing-walking-safari": {
+    "src": "/itinerary-photos/4db34c5d1b3d.webp",
+    "alt": "Safari vehicle on a track above the lakes of Arusha National Park",
+    "highQuality": true,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tourist_Car_at_Arusha_National_Camp.jpg"
   },
   "9-days-maasai-land-adventure-trek-with-maasai-warriors-to-mountain-of-god": {
     "src": "/kilimanjaro/cards/9-days-maasai-land-adventure-trek-with-maasai-warriors-to-mountain-of-god.webp",
@@ -125,9 +196,10 @@
     "highQuality": true
   },
   "kilimanjaro-machame": {
-    "src": "/kilimanjaro/cards/kilimanjaro-machame.webp",
-    "alt": "Hikers crossing a rocky trail on Kilimanjaro",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/04/6-days-umbwe-route-kilimanjaro.jpg"
+    "src": "/itinerary-photos/location/barranco-camp-guests.webp",
+    "alt": "Two trekkers at the Barranco Camp sign on Kilimanjaro",
+    "position": "45% 46%",
+    "highQuality": true
   },
   "kilimanjaro-machame-6-day": {
     "src": "/kilimanjaro/cards/kilimanjaro-machame-6-day.webp",
@@ -141,9 +213,8 @@
     "highQuality": true
   },
   "kilimanjaro-marangu-6-day": {
-    "src": "/itinerary-photos/legacy/marangu-kilimanjaro-summit.webp",
-    "alt": "Aerial view of Kilimanjaro’s snow-covered summit",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/04/Mount-Kilimanjaro-Tanzania-3.jpg",
+    "src": "/itinerary-photos/client/kibo-hut-trekkers.webp",
+    "alt": "Trekkers gathered at Kibo Hut on the Marangu Route",
     "highQuality": true
   },
   "kilimanjaro-rongai": {
@@ -186,11 +257,19 @@
     "sourceUrl": "https://app.envato.com/library/downloads/photos/d97fede3-74a5-4b48-bef9-d10ca7af4841",
     "highQuality": true
   },
+  "manyara-ngorongoro-tarangire": {
+    "src": "/itinerary-photos/envato/ngorongoro-zebras-in-green-grass.webp",
+    "alt": "Zebras standing together in green grass in Ngorongoro Crater",
+    "position": "52% 53%",
+    "highQuality": true,
+    "sourceUrl": "https://app.envato.com/library/downloads/photos/390ab410-8e56-4d73-9016-c6878c93c3d2"
+  },
   "manyara-serengeti-ngorongoro": {
-    "src": "/itinerary-photos/location/serengeti-plains.webp",
-    "alt": "Hazy hills and plains in Serengeti National Park",
-    "sourceUrl": "https://app.envato.com/library/downloads/photos/7aed65d2-7105-4c7a-8757-4ae4e9c475f4",
-    "highQuality": true
+    "src": "/itinerary-photos/envato/serengeti-elephant-family.webp",
+    "alt": "Elephants in Serengeti National Park",
+    "position": "56% 53%",
+    "highQuality": true,
+    "sourceUrl": "https://app.envato.com/library/downloads/photos/6a5fea9d-4e05-45b3-8460-021bf1f0d36d"
   },
   "materuni-day-trip": {
     "src": "/itinerary-photos/legacy/materuni-falls.webp",
@@ -199,33 +278,34 @@
     "highQuality": true
   },
   "mikumi-fly-in-day-trip": {
-    "src": "/itinerary-photos/location/mikumi-elephant.webp",
-    "alt": "An elephant feeding in tall grass in Mikumi National Park",
-    "sourceUrl": "https://app.envato.com/search/photos/a540d47a-50e0-44ef-ae3c-cfcf46c07e9a?itemType=photos&term=Mikumi",
+    "src": "/live-trips/places/mikumi-flying-safari.webp",
+    "alt": "An elephant walking through open grassland in Mikumi",
     "highQuality": true
   },
   "mikumi-flying-safari": {
-    "src": "/itinerary-photos/location/mikumi-buffalo-herd.webp",
-    "alt": "Cape buffalo grazing in Mikumi National Park",
-    "sourceUrl": "https://app.envato.com/search/photos/19bb22d1-3008-4515-8257-1543dd8e0cec?itemType=photos&term=Mikumi",
+    "src": "/itinerary-photos/location/mikumi-giraffes-under-acacia.webp",
+    "alt": "Two giraffes feeding beneath an acacia in Mikumi National Park",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Giraffes_Feeding_Under_an_Acacia_Tree_in_Mikumi_National_Park_tanzania.jpg",
     "highQuality": true
   },
   "mount-meru-day-hike": {
-    "src": "/itinerary-photos/location/mount-meru-hikers.webp",
-    "alt": "Hikers on Mount Meru with Kilimanjaro in the distance",
-    "sourceUrl": "https://app.envato.com/library/downloads/photos/816cca19-df65-4327-bd54-e8aebac2385e",
-    "highQuality": true,
-    "position": "35% 50%"
+    "src": "/live-trips/places/mount-meru-day-hike.webp",
+    "alt": "A hiker with a giraffe behind them in Arusha National Park",
+    "position": "50% 53%",
+    "highQuality": true
   },
   "mount-meru-trek": {
-    "src": "/kilimanjaro/cards/mount-meru-trek.webp",
-    "alt": "Hikers on the rocky ridge of Mount Meru",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/04/mtmeru.jpg"
+    "src": "/itinerary-photos/envato/meru-crater-rim-hikers.webp",
+    "alt": "Hikers on Mount Meru’s crater rim with Kilimanjaro in the distance",
+    "position": "22% 50%",
+    "highQuality": true,
+    "sourceUrl": "https://app.envato.com/library/downloads/photos/28eb1ea7-8d4e-4c2f-bf76-39c8daf85ead"
   },
   "mount-meru-trek-3-day": {
-    "src": "/kilimanjaro/cards/mount-meru-trek-3-day.webp",
-    "alt": "Mount Meru rising above a rocky ridge",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/04/mount-meru-climb.jpg"
+    "src": "/itinerary-photos/1a00cedda173.webp",
+    "alt": "Rocky trail along Mount Meru’s summit ridge",
+    "highQuality": true,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_ridge_of_Mount_Meru_Tanzania.jpg"
   },
   "ngorongoro-crater-day-trip": {
     "src": "/itinerary-photos/location/ngorongoro-lake-wildlife.webp",
@@ -234,10 +314,10 @@
     "highQuality": true
   },
   "ngorongoro-crater-trekking-adventure": {
-    "src": "/itinerary-photos/legacy/ngorongoro-highlands-crater-lake.webp",
-    "alt": "Crater lake surrounded by steep green slopes",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/08/Spectacular-Trekking-Adventure-Cross-Ngorongoro-Crater-From-East-Lake-Eyasi-To-West-Mt-Oldonyo-Lengai.jpg",
-    "highQuality": true
+    "src": "/itinerary-photos/a0b36050f41c.webp",
+    "alt": "Ol Doinyo Lengai rising behind Lake Empakai",
+    "highQuality": true,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ol_Doinyo_Lengai_and_Lake_Empakaai.jpg"
   },
   "northern-circuit-camping": {
     "src": "/itinerary-photos/location/serengeti-giraffes.webp",
@@ -246,10 +326,11 @@
     "highQuality": true
   },
   "northern-serengeti-river-crossing-safari": {
-    "src": "/itinerary-photos/location/mara-river-crossing.webp",
-    "alt": "Wildebeest crossing the Mara River in the northern Serengeti",
-    "sourceUrl": "https://app.envato.com/library/downloads/photos/071bf44c-d022-47c4-b013-52f30383d924",
-    "highQuality": true
+    "src": "/itinerary-photos/c9c63e797263.webp",
+    "alt": "A herd of wildebeest crossing the Mara River in the northern Serengeti",
+    "position": "50% 52%",
+    "highQuality": true,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Great_Migration_in_Mara_River,_Serengeti_by_Tanzania_GET_Safaris.jpg"
   },
   "nyerere-fly-in-day-trip": {
     "src": "/itinerary-photos/location/nyerere-hippo.webp",

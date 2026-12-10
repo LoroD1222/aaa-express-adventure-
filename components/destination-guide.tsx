@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Arrow, Eyebrow, LineIcon, Photo } from "@/components/ui";
-import type { DestinationProfile, GuideStop } from "@/lib/destination-guides";
+import { serengetiPhotos, type DestinationProfile, type GuideStop } from "@/lib/destination-guides";
 import { serengetiGuide as guide } from "@/lib/serengeti-guide";
 import { asset, destinationImage, destinations, riverTrip, tripPath, type Destination } from "@/lib/site";
 
@@ -128,9 +128,10 @@ export function DestinationGuide({
   const trekking = slug === "kilimanjaro";
   const beach = slug === "zanzibar";
   const kind = trekking ? "mountain" : beach ? "islands" : slug === "ngorongoro" ? "crater" : "park";
-  const overviewPhoto = profile
+  const overviewPhoto = profile?.overviewPhoto ?? (profile
     ? { src: destinationImage(destination), alt: name }
-    : { src: artwork("overview-lion"), alt: "Lion resting beneath a tree in Seronera, Central Serengeti" };
+    : { src: artwork("overview-lion"), alt: "Lion resting beneath a tree in Seronera, Central Serengeti" });
+  const featurePhoto = profile?.feature.photo ?? serengetiPhotos.migration;
   const secondPhoto = profile?.secondPhoto ?? {
     src: asset("97:1283", "imgSmallPhoto"),
     alt: "Zebras grazing in the Serengeti",
@@ -153,7 +154,7 @@ export function DestinationGuide({
   ] as const);
   const featureId = profile ? "experience" : "migration";
   const activities = profile?.activities ?? guide.activities.map(([photo, title, description, alt]) => [
-    photo, title, description, { src: artwork(photo), alt },
+    photo, title, description, photo === "balloon-safari" ? serengetiPhotos.balloon : { src: artwork(photo), alt },
   ] as const);
   const comparison = profile ? [
     destination,
@@ -168,8 +169,11 @@ export function DestinationGuide({
     : beach ? ["Jun – Oct", "Jan – Feb", "Mar – May"] : ["Jun – Oct", "Nov – Feb", "Mar – May"];
   const seasonTitles = ["Dry season", trekking || beach ? "Early-year dry spell" : "Greener months", "Long rains"];
   const seasons = profile ? profile.seasons.map((text, index) => [
-    gallery[index]?.[1].src ?? profile.feature.photo.src, seasonPeriods[index], seasonTitles[index], text,
-  ] as const) : guide.seasons.map(([photo, months, title, text]) => [artwork(photo), months, title, text] as const);
+    profile.seasonPhotos?.[index]?.src ?? gallery[index]?.[1].src ?? featurePhoto.src,
+    seasonPeriods[index], seasonTitles[index], text,
+  ] as const) : guide.seasons.map(([photo, months, title, text]) => [
+    photo === "long-rains" ? serengetiPhotos.longRains.src : artwork(photo), months, title, text,
+  ] as const);
 
   return (
     <div className="destination-guide" data-destination={slug}>
@@ -275,8 +279,8 @@ export function DestinationGuide({
         <div className="wrap destination-guide-pair">
           <div className="destination-guide-experience-photo">
             <Photo
-              src={profile?.feature.photo.src ?? artwork("migration")}
-              alt={profile?.feature.photo.alt ?? "Wildebeest crossing the grasslands below a hillside in the Serengeti"}
+              src={featurePhoto.src}
+              alt={featurePhoto.alt}
               sizes="(max-width: 680px) 90vw, 42vw"
             />
           </div>
