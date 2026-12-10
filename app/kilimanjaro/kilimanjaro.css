@@ -1,0 +1,16 @@
+.kilimanjaro-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.5vw, 32px);
+}
+
+.kilimanjaro-photo-grid .photo-box {
+  aspect-ratio: 1;
+  min-height: 0;
+}
+
+@media (max-width: 660px) {
+  .kilimanjaro-photo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

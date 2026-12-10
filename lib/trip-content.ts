@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { cache } from "react";
 import { z } from "zod";
 import type { ItineraryPlan, ItineraryStop } from "./itinerary";
-import { pilotSlugs, sanityTrip, sanityTripSummary, type SanityTrip, type SanityTripSummary } from "./sanity-trip-model";
+import { isSanityImage, pilotSlugs, sanityTrip, sanityTripSummary, type SanityTrip, type SanityTripSummary } from "./sanity-trip-model";
 import { asset, catalogTrips, featured, riverTrip, trips, type Trip } from "./site";
 
 const imageFields = `"src": coalesce(image.asset->url, bundledPath), alt, caption, credit, sourceUrl, license, licenseUrl`;
@@ -32,8 +32,6 @@ const listingPhotos: Record<string, [string, string]> = {
   "manyara-ngorongoro-camping": ["imgPhotoTour5", "Herd grazing on open grassland"],
   "lake-eyasi-hadzabe": ["imgPhotoTour6", "Traveller looking out from a safari vehicle"],
   "mikumi-flying-safari": ["imgPhotoTour7", "Elephant crossing a safari track"],
-  "kilimanjaro-lemosho": ["imgPhotoTour8", "Hikers at Stella Point on Kilimanjaro"],
-  "kilimanjaro-machame": ["imgPhotoTour9", "Hikers at a Kilimanjaro mountain camp"],
   "materuni-day-trip": ["imgPhotoTour10", "Materuni Waterfalls"],
 };
 
@@ -83,6 +81,7 @@ async function readTrips(projectId: string, detailsFor?: string | true) {
 }
 
 function applyTripFields(bundled: Trip, content: SanityTripSummary): Trip {
+  const cover = content.cover;
   return {
     ...bundled,
     title: content.title,
@@ -93,8 +92,9 @@ function applyTripFields(bundled: Trip, content: SanityTripSummary): Trip {
     stay: content.stay,
     activity: content.activity,
     parks: content.parks,
-    image: content.cover?.src ?? bundled.image,
-    alt: content.cover?.alt ?? bundled.alt,
+    image: cover?.src ?? bundled.image,
+    alt: cover?.alt ?? bundled.alt,
+    cardPhoto: bundled.cardPhoto && cover && isSanityImage(cover.src) ? cover : bundled.cardPhoto,
   };
 }
 

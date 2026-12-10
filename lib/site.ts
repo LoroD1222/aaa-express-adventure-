@@ -1,8 +1,10 @@
 import publishedTrips from "./live-trips.json" with { type: "json" };
 import tripPhotographyCovers from "./itinerary-photography-covers.json" with { type: "json" };
+import legacyTrekCardPhotos from "./trek-card-photos.json" with { type: "json" };
 import { tripCoverPhotos, type ItineraryPhoto } from "./itinerary-photos";
 
 const itineraryCovers: Partial<Record<string, ItineraryPhoto>> = tripPhotographyCovers;
+const trekCardPhotos: Partial<Record<string, Trip["cardPhoto"]>> = legacyTrekCardPhotos;
 
 export const origin = "https://www.aaaexpressadventure.com";
 export const company = "AAA Express Adventure Ltd";
@@ -171,6 +173,10 @@ export type Trip = {
   activity: string;
   image: string;
   alt: string;
+  cardPhoto?: Pick<ItineraryPhoto, "src" | "alt"> & {
+    position?: string;
+    highQuality?: boolean;
+  };
   description: string;
   parks: string[];
 };
@@ -395,7 +401,9 @@ export const trips: Trip[] = [
     };
   }),
   ...additionalTrips,
-].map((trip) => {
+].map((entry) => {
+  const cardPhoto = trekCardPhotos[entry.slug];
+  const trip = cardPhoto ? { ...entry, cardPhoto } : entry;
   const cover = itineraryCovers[trip.slug] ?? tripCoverPhotos[trip.slug];
   if (cover) return { ...trip, image: cover.src, alt: cover.alt };
   if (trip.image || originalTripSlugs.has(trip.slug)) return trip;

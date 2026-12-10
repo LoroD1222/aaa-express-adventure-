@@ -1,8 +1,9 @@
 import { Catalog } from "@/components/catalog";
 import { Hero, SiteMain } from "@/components/shell";
-import { Faq, Promo } from "@/components/ui";
+import { Faq, Photo, Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import { getTripContent } from "@/lib/trip-content";
+import "./kilimanjaro.css";
 
 const heroImage = "/kilimanjaro/road-to-kilimanjaro.webp";
 
@@ -34,6 +35,29 @@ export default async function KilimanjaroPage() {
         )}
         compact
       />
+      <section className="section tone" aria-labelledby="kilimanjaro-photos">
+        <div className="wrap">
+          <div className="section-heading">
+            <h2 id="kilimanjaro-photos">Kilimanjaro trek photos</h2>
+          </div>
+          <div className="kilimanjaro-photo-grid">
+            <div className="photo-box">
+              <Photo
+                src="/kilimanjaro/trekkers-in-montane-forest.webp"
+                alt="Trekkers with walking poles gathered on a forest trail"
+                sizes="(max-width: 660px) 90vw, 44vw"
+              />
+            </div>
+            <div className="photo-box">
+              <Photo
+                src="/kilimanjaro/marangu-gate-group.webp"
+                alt="Trekkers waving in front of the Kilimanjaro National Park sign at Marangu Gate"
+                sizes="(max-width: 660px) 90vw, 44vw"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
       <Faq
         title="Kilimanjaro trekking questions"
         items={[

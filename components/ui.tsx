@@ -168,8 +168,10 @@ export function TripCard({ trip, photo, featured = false, catalog = false }: {
         aria-label={trip.title}
       >
         <Photo
-          src={photo || tripImage(trip)}
-          alt={trip.alt}
+          src={trip.cardPhoto?.src ?? (photo || tripImage(trip))}
+          alt={trip.cardPhoto?.alt ?? trip.alt}
+          position={trip.cardPhoto?.position}
+          quality={trip.cardPhoto?.highQuality ? 85 : undefined}
           sizes="(max-width: 660px) 90vw, (max-width: 900px) 50vw, 31vw"
         />
         <span className="pill trip-days">
