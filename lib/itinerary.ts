@@ -6,7 +6,7 @@ import { lemoshoCampsite, placePhotos, stayExamples, tripCoverPhotos, type Itine
 export const itineraryPhotography: Partial<Record<string, {
   overview?: ItineraryPhoto[];
   inclusions?: ItineraryPhoto;
-  days?: (ItineraryPhoto | null)[];
+  days?: (ItineraryPhoto & { replacesBundledImage?: string } | null)[];
 }>> = tripPhotography;
 export type { ItineraryPhoto } from "./itinerary-photos";
 

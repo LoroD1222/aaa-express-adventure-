@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Photo and video credits" };
 
 type Credit = {
   slug: string;
-  role: "hero" | "day" | "overview" | "inclusions" | "gallery";
+  role: "hero" | "card" | "day" | "overview" | "inclusions" | "gallery";
   day?: string;
   originalTitle: string;
   author: string;
@@ -18,6 +18,7 @@ type Credit = {
 
 const labels = {
   hero: "Trip cover",
+  card: "Trip card",
   day: "Itinerary day",
   overview: "Overview gallery",
   inclusions: "Inclusions",

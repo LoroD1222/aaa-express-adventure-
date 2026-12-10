@@ -254,8 +254,9 @@
         "alt": "Barafu Camp"
       },
       {
-        "src": "/itinerary-photos/5b5d939833aa.webp",
-        "alt": "Sixth day - Montane rainforests biome · Mweka Route on Kilimanjaro"
+        "src": "/itinerary-photos/location/mweka-camp-team.webp",
+        "alt": "A group of trekkers and guides at the Mweka Camp sign on Kilimanjaro",
+        "replacesBundledImage": "/itinerary-photos/5b5d939833aa.webp"
       }
     ],
     "overview": [
@@ -280,8 +281,9 @@
         "alt": "Mt Kilimanjaro · Shira Plateau on Kilimanjaro"
       },
       {
-        "src": "/itinerary-photos/7b99421c9e92.webp",
-        "alt": "Climbing toward the Lava Tower site, Kilimanjaro, 25 Aug. 2009 a"
+        "src": "/itinerary-photos/location/barranco-camp-guests.webp",
+        "alt": "Two trekkers beneath the Barranco Camp sign on Kilimanjaro",
+        "replacesBundledImage": "/itinerary-photos/7b99421c9e92.webp"
       },
       {
         "src": "/itinerary-photos/2e807ae7eb70.webp",
@@ -648,8 +650,10 @@
         "alt": "Loxodonta africana (Serengeti, 2009)"
       },
       {
-        "src": "/itinerary-photos/74debcd49a18.webp",
-        "alt": "Serengeti Sunrise Beams"
+        "src": "/itinerary-photos/location/serengeti-giraffes.webp",
+        "alt": "A group of giraffes on green grassland in the Serengeti",
+        "sourceUrl": "https://app.envato.com/library/downloads/photos/bd1e6503-c5d7-4586-b008-0a7f08d3c898",
+        "replacesBundledImage": "/itinerary-photos/74debcd49a18.webp"
       },
       {
         "src": "/itinerary-photos/264c0cf76916.webp",
@@ -868,8 +872,10 @@
   "5-days-tarangire-serengeti-ngorongoro-camping-safari": {
     "days": [
       {
-        "src": "/itinerary-photos/496fdc4ec397.webp",
-        "alt": "Baobab tree, Tarangire National Park"
+        "src": "/itinerary-photos/location/tarangire-elephant.webp",
+        "alt": "An elephant among acacia trees in Tarangire National Park",
+        "sourceUrl": "https://app.envato.com/library/downloads/photos/bac9ffbe-fd31-4db0-85e7-1a58ee95beb8",
+        "replacesBundledImage": "/itinerary-photos/496fdc4ec397.webp"
       },
       {
         "src": "/itinerary-photos/9c1655ca6aa2.webp",
@@ -1090,8 +1096,10 @@
         "alt": "Common hippo (Hippopotamus amphibius kiboko) male Serengeti"
       },
       {
-        "src": "/itinerary-photos/cb92dbc5a1d9.webp",
-        "alt": "Lioness zebras and wildbeast in Ngorongoro Crater"
+        "src": "/itinerary-photos/location/ngorongoro-crater-zebras.webp",
+        "alt": "Zebras grazing on the floor of Ngorongoro Crater",
+        "sourceUrl": "https://app.envato.com/library/downloads/photos/d97fede3-74a5-4b48-bef9-d10ca7af4841",
+        "replacesBundledImage": "/itinerary-photos/cb92dbc5a1d9.webp"
       },
       {
         "src": "/itinerary-photos/fef7acf1d8a7.webp",
@@ -1288,8 +1296,10 @@
   "mikumi-fly-in-day-trip": {
     "days": [
       {
-        "src": "/itinerary-photos/496fb30f1b83.webp",
-        "alt": "Bungalow at Mikumi National Park"
+        "src": "/itinerary-photos/location/mikumi-elephant.webp",
+        "alt": "An elephant feeding in tall grass in Mikumi National Park",
+        "sourceUrl": "https://app.envato.com/search/photos/a540d47a-50e0-44ef-ae3c-cfcf46c07e9a?itemType=photos&term=Mikumi",
+        "replacesBundledImage": "/itinerary-photos/496fb30f1b83.webp"
       }
     ],
     "overview": [
@@ -1532,8 +1542,10 @@
         "alt": "Habitat Moorland · Mount Kilimanjaro"
       },
       {
-        "src": "/itinerary-photos/bb9b5698b73e.webp",
-        "alt": "Another perspective of the long trail · Mount Kilimanjaro"
+        "src": "/itinerary-photos/location/horombo-huts-trail.webp",
+        "alt": "Kilimanjaro above the grassland along the trail from Horombo Huts",
+        "sourceUrl": "https://app.envato.com/library/downloads/photos/ce280f94-e30b-4bfa-ad2d-cc4f7512133a",
+        "replacesBundledImage": "/itinerary-photos/bb9b5698b73e.webp"
       },
       {
         "src": "/itinerary-photos/0a38c84451a4.webp",

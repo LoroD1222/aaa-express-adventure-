@@ -8,8 +8,9 @@
     "alt": "Vortesvin Lake Manyara"
   },
   "manyara-serengeti-ngorongoro": {
-    "src": "/itinerary-photos/40488008fb1e.webp",
-    "alt": "2019 Ngorongoro Crater"
+    "src": "/itinerary-photos/location/serengeti-plains.webp",
+    "alt": "Hazy hills and plains in Serengeti National Park",
+    "sourceUrl": "https://app.envato.com/library/downloads/photos/7aed65d2-7105-4c7a-8757-4ae4e9c475f4"
   },
   "serengeti-lodge-safari": {
     "src": "/itinerary-photos/0c594096c64a.webp",
@@ -29,9 +30,9 @@
     "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/08/1a.jpg"
   },
   "mikumi-flying-safari": {
-    "src": "/itinerary-photos/legacy/mikumi-lion-in-golden-grass.webp",
-    "alt": "A lion lying in golden grass",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2026/08/pexels-natalia-msungu-1576571204-27462254.jpg"
+    "src": "/itinerary-photos/location/mikumi-buffalo-herd.webp",
+    "alt": "Cape buffalo grazing in Mikumi National Park",
+    "sourceUrl": "https://app.envato.com/search/photos/19bb22d1-3008-4515-8257-1543dd8e0cec?itemType=photos&term=Mikumi"
   },
   "kilimanjaro-lemosho": {
     "src": "/itinerary-photos/289ac1f141cf.webp",
@@ -128,8 +129,9 @@
     "alt": "Ngorongoro Crater, Tanzania"
   },
   "mikumi-fly-in-day-trip": {
-    "src": "/itinerary-photos/65273517f9b7.webp",
-    "alt": "Vista - Mikumi National Park - Tanzania - 02"
+    "src": "/itinerary-photos/location/mikumi-buffalo-herd.webp",
+    "alt": "Cape buffalo grazing in Mikumi National Park",
+    "sourceUrl": "https://app.envato.com/search/photos/19bb22d1-3008-4515-8257-1543dd8e0cec?itemType=photos&term=Mikumi"
   },
   "kilimanjaro-marangu-6-day": {
     "src": "/itinerary-photos/legacy/marangu-trekkers.webp",
@@ -161,12 +163,14 @@
     "alt": "Alpine desert · Mount Kilimanjaro"
   },
   "ngorongoro-crater-day-trip": {
-    "src": "/itinerary-photos/84320d3c76b5.webp",
-    "alt": "Flamencos enanos (Phoeniconaias minor) y flamencos comunes (Phoenicopterus roseus), zona de conservación de Ngorongoro,"
+    "src": "/itinerary-photos/location/ngorongoro-lake-wildlife.webp",
+    "alt": "Zebras and wildebeest beside a lake in Ngorongoro Crater",
+    "sourceUrl": "https://app.envato.com/library/downloads/photos/3fe11dff-9b83-42fb-b64e-1f0dabd5672d"
   },
   "nyerere-fly-in-day-trip": {
-    "src": "/itinerary-photos/f3d15d9fb60f.webp",
-    "alt": "Sunset on river at Selous Game Reserve"
+    "src": "/itinerary-photos/location/nyerere-hippo.webp",
+    "alt": "A hippo surfacing in the water on the Nyerere safari",
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2025/03/Selous-Game-Reserve-Day-Trip.jpg"
   },
   "chemka-hot-springs-day-trip": {
     "src": "/itinerary-photos/legacy/chemka-hot-springs.webp",
@@ -184,8 +188,9 @@
     "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/10/1-DAY-TRIP-MT-MERU-HIKE-AT-ARUSHA-NATIONAL-PARK.jpg"
   },
   "serval-wildlife-day-trip": {
-    "src": "/live-trips/places/serval-wildlife.webp",
-    "alt": "Visitor with a giraffe at Serval Wildlife"
+    "src": "/itinerary-photos/location/serval-wildlife-visit.webp",
+    "alt": "A visitor holding feed beside a giraffe at Serval Wildlife",
+    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2025/07/serval-wild-life.jpg"
   },
   "10-day-empakai-and-olmoti-crater-serengeti-and-ngorongoro": {
     "src": "/itinerary-photos/legacy/ngorongoro-empakai-highlands.webp",

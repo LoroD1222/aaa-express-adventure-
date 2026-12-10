@@ -2,7 +2,7 @@ import "server-only";
 import { connection } from "next/server";
 import { cache } from "react";
 import { z } from "zod";
-import type { ItineraryPlan, ItineraryStop } from "./itinerary";
+import { itineraryPhotography, type ItineraryPlan, type ItineraryStop } from "./itinerary";
 import { isSanityImage, pilotSlugs, sanityTrip, sanityTripSummary, type SanityTrip, type SanityTripSummary } from "./sanity-trip-model";
 import { asset, catalogTrips, featured, riverTrip, trips, type Trip } from "./site";
 
@@ -152,6 +152,9 @@ export const getTripContent = cache(async (detailsFor?: string | true) => {
 
 export function sanityItinerary(content: SanityTrip, riverLayout: boolean): ItineraryPlan {
   const stops: ItineraryStop[] = [];
+  const updatedPhotos = new Map(itineraryPhotography[content.slug]?.days?.flatMap((photo) =>
+    photo?.replacesBundledImage ? [[photo.replacesBundledImage, photo] as const] : [],
+  ));
   const days = content.days.map((day, dayIndex) => {
     const firstStop = stops.length;
     const destinationStop = day.stops.findIndex(({ destination }) => destination);
@@ -167,7 +170,8 @@ export function sanityItinerary(content: SanityTrip, riverLayout: boolean): Itin
     }
     return {
       label: day.label, title: day.title, description: day.description,
-      stay: day.stay, meals: day.meals, photo: day.image ?? undefined,
+      stay: day.stay, meals: day.meals,
+      photo: day.image ? updatedPhotos.get(day.image.src) ?? day.image : undefined,
       stayOptions: day.accommodations.length ? day.accommodations.map((stay) => ({
         name: stay.name,
         icon: stay.kind === "Lodge" ? "premium-crown.svg" : stay.kind === "Tented camp" ? "signature-star.svg" : "accommodation.svg",

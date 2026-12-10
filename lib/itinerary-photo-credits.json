@@ -151,17 +151,6 @@
   },
   {
     "slug": "manyara-serengeti-ngorongoro",
-    "role": "hero",
-    "file": "/itinerary-photos/40488008fb1e.webp",
-    "subject": "Ngorongoro Crater and Conservation Area",
-    "originalTitle": "2019 Ngorongoro Crater",
-    "author": "PLBechly",
-    "source": "https://commons.wikimedia.org/wiki/File:2019_Ngorongoro_Crater.jpg",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
-  },
-  {
-    "slug": "manyara-serengeti-ngorongoro",
     "role": "overview",
     "file": "/itinerary-photos/1073a72882fd.webp",
     "subject": "Lake Manyara National Park",
@@ -707,18 +696,6 @@
   },
   {
     "slug": "kilimanjaro-lemosho",
-    "role": "day",
-    "day": "Day 8",
-    "file": "/itinerary-photos/5b5d939833aa.webp",
-    "subject": "Mweka Route on Kilimanjaro",
-    "originalTitle": "Lascar Sixth day - Montane rainforests biome (4465636275)",
-    "author": "Jorge Láscar from Australia",
-    "source": "https://commons.wikimedia.org/wiki/File:Lascar_Sixth_day_-_Montane_rainforests_biome_(4465636275).jpg",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
-  },
-  {
-    "slug": "kilimanjaro-lemosho",
     "role": "inclusions",
     "file": "/itinerary-photos/da846ae70aba.webp",
     "subject": "Mount Kilimanjaro",
@@ -773,18 +750,6 @@
     "source": "https://commons.wikimedia.org/wiki/File:Mt_Kilimanjaro.jpg",
     "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
-  },
-  {
-    "slug": "kilimanjaro-machame",
-    "role": "day",
-    "day": "Day 3",
-    "file": "/itinerary-photos/7b99421c9e92.webp",
-    "subject": "Lava Tower on Kilimanjaro",
-    "originalTitle": "Climbing toward the Lava Tower site, Kilimanjaro, -25 Aug. 2009 a",
-    "author": "Masa Sakano from Leicester, UK",
-    "source": "https://commons.wikimedia.org/wiki/File:Climbing_toward_the_Lava_Tower_site,_Kilimanjaro,_-25_Aug._2009_a.jpg",
-    "license": "CC BY-SA 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
   },
   {
     "slug": "kilimanjaro-machame",
@@ -1793,18 +1758,6 @@
   {
     "slug": "7-day-tarangire-serengeti-ngorongoro-safari",
     "role": "day",
-    "day": "Day 4",
-    "file": "/itinerary-photos/74debcd49a18.webp",
-    "subject": "Serengeti National Park",
-    "originalTitle": "Serengeti Sunrise Beams",
-    "author": "Eric Kilby",
-    "source": "https://commons.wikimedia.org/wiki/File:Serengeti_Sunrise_Beams.jpg",
-    "license": "CC BY-SA 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
-  },
-  {
-    "slug": "7-day-tarangire-serengeti-ngorongoro-safari",
-    "role": "day",
     "day": "Day 5",
     "file": "/itinerary-photos/264c0cf76916.webp",
     "subject": "Ngorongoro Crater and Conservation Area",
@@ -2413,18 +2366,6 @@
     "source": "https://commons.wikimedia.org/wiki/File:2024-06-05_Tarangire_pond_0453.jpg",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
-  },
-  {
-    "slug": "5-days-tarangire-serengeti-ngorongoro-camping-safari",
-    "role": "day",
-    "day": "Day 1",
-    "file": "/itinerary-photos/496fdc4ec397.webp",
-    "subject": "Tarangire National Park",
-    "originalTitle": "Baobab tree, Tarangire National Park (4) (28062313514)",
-    "author": "Richard Mortel from Riyadh, Saudi Arabia",
-    "source": "https://commons.wikimedia.org/wiki/File:Baobab_tree,_Tarangire_National_Park_(4)_(28062313514).jpg",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
   },
   {
     "slug": "5-days-tarangire-serengeti-ngorongoro-camping-safari",
@@ -3038,18 +2979,6 @@
   {
     "slug": "7-day-luxury-safari",
     "role": "day",
-    "day": "Day 6",
-    "file": "/itinerary-photos/cb92dbc5a1d9.webp",
-    "subject": "Ngorongoro Crater and Conservation Area",
-    "originalTitle": "Lioness zebras and wildbeast in Ngorongoro Crater",
-    "author": "Brocken Inaglory",
-    "source": "https://commons.wikimedia.org/wiki/File:Lioness_zebras_and_wildbeast_in_Ngorongoro_Crater.jpg",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
-  },
-  {
-    "slug": "7-day-luxury-safari",
-    "role": "day",
     "day": "Day 7",
     "file": "/itinerary-photos/fef7acf1d8a7.webp",
     "subject": "Ngorongoro Crater and Conservation Area",
@@ -3564,35 +3493,12 @@
   },
   {
     "slug": "mikumi-fly-in-day-trip",
-    "role": "hero",
-    "file": "/itinerary-photos/65273517f9b7.webp",
-    "subject": "Mikumi National Park",
-    "originalTitle": "Vista - Mikumi National Park - Tanzania - 02 (8892044881)",
-    "author": "Adam Jones from Kelowna, BC, Canada",
-    "source": "https://commons.wikimedia.org/wiki/File:Vista_-_Mikumi_National_Park_-_Tanzania_-_02_(8892044881).jpg",
-    "license": "CC BY-SA 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
-  },
-  {
-    "slug": "mikumi-fly-in-day-trip",
     "role": "overview",
     "file": "/itinerary-photos/7e751d81f9b8.webp",
     "subject": "Mikumi National Park",
     "originalTitle": "Vista - Mikumi National Park - Tanzania - 01 (8892063265)",
     "author": "Adam Jones from Kelowna, BC, Canada",
     "source": "https://commons.wikimedia.org/wiki/File:Vista_-_Mikumi_National_Park_-_Tanzania_-_01_(8892063265).jpg",
-    "license": "CC BY-SA 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
-  },
-  {
-    "slug": "mikumi-fly-in-day-trip",
-    "role": "day",
-    "day": "Day 1",
-    "file": "/itinerary-photos/496fb30f1b83.webp",
-    "subject": "Mikumi National Park",
-    "originalTitle": "Bungalow at Mikumi National Park (3181933592)",
-    "author": "mwanasimba from La Réunion",
-    "source": "https://commons.wikimedia.org/wiki/File:Bungalow_at_Mikumi_National_Park_(3181933592).jpg",
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
   },
@@ -4265,18 +4171,6 @@
   {
     "slug": "kilimanjaro-marangu-5-day",
     "role": "day",
-    "day": "Day 3",
-    "file": "/itinerary-photos/bb9b5698b73e.webp",
-    "subject": "Mount Kilimanjaro",
-    "originalTitle": "Lascar Another perspective of the long trail (4464784978)",
-    "author": "Jorge Láscar from Australia",
-    "source": "https://commons.wikimedia.org/wiki/File:Lascar_Another_perspective_of_the_long_trail_(4464784978).jpg",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
-  },
-  {
-    "slug": "kilimanjaro-marangu-5-day",
-    "role": "day",
     "day": "Day 4",
     "file": "/itinerary-photos/0a38c84451a4.webp",
     "subject": "Mount Kilimanjaro",
@@ -4416,17 +4310,6 @@
   },
   {
     "slug": "ngorongoro-crater-day-trip",
-    "role": "hero",
-    "file": "/itinerary-photos/84320d3c76b5.webp",
-    "subject": "Ngorongoro Crater and Conservation Area",
-    "originalTitle": "Flamencos enanos (Phoeniconaias minor) y flamencos comunes (Phoenicopterus roseus), zona de conservación de Ngorongoro, Tanzania, 2024-05-27, DD 23",
-    "author": "Diego Delso",
-    "source": "https://commons.wikimedia.org/wiki/File:Flamencos_enanos_(Phoeniconaias_minor)_y_flamencos_comunes_(Phoenicopterus_roseus),_zona_de_conservaci%C3%B3n_de_Ngorongoro,_Tanzania,_2024-05-27,_DD_23.jpg",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
-  },
-  {
-    "slug": "ngorongoro-crater-day-trip",
     "role": "overview",
     "file": "/itinerary-photos/82896601495c.webp",
     "subject": "Ngorongoro Crater and Conservation Area",
@@ -4458,17 +4341,6 @@
     "source": "https://commons.wikimedia.org/wiki/File:Michael_Mwakalundwa_Ngorongoro_Elelphants.jpg",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
-  },
-  {
-    "slug": "nyerere-fly-in-day-trip",
-    "role": "hero",
-    "file": "/itinerary-photos/f3d15d9fb60f.webp",
-    "subject": "Nyerere National Park and the Selous area",
-    "originalTitle": "Sunset on river at Selous Game Reserve (42060959970)",
-    "author": "istolethetv",
-    "source": "https://commons.wikimedia.org/wiki/File:Sunset_on_river_at_Selous_Game_Reserve_(42060959970).jpg",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
   },
   {
     "slug": "nyerere-fly-in-day-trip",
@@ -6426,5 +6298,276 @@
     "source": "https://commons.wikimedia.org/wiki/File:Monte_Kilimanjaro,_Tanz%C3%A2nia.jpeg",
     "license": "CC0",
     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  {
+    "slug": "ngorongoro-crater-day-trip",
+    "role": "card",
+    "file": "/itinerary-photos/location/ngorongoro-lake-wildlife.webp",
+    "subject": "Zebras and wildebeest beside a lake in Ngorongoro Crater",
+    "originalTitle": "Zebras and wildebeest beside a lake in Ngorongoro Crater",
+    "author": "GreensandBlues",
+    "source": "https://app.envato.com/library/downloads/photos/3fe11dff-9b83-42fb-b64e-1f0dabd5672d",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "mount-meru-day-hike",
+    "role": "card",
+    "file": "/itinerary-photos/location/mount-meru-hikers.webp",
+    "subject": "Hikers on Mount Meru with Kilimanjaro in the distance",
+    "originalTitle": "Hikers on Mount Meru with Kilimanjaro in the distance",
+    "author": "",
+    "source": "https://app.envato.com/library/downloads/photos/816cca19-df65-4327-bd54-e8aebac2385e",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "tarangire-serengeti-ngorongoro",
+    "role": "card",
+    "file": "/itinerary-photos/location/tarangire-elephant.webp",
+    "subject": "An elephant among acacia trees in Tarangire National Park",
+    "originalTitle": "An elephant among acacia trees in Tarangire National Park",
+    "author": "",
+    "source": "https://app.envato.com/library/downloads/photos/bac9ffbe-fd31-4db0-85e7-1a58ee95beb8",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "manyara-ngorongoro-camping",
+    "role": "card",
+    "file": "/itinerary-photos/location/ngorongoro-crater-zebras.webp",
+    "subject": "Zebras grazing on the floor of Ngorongoro Crater",
+    "originalTitle": "Zebras grazing on the floor of Ngorongoro Crater",
+    "author": "",
+    "source": "https://app.envato.com/library/downloads/photos/d97fede3-74a5-4b48-bef9-d10ca7af4841",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "serengeti-lodge-safari",
+    "role": "card",
+    "file": "/itinerary-photos/location/serengeti-hippo.webp",
+    "subject": "A hippo walking through a river in the Serengeti",
+    "originalTitle": "A hippo walking through a river in the Serengeti",
+    "author": "",
+    "source": "https://app.envato.com/library/downloads/photos/30a028ef-a8d7-41ec-af72-9f63675a554e",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "northern-circuit-camping",
+    "role": "card",
+    "file": "/itinerary-photos/location/serengeti-giraffes.webp",
+    "subject": "A group of giraffes on green grassland in the Serengeti",
+    "originalTitle": "A group of giraffes on green grassland in the Serengeti",
+    "author": "",
+    "source": "https://app.envato.com/library/downloads/photos/bd1e6503-c5d7-4586-b008-0a7f08d3c898",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "northern-serengeti-river-crossing-safari",
+    "role": "card",
+    "file": "/itinerary-photos/location/mara-river-crossing.webp",
+    "subject": "Wildebeest crossing the Mara River in the northern Serengeti",
+    "originalTitle": "Wildebeest crossing the Mara River in the northern Serengeti",
+    "author": "",
+    "source": "https://app.envato.com/library/downloads/photos/071bf44c-d022-47c4-b013-52f30383d924",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "manyara-serengeti-ngorongoro",
+    "role": "card",
+    "file": "/itinerary-photos/location/serengeti-plains.webp",
+    "subject": "Hazy hills and plains in Serengeti National Park",
+    "originalTitle": "Hazy hills and plains in Serengeti National Park",
+    "author": "",
+    "source": "https://app.envato.com/library/downloads/photos/7aed65d2-7105-4c7a-8757-4ae4e9c475f4",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "7-day-luxury-safari",
+    "role": "card",
+    "file": "/itinerary-photos/location/aaa-safari-team.webp",
+    "subject": "AAA Express Adventure guides and guests standing beside safari vehicles",
+    "originalTitle": "AAA Express Adventure guides and guests standing beside safari vehicles",
+    "author": "AAA Express Adventure",
+    "source": null,
+    "license": "",
+    "licenseUrl": null
+  },
+  {
+    "slug": "7-day-midrange-safari-tanzania",
+    "role": "card",
+    "file": "/itinerary-photos/location/aaa-safari-guests.webp",
+    "subject": "Two safari guests in an open vehicle with elephants in the background",
+    "originalTitle": "Two safari guests in an open vehicle with elephants in the background",
+    "author": "AAA Express Adventure",
+    "source": null,
+    "license": "",
+    "licenseUrl": null
+  },
+  {
+    "slug": "kilimanjaro-marangu-5-day",
+    "role": "card",
+    "file": "/itinerary-photos/location/horombo-huts-trail.webp",
+    "subject": "Kilimanjaro above the grassland along the trail from Horombo Huts",
+    "originalTitle": "Kilimanjaro above the grassland along the trail from Horombo Huts",
+    "author": "",
+    "source": "https://app.envato.com/library/downloads/photos/ce280f94-e30b-4bfa-ad2d-cc4f7512133a",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "ngorongoro-crater-day-trip",
+    "role": "hero",
+    "file": "/itinerary-photos/location/ngorongoro-lake-wildlife.webp",
+    "subject": "Zebras and wildebeest beside a lake in Ngorongoro Crater",
+    "originalTitle": "Zebras and wildebeest beside a lake in Ngorongoro Crater",
+    "author": "GreensandBlues",
+    "source": "https://app.envato.com/library/downloads/photos/3fe11dff-9b83-42fb-b64e-1f0dabd5672d",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "manyara-serengeti-ngorongoro",
+    "role": "hero",
+    "file": "/itinerary-photos/location/serengeti-plains.webp",
+    "subject": "Hazy hills and plains in Serengeti National Park",
+    "originalTitle": "Hazy hills and plains in Serengeti National Park",
+    "author": "",
+    "source": "https://app.envato.com/library/downloads/photos/7aed65d2-7105-4c7a-8757-4ae4e9c475f4",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "kilimanjaro-machame",
+    "role": "day",
+    "day": "Day 3",
+    "file": "/itinerary-photos/location/barranco-camp-guests.webp",
+    "subject": "Two trekkers beneath the Barranco Camp sign on Kilimanjaro",
+    "originalTitle": "Two trekkers beneath the Barranco Camp sign on Kilimanjaro",
+    "author": "AAA Express Adventure",
+    "source": null,
+    "license": "",
+    "licenseUrl": null
+  },
+  {
+    "slug": "kilimanjaro-lemosho",
+    "role": "day",
+    "day": "Day 8",
+    "file": "/itinerary-photos/location/mweka-camp-team.webp",
+    "subject": "A group of trekkers and guides at the Mweka Camp sign on Kilimanjaro",
+    "originalTitle": "A group of trekkers and guides at the Mweka Camp sign on Kilimanjaro",
+    "author": "AAA Express Adventure",
+    "source": null,
+    "license": "",
+    "licenseUrl": null
+  },
+  {
+    "slug": "kilimanjaro-marangu-5-day",
+    "role": "day",
+    "day": "Day 3",
+    "file": "/itinerary-photos/location/horombo-huts-trail.webp",
+    "subject": "Kilimanjaro above the grassland along the trail from Horombo Huts",
+    "originalTitle": "Kilimanjaro above the grassland along the trail from Horombo Huts",
+    "author": "",
+    "source": "https://app.envato.com/library/downloads/photos/ce280f94-e30b-4bfa-ad2d-cc4f7512133a",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "5-days-tarangire-serengeti-ngorongoro-camping-safari",
+    "role": "day",
+    "day": "Day 1",
+    "file": "/itinerary-photos/location/tarangire-elephant.webp",
+    "subject": "An elephant among acacia trees in Tarangire National Park",
+    "originalTitle": "An elephant among acacia trees in Tarangire National Park",
+    "author": "",
+    "source": "https://app.envato.com/library/downloads/photos/bac9ffbe-fd31-4db0-85e7-1a58ee95beb8",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "7-day-tarangire-serengeti-ngorongoro-safari",
+    "role": "day",
+    "day": "Day 4",
+    "file": "/itinerary-photos/location/serengeti-giraffes.webp",
+    "subject": "A group of giraffes on green grassland in the Serengeti",
+    "originalTitle": "A group of giraffes on green grassland in the Serengeti",
+    "author": "",
+    "source": "https://app.envato.com/library/downloads/photos/bd1e6503-c5d7-4586-b008-0a7f08d3c898",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "7-day-luxury-safari",
+    "role": "day",
+    "day": "Day 6",
+    "file": "/itinerary-photos/location/ngorongoro-crater-zebras.webp",
+    "subject": "Zebras grazing on the floor of Ngorongoro Crater",
+    "originalTitle": "Zebras grazing on the floor of Ngorongoro Crater",
+    "author": "",
+    "source": "https://app.envato.com/library/downloads/photos/d97fede3-74a5-4b48-bef9-d10ca7af4841",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "mikumi-fly-in-day-trip",
+    "role": "card",
+    "file": "/itinerary-photos/location/mikumi-elephant.webp",
+    "subject": "An elephant feeding in tall grass in Mikumi National Park",
+    "originalTitle": "An elephant feeding in tall grass in Mikumi National Park",
+    "author": "kjorgen",
+    "source": "https://app.envato.com/search/photos/a540d47a-50e0-44ef-ae3c-cfcf46c07e9a?itemType=photos&term=Mikumi",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "mikumi-fly-in-day-trip",
+    "role": "hero",
+    "file": "/itinerary-photos/location/mikumi-buffalo-herd.webp",
+    "subject": "Cape buffalo grazing in Mikumi National Park",
+    "originalTitle": "Cape buffalo grazing in Mikumi National Park",
+    "author": "kjorgen",
+    "source": "https://app.envato.com/search/photos/19bb22d1-3008-4515-8257-1543dd8e0cec?itemType=photos&term=Mikumi",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "mikumi-flying-safari",
+    "role": "card",
+    "file": "/itinerary-photos/location/mikumi-buffalo-herd.webp",
+    "subject": "Cape buffalo grazing in Mikumi National Park",
+    "originalTitle": "Cape buffalo grazing in Mikumi National Park",
+    "author": "kjorgen",
+    "source": "https://app.envato.com/search/photos/19bb22d1-3008-4515-8257-1543dd8e0cec?itemType=photos&term=Mikumi",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "mikumi-flying-safari",
+    "role": "hero",
+    "file": "/itinerary-photos/location/mikumi-buffalo-herd.webp",
+    "subject": "Cape buffalo grazing in Mikumi National Park",
+    "originalTitle": "Cape buffalo grazing in Mikumi National Park",
+    "author": "kjorgen",
+    "source": "https://app.envato.com/search/photos/19bb22d1-3008-4515-8257-1543dd8e0cec?itemType=photos&term=Mikumi",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
+  },
+  {
+    "slug": "mikumi-fly-in-day-trip",
+    "role": "day",
+    "day": "Day 1",
+    "file": "/itinerary-photos/location/mikumi-elephant.webp",
+    "subject": "An elephant feeding in tall grass in Mikumi National Park",
+    "originalTitle": "An elephant feeding in tall grass in Mikumi National Park",
+    "author": "kjorgen",
+    "source": "https://app.envato.com/search/photos/a540d47a-50e0-44ef-ae3c-cfcf46c07e9a?itemType=photos&term=Mikumi",
+    "license": "Envato Commercial License",
+    "licenseUrl": "https://elements.envato.com/license-terms"
   }
 ]

@@ -3,7 +3,7 @@ import { Catalog } from "@/components/catalog";
 import { Hero, SiteMain } from "@/components/shell";
 import { Arrow, Eyebrow, Icon, Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
-import { getTripContent, withListingPhotos } from "@/lib/trip-content";
+import { getTripContent } from "@/lib/trip-content";
 import "./day-trips.css";
 
 const heroImage = "/day-trips/safari-vehicle.webp";
@@ -40,7 +40,7 @@ const ideas = [
 ];
 
 export default async function DayTripsPage() {
-  const { trips, records } = await getTripContent();
+  const { trips } = await getTripContent();
   const dayTrips = trips.filter((trip) => trip.days === 1 || trip.type === "Cultural");
   return (
     <SiteMain className="day-trips">
@@ -56,7 +56,7 @@ export default async function DayTripsPage() {
         description="Spend a day in the forest, on a coffee farm or in the company of local hosts. Our Arusha team will help you plan the details."
         crumb="Day trips"
       />
-      <Catalog compact listingCards allowed={withListingPhotos(dayTrips, records)} />
+      <Catalog compact listingCards allowed={dayTrips} />
       <section className="section tone day-trip-ideas" id="from-arusha" data-section="day-trip-ideas">
         <div className="wrap">
           <div className="section-heading">
