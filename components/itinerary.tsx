@@ -192,8 +192,8 @@ export function Itinerary({
                     </summary>
                     <div className="itinerary-day">
                       {day.photo && (
-                        <div className="itinerary-day-photo">
-                          <Photo src={day.photo.src} alt={day.photo.alt} />
+                        <div className="itinerary-day-photo" data-portrait={day.photo.portrait || undefined}>
+                          <Photo src={day.photo.src} alt={day.photo.alt} position={day.photo.position} />
                         </div>
                       )}
                       <div className="itinerary-day-copy">

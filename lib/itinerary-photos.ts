@@ -2,6 +2,8 @@ export type ItineraryPhoto = {
   src: string;
   alt: string;
   caption?: string;
+  position?: string;
+  portrait?: boolean;
 };
 
 function livePhoto(name: string, alt: string): ItineraryPhoto {

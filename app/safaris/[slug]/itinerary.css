@@ -599,6 +599,10 @@ body:has(.itinerary-map-dialog[open]) {
   object-fit: cover;
 }
 
+.itinerary-day-photo[data-portrait] {
+  aspect-ratio: 1.4;
+}
+
 .itinerary-day p {
   color: var(--muted);
   line-height: 1.65;

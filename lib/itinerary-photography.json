@@ -10,8 +10,9 @@
         "alt": "African savanna hare in the Serengeti National Park"
       },
       {
-        "src": "/itinerary-photos/bb1eb8bc9afe.webp",
-        "alt": "Black-backed jackal in the Ngorongoro Crater"
+        "src": "/itinerary-photos/client/olduvai-gorge-rock-formation.webp",
+        "alt": "Layered red rock formations at Olduvai Gorge",
+        "replacesBundledImage": "/itinerary-photos/bb1eb8bc9afe.webp"
       },
       {
         "src": "/itinerary-photos/ee02b5f4f37f.webp",
@@ -70,8 +71,9 @@
         "alt": "Male Lion prowling in the Serengeti National Park"
       },
       {
-        "src": "/itinerary-photos/75389903.webp",
-        "alt": "Spotted hyenas in the Seronera Valley, Serengeti"
+        "src": "/itinerary-photos/client/olduvai-gorge-rock-formation.webp",
+        "alt": "Layered red rock formations at Olduvai Gorge",
+        "replacesBundledImage": "/itinerary-photos/75389903.webp"
       },
       {
         "src": "/itinerary-photos/fb89bd6d499c.webp",
@@ -134,8 +136,9 @@
         "alt": "African wolf in the Serengeti National Park"
       },
       {
-        "src": "/itinerary-photos/7fb29c24a1fa.webp",
-        "alt": "Serengeti National Park"
+        "src": "/itinerary-photos/client/olduvai-gorge-rock-formation.webp",
+        "alt": "Layered red rock formations at Olduvai Gorge",
+        "replacesBundledImage": "/itinerary-photos/7fb29c24a1fa.webp"
       },
       {
         "src": "/itinerary-photos/6812d2ca04cb.webp",
@@ -178,8 +181,11 @@
   "maasai-village-lake-natron": {
     "days": [
       {
-        "src": "/itinerary-photos/361b1c13f38b.webp",
-        "alt": "Drone view of a Maasai village in the Ngorongoro Conservation Area"
+        "src": "/itinerary-photos/client/maasai-village-beadwork.webp",
+        "alt": "A guest wearing Maasai beadwork and a red shuka on a cultural visit",
+        "portrait": true,
+        "position": "50% 40%",
+        "replacesBundledImage": "/itinerary-photos/361b1c13f38b.webp"
       },
       {
         "src": "/itinerary-photos/22df72ab5c45.webp",
@@ -238,8 +244,10 @@
         "alt": "Shira plateau"
       },
       {
-        "src": "/itinerary-photos/e10b5e3c7065.webp",
-        "alt": "Rainbow and Barranco wall, Barranco camp, Kilimanjaro region, Tanzania"
+        "src": "/itinerary-photos/client/lava-tower-camp-trekkers.webp",
+        "alt": "Trekkers gathered beneath the Lava Tower Camp sign on Kilimanjaro",
+        "position": "50% 16%",
+        "replacesBundledImage": "/itinerary-photos/e10b5e3c7065.webp"
       },
       {
         "src": "/itinerary-photos/4ba8dcb3c549.webp",
@@ -250,8 +258,11 @@
         "alt": "View to Barfu-Camp"
       },
       {
-        "src": "/itinerary-photos/766791e0dca2.webp",
-        "alt": "Barafu Camp"
+        "src": "/itinerary-photos/client/uhuru-peak-aaa-group.webp",
+        "alt": "Trekkers holding an AAA Express Adventure banner at the Uhuru Peak sign",
+        "portrait": true,
+        "position": "50% 27%",
+        "replacesBundledImage": "/itinerary-photos/766791e0dca2.webp"
       },
       {
         "src": "/itinerary-photos/location/mweka-camp-team.webp",
@@ -294,8 +305,11 @@
         "alt": "The inhospitable Barafu camp, the goal of the fourth day"
       },
       {
-        "src": "/itinerary-photos/176d35e884a1.webp",
-        "alt": "Mweka Route to Barafu Huts"
+        "src": "/itinerary-photos/client/uhuru-peak-aaa-group.webp",
+        "alt": "Trekkers holding an AAA Express Adventure banner at the Uhuru Peak sign",
+        "portrait": true,
+        "position": "50% 27%",
+        "replacesBundledImage": "/itinerary-photos/176d35e884a1.webp"
       },
       {
         "src": "/itinerary-photos/8ed18758cc70.webp",
@@ -570,8 +584,11 @@
         "alt": "We climbed 135m more at Barafu to aid acclimatisation"
       },
       {
-        "src": "/itinerary-photos/9c20db8acacd.webp",
-        "alt": "\"ORANGE\" - The stars, the Kilimanjaro peak and the camping site"
+        "src": "/itinerary-photos/client/uhuru-peak-aaa-group.webp",
+        "alt": "Trekkers holding an AAA Express Adventure banner at the Uhuru Peak sign",
+        "portrait": true,
+        "position": "50% 27%",
+        "replacesBundledImage": "/itinerary-photos/9c20db8acacd.webp"
       },
       {
         "src": "/itinerary-photos/acd9a37f6d36.webp",
@@ -694,8 +711,10 @@
         "alt": "Kilimanjaro Camp Site 2"
       },
       {
-        "src": "/itinerary-photos/8b4eb7b05980.webp",
-        "alt": "Lava Tower on Kilimanjaro"
+        "src": "/itinerary-photos/client/lava-tower-camp-trekkers.webp",
+        "alt": "Trekkers gathered beneath the Lava Tower Camp sign on Kilimanjaro",
+        "position": "50% 16%",
+        "replacesBundledImage": "/itinerary-photos/8b4eb7b05980.webp"
       },
       {
         "src": "/itinerary-photos/58a17e49d525.webp",
@@ -756,8 +775,9 @@
         "alt": "Lengai from the dry landscape, Ngorongoro District"
       },
       {
-        "src": "/itinerary-photos/ee7f6ccce05f.webp",
-        "alt": "Common wildebeest - Lake Natron"
+        "src": "/itinerary-photos/client/aaa-safari-vehicle-guests.webp",
+        "alt": "Guests standing beside an AAA Express Adventure safari vehicle",
+        "replacesBundledImage": "/itinerary-photos/ee7f6ccce05f.webp"
       },
       {
         "src": "/itinerary-photos/dd5c7dbcab79.webp",
@@ -920,8 +940,9 @@
         "alt": "Serengeti National Park 11 - lion - Panthera leo"
       },
       {
-        "src": "/itinerary-photos/21d677789c4e.webp",
-        "alt": "Serengeti National Park 09 - lion - Panthera leo"
+        "src": "/itinerary-photos/client/olduvai-gorge-rock-formation.webp",
+        "alt": "Layered red rock formations at Olduvai Gorge",
+        "replacesBundledImage": "/itinerary-photos/21d677789c4e.webp"
       },
       {
         "src": "/itinerary-photos/d6e1fb0f01c9.webp",
@@ -984,8 +1005,10 @@
   "7-days-budget-camp-safaris-tanzania": {
     "days": [
       {
-        "src": "/itinerary-photos/20f2cf7d0e01.webp",
-        "alt": "African striped skink (Trachylepis striata) Arusha · Arusha National Park"
+        "src": "/itinerary-photos/client/safari-walking-ranger.webp",
+        "alt": "A ranger walking through open grassland during a safari",
+        "position": "50% 38%",
+        "replacesBundledImage": "/itinerary-photos/20f2cf7d0e01.webp"
       },
       {
         "src": "/itinerary-photos/7b50be4a8e1a.webp",
@@ -1000,8 +1023,9 @@
         "alt": "Serengeti National Park 12 - lion - Panthera leo"
       },
       {
-        "src": "/itinerary-photos/c721fbb34c42.webp",
-        "alt": "Serengeti National Park 12 - African elephant (Loxodonta)"
+        "src": "/itinerary-photos/client/olduvai-gorge-rock-formation.webp",
+        "alt": "Layered red rock formations at Olduvai Gorge",
+        "replacesBundledImage": "/itinerary-photos/c721fbb34c42.webp"
       },
       {
         "src": "/itinerary-photos/650af6e41a1d.webp",
@@ -1026,8 +1050,10 @@
   "9-day-night-game-drive-canoeing-walking-safari": {
     "days": [
       {
-        "src": "/itinerary-photos/c900a72ef596.webp",
-        "alt": "Arusha National Park"
+        "src": "/itinerary-photos/client/black-and-white-colobus.webp",
+        "alt": "A black-and-white colobus monkey clinging to a tree",
+        "position": "50% 45%",
+        "replacesBundledImage": "/itinerary-photos/c900a72ef596.webp"
       },
       {
         "src": "/itinerary-photos/8f9518900f08.webp",
@@ -1092,8 +1118,9 @@
         "alt": "African bush elephant (Loxodonta africana) with calf Serengeti"
       },
       {
-        "src": "/itinerary-photos/e86f0f9ee0a4.webp",
-        "alt": "Common hippo (Hippopotamus amphibius kiboko) male Serengeti"
+        "src": "/itinerary-photos/client/olduvai-gorge-rock-formation.webp",
+        "alt": "Layered red rock formations at Olduvai Gorge",
+        "replacesBundledImage": "/itinerary-photos/e86f0f9ee0a4.webp"
       },
       {
         "src": "/itinerary-photos/location/ngorongoro-crater-zebras.webp",
@@ -1124,8 +1151,9 @@
         "alt": "Elephant and tourists at Ngorongoro Crater"
       },
       {
-        "src": "/itinerary-photos/939d53dbbee7.webp",
-        "alt": "Nature of Empakaai Crater"
+        "src": "/live-trips/places/olmoti-waterfalls.webp",
+        "alt": "Water cascading through Olmoti Crater",
+        "replacesBundledImage": "/itinerary-photos/939d53dbbee7.webp"
       },
       {
         "src": "/itinerary-photos/03e66743387f.webp",
@@ -1174,8 +1202,9 @@
         "alt": "Left Walking Juvenile African Bush Elephant Serengeti Nov26 A7CR"
       },
       {
-        "src": "/itinerary-photos/d02255519f76.webp",
-        "alt": "Hippos in a lake of Serengeti National Park"
+        "src": "/itinerary-photos/client/olduvai-gorge-rock-formation.webp",
+        "alt": "Layered red rock formations at Olduvai Gorge",
+        "replacesBundledImage": "/itinerary-photos/d02255519f76.webp"
       },
       {
         "src": "/itinerary-photos/da2e1b7ec4dd.webp",
@@ -1216,8 +1245,9 @@
         "alt": "Lion (Panthera leo) female Serengeti 2"
       },
       {
-        "src": "/itinerary-photos/a8e49185f7ea.webp",
-        "alt": "Leopard, Seronera Valley, Serengeti, Tanzania"
+        "src": "/itinerary-photos/client/olduvai-gorge-rock-formation.webp",
+        "alt": "Layered red rock formations at Olduvai Gorge",
+        "replacesBundledImage": "/itinerary-photos/a8e49185f7ea.webp"
       },
       {
         "src": "/itinerary-photos/3e55fa10b6bf.webp",
@@ -1262,8 +1292,9 @@
         "alt": "Ngorongoro 2012 05 30"
       },
       {
-        "src": "/itinerary-photos/3051c8f4079f.webp",
-        "alt": "Eco-Tours to Empakai Crater"
+        "src": "/live-trips/places/ngorongoro-rim-walk.webp",
+        "alt": "Hikers on a trail in the Ngorongoro Highlands",
+        "replacesBundledImage": "/itinerary-photos/3051c8f4079f.webp"
       },
       {
         "src": "/itinerary-photos/40a19d3b5a3d.webp",
@@ -1328,16 +1359,24 @@
         "alt": "Mawenzi-from-Kibohut"
       },
       {
-        "src": "/itinerary-photos/e57125010497.webp",
-        "alt": "Kibo Mawenzi"
+        "src": "/itinerary-photos/client/kibo-hut-trekkers.webp",
+        "alt": "Trekkers gathered in front of the Kibo Hut sign on Kilimanjaro",
+        "portrait": true,
+        "position": "50% 39%",
+        "replacesBundledImage": "/itinerary-photos/e57125010497.webp"
       },
       {
-        "src": "/itinerary-photos/8828d92fa0b6.webp",
-        "alt": "Uhuru Peak Mount Kilimanjaro Tanzania"
+        "src": "/itinerary-photos/client/uhuru-peak-three-trekkers.webp",
+        "alt": "Three trekkers at the Uhuru Peak sign on Kilimanjaro",
+        "portrait": true,
+        "position": "50% 42%",
+        "replacesBundledImage": "/itinerary-photos/8828d92fa0b6.webp"
       },
       {
-        "src": "/itinerary-photos/6283574.webp",
-        "alt": "The view toward Mount Meru from Kilimanjaro's wooded slopes"
+        "src": "/kilimanjaro/marangu-gate-group.webp",
+        "alt": "Trekkers waving beside the Kilimanjaro National Park sign at Marangu Gate",
+        "position": "50% 37%",
+        "replacesBundledImage": "/itinerary-photos/6283574.webp"
       }
     ],
     "overview": [
@@ -1366,16 +1405,24 @@
         "alt": "Mawenzi Peak"
       },
       {
-        "src": "/itinerary-photos/0b6f6a451a7b.webp",
-        "alt": "Mount Kilimanjaro Dormant Volcano In United Republic Of Tanzania kibo Mawenzi Shira Highest Peaks"
+        "src": "/itinerary-photos/client/kibo-hut-trekkers.webp",
+        "alt": "Trekkers gathered in front of the Kibo Hut sign on Kilimanjaro",
+        "portrait": true,
+        "position": "50% 39%",
+        "replacesBundledImage": "/itinerary-photos/0b6f6a451a7b.webp"
       },
       {
-        "src": "/itinerary-photos/115b825917de.webp",
-        "alt": "Glacier near Uhuru Peak with Mont Meru in the background"
+        "src": "/itinerary-photos/client/uhuru-peak-three-trekkers.webp",
+        "alt": "Three trekkers at the Uhuru Peak sign on Kilimanjaro",
+        "portrait": true,
+        "position": "50% 42%",
+        "replacesBundledImage": "/itinerary-photos/115b825917de.webp"
       },
       {
-        "src": "/itinerary-photos/c2c3391c36bb.webp",
-        "alt": "Sunrise at the Kilimanjaro's summit"
+        "src": "/kilimanjaro/marangu-gate-group.webp",
+        "alt": "Trekkers waving beside the Kilimanjaro National Park sign at Marangu Gate",
+        "position": "50% 37%",
+        "replacesBundledImage": "/itinerary-photos/c2c3391c36bb.webp"
       }
     ],
     "overview": [
@@ -1438,8 +1485,10 @@
         "alt": "Kilimanjaro national park tanzania"
       },
       {
-        "src": "/itinerary-photos/c3cbd93138cc.webp",
-        "alt": "Kilele cha Mawenzi Mt Kilimanjaro"
+        "src": "/itinerary-photos/client/lava-tower-camp-trekkers.webp",
+        "alt": "Trekkers gathered beneath the Lava Tower Camp sign on Kilimanjaro",
+        "position": "50% 16%",
+        "replacesBundledImage": "/itinerary-photos/c3cbd93138cc.webp"
       },
       {
         "src": "/itinerary-photos/7d3b79a51dbc.webp",
@@ -1508,8 +1557,9 @@
         "alt": "Serengeti National Park 15 - landscape"
       },
       {
-        "src": "/itinerary-photos/097e5c1a5afa.webp",
-        "alt": "Lion (Panthera leo) cub 14 months Serengeti"
+        "src": "/itinerary-photos/client/olduvai-gorge-rock-formation.webp",
+        "alt": "Layered red rock formations at Olduvai Gorge",
+        "replacesBundledImage": "/itinerary-photos/097e5c1a5afa.webp"
       },
       {
         "src": "/itinerary-photos/41b6a71df6e7.webp",
@@ -1534,12 +1584,17 @@
   "kilimanjaro-marangu-5-day": {
     "days": [
       {
-        "src": "/itinerary-photos/afe52b3649dc.webp",
-        "alt": "Carritch Marangu"
+        "src": "/itinerary-photos/client/kilimanjaro-forest-walk.webp",
+        "alt": "Trekkers on a green forest trail",
+        "portrait": true,
+        "position": "50% 55%",
+        "replacesBundledImage": "/itinerary-photos/afe52b3649dc.webp"
       },
       {
-        "src": "/itinerary-photos/60a2b54b1d55.webp",
-        "alt": "Habitat Moorland · Mount Kilimanjaro"
+        "src": "/itinerary-photos/client/kilimanjaro-moorland-walker.webp",
+        "alt": "A hiker overlooking moorland and clouds",
+        "position": "50% 53%",
+        "replacesBundledImage": "/itinerary-photos/60a2b54b1d55.webp"
       },
       {
         "src": "/itinerary-photos/location/horombo-huts-trail.webp",
@@ -1548,8 +1603,11 @@
         "replacesBundledImage": "/itinerary-photos/bb9b5698b73e.webp"
       },
       {
-        "src": "/itinerary-photos/0a38c84451a4.webp",
-        "alt": "Horonbo hut 2012 Mt-Krimanjaro · Mount Kilimanjaro"
+        "src": "/itinerary-photos/client/uhuru-peak-three-trekkers.webp",
+        "alt": "Three trekkers at the Uhuru Peak sign on Kilimanjaro",
+        "portrait": true,
+        "position": "50% 42%",
+        "replacesBundledImage": "/itinerary-photos/0a38c84451a4.webp"
       },
       {
         "src": "/itinerary-photos/65e8c5fd5bc4.webp",
@@ -1856,8 +1914,9 @@
         "alt": "Lesser and Greater Flamingo, Ngorongoro, Tanzania imported from iNaturalist photo"
       },
       {
-        "src": "/itinerary-photos/5660b7a02444.webp",
-        "alt": "Empakai Crater"
+        "src": "/live-trips/places/ngorongoro-rim-walk.webp",
+        "alt": "Hikers on a trail in the Ngorongoro Highlands",
+        "replacesBundledImage": "/itinerary-photos/5660b7a02444.webp"
       },
       {
         "src": "/itinerary-photos/0ae1868110f7.webp",
@@ -2050,8 +2109,9 @@
         "alt": "The Ngorongoro"
       },
       {
-        "src": "/itinerary-photos/1aaa28be2946.webp",
-        "alt": "Ngorongoro Antelopes"
+        "src": "/live-trips/places/olmoti-waterfalls.webp",
+        "alt": "Water cascading through Olmoti Crater",
+        "replacesBundledImage": "/itinerary-photos/1aaa28be2946.webp"
       },
       {
         "src": "/itinerary-photos/ee324330f2a9.webp",
@@ -2296,8 +2356,9 @@
         "alt": "Wildebeest herd, Northern Serengeti, Tanzania"
       },
       {
-        "src": "/itinerary-photos/90ef80db917f.webp",
-        "alt": "Retina Hippo Pool in the Serengeti"
+        "src": "/itinerary-photos/client/olduvai-gorge-rock-formation.webp",
+        "alt": "Layered red rock formations at Olduvai Gorge",
+        "replacesBundledImage": "/itinerary-photos/90ef80db917f.webp"
       },
       {
         "src": "/itinerary-photos/10d79105018f.webp",
@@ -2334,16 +2395,21 @@
         "alt": "Senecio Kilimanjari · Barranco on Kilimanjaro"
       },
       {
-        "src": "/itinerary-photos/47666443.webp",
-        "alt": "The volcanic landscape around Reusch Crater on Kilimanjaro"
+        "src": "/itinerary-photos/client/lava-tower-camp-trekkers.webp",
+        "alt": "Trekkers gathered beneath the Lava Tower Camp sign on Kilimanjaro",
+        "position": "50% 16%",
+        "replacesBundledImage": "/itinerary-photos/47666443.webp"
       },
       {
         "src": "/itinerary-photos/fea81ce4992a.webp",
         "alt": "Senecio kilimanjari stream Tanzania"
       },
       {
-        "src": "/itinerary-photos/64036d837612.webp",
-        "alt": "Afowiri Fondzenyuy at Gilman’s Point, Mount Kilimanjaro (5681 m),"
+        "src": "/itinerary-photos/client/uhuru-peak-aaa-group.webp",
+        "alt": "Trekkers holding an AAA Express Adventure banner at the Uhuru Peak sign",
+        "portrait": true,
+        "position": "50% 27%",
+        "replacesBundledImage": "/itinerary-photos/64036d837612.webp"
       },
       {
         "src": "/itinerary-photos/994494fa3b07.webp",
