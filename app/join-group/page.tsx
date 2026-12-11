@@ -1,18 +1,23 @@
 import { connection } from "next/server";
-import { HomeStories } from "@/components/catalog";
 import { GroupSchedule } from "@/components/group-schedule";
 import { Navigation } from "@/components/navigation";
 import { SiteMain } from "@/components/shell";
-import { Action, Photo } from "@/components/ui";
+import { Action, Photo, TripCard } from "@/components/ui";
 import { todayInArusha } from "@/lib/booking-date";
 import { getGroupDepartures, scheduleDepartures } from "@/lib/group-departures";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import { asset, whatsapp } from "@/lib/site";
-import "../home.css";
+import { getTripContent } from "@/lib/trip-content";
 import "./schedule.css";
 
 const cover = "/itinerary-photos/legacy/marangu-trekkers.webp";
 const coverAlt = "A group of hikers following the rocky trail beneath Mount Kilimanjaro";
+const packageSlugs = [
+  "kilimanjaro-machame",
+  "tarangire-serengeti-ngorongoro",
+  "13-day-tanzania-safari-and-kilimanjaro-climb",
+];
+
 export const metadata = seo(
   "Join a Group in Tanzania | Kilimanjaro Climbs & Safaris",
   "Explore Tanzania group departures with AAA Express Adventure. Compare Kilimanjaro routes, dates, prices and deposits, then ask our Arusha team about joining a group.",
@@ -21,7 +26,9 @@ export const metadata = seo(
 
 export default async function JoinGroupPage() {
   await connection();
-  const departures = scheduleDepartures(await getGroupDepartures());
+  const [publishedDepartures, { bySlug }] = await Promise.all([getGroupDepartures(), getTripContent()]);
+  const departures = scheduleDepartures(publishedDepartures);
+  const packages = packageSlugs.flatMap((slug) => bySlug.get(slug) ?? []);
   return (
     <SiteMain>
       <BreadcrumbSchema items={[["Join Group", "/join-group"]]} />
@@ -54,7 +61,19 @@ export default async function JoinGroupPage() {
           </div>
         </div>
       </section>
-      <HomeStories />
+      {packages.length > 0 && (
+        <section className="section" id="packages" aria-labelledby="packages-heading">
+          <div className="wrap">
+            <div className="catalog-heading">
+              <h2 id="packages-heading">Safari and trekking packages</h2>
+              <Action href="/safaris" variant="secondary">View all packages</Action>
+            </div>
+            <div className="trip-grid listing-grid">
+              {packages.map((trip) => <TripCard key={trip.slug} trip={trip} catalog />)}
+            </div>
+          </div>
+        </section>
+      )}
     </SiteMain>
   );
 }

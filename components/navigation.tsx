@@ -30,6 +30,7 @@ const nav = [
   },
   { href: "/day-trips", label: "Day trips" },
   { href: "/join-group", label: "Join Group" },
+  { href: "/blog", label: "Blog" },
   {
     href: "/about",
     label: "About",
@@ -37,7 +38,6 @@ const nav = [
       ["About us", "/about"],
       ["Our guides", "/about#guides"],
       ["Guest reviews", "/reviews"],
-      ["Travel blog", "/blog"],
     ],
   },
 ];
