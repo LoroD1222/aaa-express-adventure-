@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
-import { Action, Photo } from "@/components/ui";
+import { Action, Arrow, Photo } from "@/components/ui";
 import { getBlogPost, getBlogPosts, publicationDate } from "@/lib/blog";
 import { blogImage, blogTable } from "@/lib/blog-model";
 import { BreadcrumbSchema, JsonLd, seo } from "@/lib/seo";
@@ -67,7 +67,12 @@ export default async function BlogArticle({params}: Props) {
         <div className="journal-body"><PortableText value={post.body} components={components}/></div>
         <aside className="journal-related">
           <h2>More from the blog</h2>
-          {all.filter(other=>other._id!==post._id).slice(0,3).map(other=><Link key={other._id} href={"/blog/"+other.slug.current}>{other.title} <span aria-hidden="true">↗</span></Link>)}
+          {all.filter(other => other._id !== post._id).slice(0, 3).map(other => (
+            <Link key={other._id} href={"/blog/" + other.slug.current} className="journal-related-link">
+              <span>{other.title}</span>
+              <Arrow diagonal />
+            </Link>
+          ))}
           <Action href="/inquiry">Plan my trip</Action>
         </aside>
       </div>
