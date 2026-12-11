@@ -41,7 +41,7 @@ const ideas = [
 
 export default async function DayTripsPage() {
   const { trips } = await getTripContent();
-  const dayTrips = trips.filter((trip) => trip.days === 1 || trip.type === "Cultural");
+  const dayTrips = trips.filter((trip) => trip.days === 1 || trip.type === "Day trips" || trip.type === "Cultural");
   return (
     <SiteMain className="day-trips">
       <BreadcrumbSchema items={[["Day trips", "/day-trips"]]} />

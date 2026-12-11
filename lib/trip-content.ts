@@ -9,7 +9,10 @@ import { isSanityImage, pilotSlugs, sanityTrip, sanityTripSummary, type SanityTr
 import { asset, catalogTrips, featured, riverTrip, trips, type Trip } from "./site";
 
 const imageFields = `"src": coalesce(image.asset->url, bundledPath), alt, caption, credit, sourceUrl, license, licenseUrl`;
-const query = `*[_type == "aaaTrip" && slug.current in $slugs && _id == ("aaaTrip-" + slug.current)]{
+const bundledSlugs = new Set(trips.map(trip => trip.slug));
+const query = `*[_type == "aaaTrip" && defined(slug.current)
+  && (!(slug.current in $bundledSlugs) || _id == ("aaaTrip-" + slug.current))]
+  | order(_createdAt desc, _id asc) {
   "slug": slug.current, title, description, durationDays, type, budget, stay, activity, parks, featuredOrder, ${searchProjection},
   cover{${imageFields}},
   ($allDetails || slug.current == $detailSlug) => {
@@ -47,7 +50,7 @@ export function withListingPhotos(list: Trip[], records: ReadonlyMap<string, San
 
 async function readTrips(projectId: string, detailsFor?: string | true) {
   const data = await queryPublishedSanity(projectId, query, {
-    slugs: trips.map(({ slug }) => slug),
+    bundledSlugs: [...bundledSlugs],
     allDetails: detailsFor === true,
     detailSlug: typeof detailsFor === "string" ? detailsFor : null,
   });
@@ -57,9 +60,13 @@ async function readTrips(projectId: string, detailsFor?: string | true) {
   const details = new Map<string, SanityTrip>();
   for (const row of result) {
     const parsed = sanityTripSummary.safeParse(row);
-    if (parsed.success) records.set(parsed.data.slug, parsed.data);
-    else console.error("Invalid published Sanity trip:", parsed.error.issues.map(({ path }) => path.join(".")).join(", "));
-    if (parsed.success && (detailsFor === true || detailsFor === parsed.data.slug)) {
+    if (!parsed.success) {
+      console.error("Invalid published Sanity trip:", parsed.error.issues.map(({ path }) => path.join(".")).join(", "));
+      continue;
+    }
+    if (records.has(parsed.data.slug)) continue;
+    records.set(parsed.data.slug, parsed.data);
+    if (detailsFor === true || detailsFor === parsed.data.slug) {
       const detail = sanityTrip.safeParse(row);
       if (detail.success) details.set(parsed.data.slug, detail.data);
       else console.error("Invalid published Sanity itinerary:", parsed.data.slug, detail.error.issues.map(({ path }) => path.join(".")).join(", "));
@@ -68,10 +75,10 @@ async function readTrips(projectId: string, detailsFor?: string | true) {
   return { records, details };
 }
 
-function applyTripFields(bundled: Trip, content: SanityTripSummary): Trip {
+function publishedTrip(content: SanityTripSummary, bundled?: Trip): Trip {
   const cover = content.cover;
   return {
-    ...bundled,
+    slug: content.slug,
     title: content.title,
     description: content.description,
     days: content.durationDays,
@@ -80,9 +87,9 @@ function applyTripFields(bundled: Trip, content: SanityTripSummary): Trip {
     stay: content.stay,
     activity: content.activity,
     parks: content.parks,
-    image: cover?.src ?? bundled.image,
-    alt: cover?.alt ?? bundled.alt,
-    cardPhoto: bundled.cardPhoto && cover && isSanityImage(cover.src) ? cover : bundled.cardPhoto,
+    image: cover?.src ?? bundled?.image ?? asset("93:1025", "imgPhoto"),
+    alt: cover?.alt ?? bundled?.alt ?? "AAA Express Adventure guides beside their safari vehicle",
+    cardPhoto: bundled?.cardPhoto && cover && isSanityImage(cover.src) ? cover : bundled?.cardPhoto,
   };
 }
 
@@ -101,10 +108,13 @@ export const getTripContent = cache(async (detailsFor?: string | true) => {
     }
   }
 
-  const bySlug = new Map<string, Trip>();
+  const newTrips = [...records.values()]
+    .filter(trip => !bundledSlugs.has(trip.slug))
+    .map(trip => publishedTrip(trip));
+  const bySlug = new Map(newTrips.map(trip => [trip.slug, trip]));
   for (const trip of trips) {
     const content = records.get(trip.slug);
-    if (content) bySlug.set(trip.slug, applyTripFields(trip, content));
+    if (content) bySlug.set(trip.slug, publishedTrip(content, trip));
     else if (!managedSlugs.has(trip.slug)) bySlug.set(trip.slug, trip);
   }
 
@@ -133,7 +143,7 @@ export const getTripContent = cache(async (detailsFor?: string | true) => {
     details,
     bySlug,
     trips: [...bySlug.values()],
-    catalog: catalogTrips.flatMap(({ slug }) => bySlug.get(slug) ?? []),
+    catalog: [...newTrips, ...catalogTrips.flatMap(({ slug }) => bySlug.get(slug) ?? [])],
     featured: homepage.sort((a, b) => a.order - b.order).map(({ trip }) => trip),
   };
 });

@@ -37,6 +37,8 @@ export const groupDeparture = defineType({
     defineField({
       name: 'startDate',
       title: 'Start Date',
+      description: 'Enter the full date, including the year. This year appears in the public departure filter.',
+      options: {dateFormat: 'YYYY-MM-DD'},
       type: 'date',
       group: 'departure',
       validation: (rule) => rule.required(),
@@ -44,6 +46,7 @@ export const groupDeparture = defineType({
     defineField({
       name: 'endDate',
       title: 'End Date',
+      options: {dateFormat: 'YYYY-MM-DD'},
       type: 'date',
       group: 'departure',
       validation: (rule) =>

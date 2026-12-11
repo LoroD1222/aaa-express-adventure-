@@ -21,7 +21,7 @@ export default defineConfig({
   document: {
     actions: (actions, {schemaType}) => ["aaaJoinGroupPage", "aaaBlogPage"].includes(schemaType)
       ? actions.filter(({action}) => action !== "duplicate") : actions,
-    newDocumentOptions: (options) => options.filter(({ templateId }) => !["aaaTrip", "aaaJoinGroupPage", "aaaBlogPage"].includes(templateId)),
+    newDocumentOptions: (options) => options.filter(({ templateId }) => !["aaaJoinGroupPage", "aaaBlogPage"].includes(templateId)),
   },
   schema: { types: schemaTypes },
 });

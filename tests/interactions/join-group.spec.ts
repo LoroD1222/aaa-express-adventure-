@@ -28,3 +28,25 @@ test("Join Group exposes its canonical URL and shares the page's trek photo", as
   await page.getByRole("link", { name: "View group dates" }).click();
   await expect(page).toHaveURL(/#group-departures$/);
 });
+
+test("the departure year filter includes every scheduled start year", async ({ page }) => {
+  await page.goto("/join-group");
+  const dates = page.locator(".group-card time");
+  const startYears = () => dates.evaluateAll(times => times.map(time => time.getAttribute("datetime")!.slice(0, 4)));
+  const initial = await startYears();
+  const filter = page.getByRole("combobox", { name: "Departure year" });
+  if (!initial.length) {
+    await expect(filter).toHaveCount(0);
+    await expect(page.getByText("New group dates are being planned.")).toBeVisible();
+    return;
+  }
+  const years = [...new Set(initial)].sort();
+  await expect(filter).toHaveValue("");
+  await expect(filter.locator("option")).toHaveText(["All years", ...years]);
+  for (const year of years) {
+    await filter.selectOption(year);
+    await expect.poll(startYears).toEqual(initial.filter(value => value === year));
+  }
+  await filter.selectOption("");
+  await expect.poll(startYears).toEqual(initial);
+});

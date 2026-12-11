@@ -9,11 +9,11 @@ const months = ["All months", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "
 
 export function GroupSchedule({ departures, today }: { departures: GroupDeparture[]; today: string }) {
   const years = Array.from(new Set(departures.map(trip => trip.year))).sort();
-  const [year, setYear] = useState(years[0]);
+  const [year, setYear] = useState("");
   const [month, setMonth] = useState("All months");
   const [selected, setSelected] = useState<GroupDeparture | null>(null);
-  const currentYear = years.includes(year) ? year : years[0];
-  const thisYear = departures.filter(trip => trip.year === currentYear);
+  const currentYear = years.includes(year) ? year : "";
+  const thisYear = currentYear ? departures.filter(trip => trip.year === currentYear) : departures;
   const visible = thisYear.filter(trip => month === "All months" || trip.month === month);
 
   return (
@@ -27,10 +27,11 @@ export function GroupSchedule({ departures, today }: { departures: GroupDepartur
               : <>Choose a departure to ask our Arusha team about availability.</>}</p>
           </div>
           {years.length > 0 && <div className="group-filter-bar">
-            <div className="group-year" role="group" aria-label="Departure year">
-              {years.map(value => <button type="button" key={value} aria-pressed={currentYear === value}
-                onClick={() => { setYear(value); setMonth("All months"); }}>{value}</button>)}
-            </div>
+            <select aria-label="Departure year" value={currentYear}
+              onChange={event => { setYear(event.target.value); setMonth("All months"); }}>
+              <option value="">All years</option>
+              {years.map(value => <option key={value}>{value}</option>)}
+            </select>
             <select aria-label="Departure month" value={month} onChange={event => setMonth(event.target.value)}>
               {months.map(value => <option key={value} value={value}>{value}{thisYear.some(trip => trip.month === value && trip.seasonLabel) ? " · rain season" : ""}</option>)}
             </select>
@@ -59,7 +60,7 @@ export function GroupSchedule({ departures, today }: { departures: GroupDepartur
             </article>
           ))}
           {!visible.length && <div className="group-empty">
-            <h3>{currentYear ? `No departures in ${month} ${currentYear}.` : "New group dates are being planned."}</h3>
+            <h3>{departures.length ? `No departures in ${[month, currentYear].filter(Boolean).join(" ")}.` : "New group dates are being planned."}</h3>
             <p>Tell our Arusha team when you’d like to travel.</p>
             <Action href="/inquiry">Ask about dates</Action>
           </div>}

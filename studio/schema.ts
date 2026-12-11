@@ -2,8 +2,12 @@ import { blogPage, groupPage, searchEditorFields, searchGroup } from "./editoria
 import { article } from "./blogPost";
 import { groupDeparture } from "./groupDeparture";
 import { money } from "./money";
-import { defineArrayMember, defineField, defineType } from "sanity";
-import { accommodationKinds, tripBudgets, tripCategories, tripCurrencies } from "../lib/sanity-trip-model";
+import { defineArrayMember, defineField, defineType, getPublishedId } from "sanity";
+import { accommodationKinds, tripBudgets, tripCategories, tripCurrencies, tripDocumentId, tripSlugPattern } from "../lib/sanity-trip-model";
+
+import { trips } from "../lib/site";
+
+const bundledSlugs = new Set(trips.map(trip => trip.slug));
 
 const image = defineType({
   name: "tripImage", title: "Trip image", type: "object",
@@ -104,7 +108,19 @@ const trip = defineType({
       defineField({ name: "question", type: "string", validation: (rule) => rule.required() }),
       defineField({ name: "answer", type: "text", rows: 3, validation: (rule) => rule.required() }),
     ] })] }),
-    defineField({ name: "slug", title: "Public URL slug", type: "slug", readOnly: true, group: "publishing", validation: (rule) => rule.required() }),
+    defineField({
+      name: "slug", title: "Public URL slug", type: "slug", group: "publishing",
+      description: "Generate this from the title for a new itinerary. The public address is /safaris/ followed by this slug.",
+      options: { source: "title" },
+      readOnly: ({document}) => getPublishedId(document?._id ?? "").startsWith("aaaTrip-"),
+      validation: rule => rule.required().custom((value, {document}) => {
+        const slug = value?.current;
+        if (!slug) return true;
+        if (!tripSlugPattern.test(slug)) return "Use lowercase letters, numbers and hyphens.";
+        return !bundledSlugs.has(slug) || getPublishedId(document?._id ?? "") === tripDocumentId(slug)
+          || "This address belongs to an existing itinerary. Choose another slug.";
+      }),
+    }),
     ...searchEditorFields,
     defineField({ name: "legacyPaths", title: "Existing redirects", type: "array", of: [defineArrayMember({ type: "string" })], readOnly: true, group: "publishing" }),
     defineField({ name: "featuredOrder", title: "Homepage order", description: "Leave empty to omit this trip from homepage highlights. Lower numbers appear first.", type: "number", group: "publishing", validation: (rule) => rule.integer().min(0) }),

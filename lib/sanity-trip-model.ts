@@ -14,7 +14,8 @@ export const tripCurrencies = ["USD", "EUR", "GBP", "TZS"] as const;
 const text = z.string().trim().min(1);
 const optionalText = z.string().nullish().transform((value) => value?.trim() || undefined);
 const list = <T extends z.ZodType>(item: T) => z.array(item).nullish().transform((value) => value ?? []);
-const slug = text.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+export const tripSlugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const slug = text.regex(tripSlugPattern);
 const webUrl = z.url({ protocol: /^https?$/ }).nullish();
 const localImage = /^\/(?:figma|live-trips|itinerary-photos|kilimanjaro)\/[a-zA-Z0-9_./-]+\.(?:webp|avif|png|jpe?g)$/;
 

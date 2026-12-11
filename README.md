@@ -15,6 +15,8 @@ See [design system and route mapping](docs/design-system.md), [search intent and
 
 ## Sanity itineraries and accommodations
 
+Choose **Itineraries → Create**, enter the trip details and at least one itinerary day, then generate a **Public URL slug** under **Publishing**. Publishing adds the new trip to the safari catalog, its category, its public detail page and the sitemap. New itineraries appear first in the catalog. Use **Homepage order** to also feature a trip on the homepage. Unpublishing a Studio-created itinerary removes its public listing and page.
+
 Open **Itineraries → Day by day** to edit days, meals, route stops, and overnight stays. Create or update reusable stays under **Accommodations**, then link them to an itinerary day. Publishing an accommodation updates its details on every linked itinerary. [Open the AAA Express Adventure Studio](https://aaa-express-adventure.sanity.studio/)
 
 1. Install the website and Studio dependencies with `npm ci` and `npm --prefix studio ci`.
@@ -28,7 +30,7 @@ When using another Studio port, add its exact `http://localhost:<port>` origin w
 
 ## Group departures
 
-Choose **Group Departures → Create** in the AAA Studio. Fill in the route, duration, dates, highlights and minimum group size under **Departure**. Add the per-person price and deposit under **Pricing**. Use **Status** for booking availability and any rain-season label, then publish. Upcoming scheduled departures appear at `/join-group` and can be filtered by year and month. Full, cancelled, completed and past departures drop out of the schedule.
+Choose **Group Departures → Create** in the AAA Studio. Fill in the route, duration, dates, highlights and minimum group size under **Departure**. Add the per-person price and deposit under **Pricing**. Use **Status** for booking availability and any rain-season label, then publish. Upcoming scheduled departures appear at `/join-group` across all years by default. Each published start year appears automatically in the year filter. For a trip spanning December and January, choose the year it starts. Full, cancelled, completed and past departures drop out of the schedule.
 
 When there are no upcoming published departures, visitors see upcoming sample Kilimanjaro groups. These allow date enquiries and are labelled as examples on the page and in emails. Publishing a scheduled group replaces the entire sample schedule.
 

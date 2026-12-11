@@ -24,6 +24,10 @@ import {
   trips,
 } from "@/lib/site";
 
+const serengetiCardPhotos = new Map([trips[0], trips[3], trips[4]].map((trip, i) =>
+  [trip.slug, asset("97:1410", "imgPhotoTour" + (i || ""))],
+));
+
 type Props = { params: Promise<{ slug: string }> };
 export const generateStaticParams = () =>
   destinations.map((d) => ({ slug: d.slug }));
@@ -57,11 +61,11 @@ export default async function DestinationPage({ params }: Props) {
     "/inquiry?parks=" +
     encodeURIComponent(d.name) +
     (trek ? "&type=Kilimanjaro%20trek" : beach ? "&type=Beach%20holiday" : "");
-  const { trips: publicTrips, bySlug } = await getTripContent();
+  const { trips: publicTrips, catalog, records, bySlug } = await getTripContent();
   const publishedRiverTrip = bySlug.get(riverTrip.slug);
-  const related = serengeti
-    ? [trips[0], trips[3], trips[4]]
-    : publicTrips.filter((t) => t.parks.includes(slug) && (!trek || t.type === "Kilimanjaro")).slice(0, 3);
+  const related = (serengeti ? catalog : publicTrips)
+    .filter(t => t.parks.includes(slug) && (!trek || t.type === "Kilimanjaro"))
+    .slice(0, 3);
   return (
     <SiteMain>
       <BreadcrumbSchema
@@ -118,16 +122,12 @@ export default async function DestinationPage({ params }: Props) {
           </div>
           {related.length > 0 ? (
             <div className="trip-grid">
-              {related.map((t, i) => (
+              {related.map((t) => (
                 <TripCard
                   key={t.slug}
                   trip={t}
                   featured
-                  photo={
-                    serengeti
-                      ? asset("97:1410", "imgPhotoTour" + (i || ""))
-                      : undefined
-                  }
+                  photo={serengeti && !records.get(t.slug)?.cover ? serengetiCardPhotos.get(t.slug) : undefined}
                 />
               ))}
             </div>
