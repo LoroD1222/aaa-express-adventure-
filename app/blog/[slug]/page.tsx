@@ -57,7 +57,10 @@ export default async function BlogArticle({params}: Props) {
       publisher:{"@type":"Organization",name:company,url:origin}}} />
     <article className="wrap journal-article">
       <header>
-        <Link href="/blog" className="journal-back">← Travel blog</Link>
+        <Link href="/blog" className="journal-back">
+          <Arrow back />
+          Travel blog
+        </Link>
         <h1>{post.title}</h1>
         <p className="journal-byline"><time dateTime={post.publishedAt}>{publicationDate(post.publishedAt)}</time><span aria-hidden="true">·</span>{post.author==="aaaexpressadventure" ? "AAA Express Adventure" : post.author}</p>
       </header>

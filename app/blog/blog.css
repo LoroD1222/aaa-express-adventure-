@@ -1,5 +1,6 @@
 .journal-index, .journal-article { padding-block:clamp(38px,6vw,86px); }
 .journal-label, .journal-back { color:var(--forest); font-weight:600; }
+.journal-back { display:inline-flex; align-items:center; gap:7px; min-height:34px; }
 .journal-label { font-size:12px; text-transform:uppercase; letter-spacing:.13em; }
 .journal-index h1, .journal-article h1 { margin:12px 0 28px; font-size:clamp(40px,5.2vw,76px); line-height:1.04; }
 .journal-stories { display:grid; grid-template-columns:1fr 1fr; gap:clamp(24px,3.5vw,54px); }
@@ -35,7 +36,7 @@
   .journal-read > .arrow { transition: translate 180ms ease-out; }
   .journal-card:hover:not(:active) .journal-read > .arrow { translate: 2px -2px; }
 }
-.journal-card:hover h2,.journal-back:hover,.journal-related-link:is(:hover, :focus-visible) { text-decoration:underline; text-underline-offset:4px; }
+.journal-card:hover h2,.journal-back:is(:hover, :focus-visible),.journal-related-link:is(:hover, :focus-visible) { text-decoration:underline; text-underline-offset:4px; }
 .journal-article header { max-width:950px; }
 .journal-byline { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
 .journal-cover { margin-block:clamp(25px,3vw,46px); aspect-ratio:2.6; }
