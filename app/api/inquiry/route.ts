@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { inquirySchema, inquiryText } from "@/lib/inquiry";
 import { groupInquirySchema, groupInquiryText } from "@/lib/group-inquiry";
-import { getGroupDepartures } from "@/lib/group-departures";
+import { getGroupDepartures, scheduleDepartures } from "@/lib/group-departures";
 import { email } from "@/lib/site";
 
 const requests = new Map<string, { count: number; until: number }>();
@@ -101,8 +101,8 @@ export async function POST(request: Request) {
   let text: string;
   if ("kind" in input) {
     const departures = await getGroupDepartures();
-    if (!departures) return fail("We could not check the departure. Please try again.", 503);
-    const departure = departures.find(({ id }) => id === input.departureId);
+    const departure = scheduleDepartures(departures).find(({ id }) => id === input.departureId);
+    if (!departure && !departures) return fail("We could not check the departure. Please try again.", 503);
     if (!departure) return fail("This departure is no longer open. Please choose another date.", 409);
     subject = "Group departure enquiry: " + departure.title;
     text = groupInquiryText(input, departure);

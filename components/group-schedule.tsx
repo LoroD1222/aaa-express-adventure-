@@ -7,8 +7,8 @@ import { GroupJoinForm } from "./group-join-form";
 
 const months = ["All months", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-export function GroupSchedule({ departures, today }: { departures: GroupDeparture[] | null; today: string }) {
-  const trips = departures ?? [];
+export function GroupSchedule({ departures, today }: { departures: GroupDeparture[]; today: string }) {
+  const trips = departures;
   const years = Array.from(new Set(trips.map((trip) => trip.year))).sort();
   const [year, setYear] = useState(years[0]);
   const [month, setMonth] = useState("All months");
@@ -20,9 +20,14 @@ export function GroupSchedule({ departures, today }: { departures: GroupDepartur
   return (
     <section id="group-departures" className="section group-schedule" aria-labelledby="schedule-title">
       <div className="wrap">
-        <h2 id="schedule-title">Upcoming group departures</h2>
+        <header className="group-schedule-header">
+          <p className="group-kicker">Departure calendar</p>
+          <h2 id="schedule-title">Upcoming group departures</h2>
+          <p className="group-terms">{trips[0]?.example
+            ? <><strong>Sample departures.</strong> These dates, prices and deposits are examples. Ask our Arusha team to confirm availability and pricing.</>
+            : <>Prices are per person. Each departure lists its minimum group size. Our Arusha team will confirm availability when you enquire.</>}</p>
+        </header>
         {years.length > 0 && <>
-          <p>Prices are per person. Each departure lists the minimum group size needed to operate.</p>
           <div className="group-filters" role="group" aria-label="Departure year">
             {years.map((value) => <button type="button" key={value} aria-pressed={currentYear === value}
               onClick={() => { setYear(value); setMonth("All months"); }}>{value}</button>)}
@@ -37,7 +42,7 @@ export function GroupSchedule({ departures, today }: { departures: GroupDepartur
           {visible.map((trip) => (
             <article key={trip.id}>
               <time dateTime={trip.dateTime}><strong>{trip.day}</strong>{trip.month}</time>
-              <div><h3>{trip.title}</h3><p>{trip.range}</p>
+              <div className="group-title"><h3>{trip.title}</h3><p>{trip.range}</p>
                 {trip.seasonLabel && <small className="group-season">{trip.seasonLabel}</small>}
               </div>
               <ul>{trip.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
@@ -53,7 +58,7 @@ export function GroupSchedule({ departures, today }: { departures: GroupDepartur
             </article>
           ))}
           {!visible.length && <div className="group-empty">
-            <h3>{departures === null ? "The schedule is temporarily unavailable." : currentYear ? `No departures in ${month} ${currentYear}.` : "New group dates are being planned."}</h3>
+            <h3>{currentYear ? `No departures in ${month} ${currentYear}.` : "New group dates are being planned."}</h3>
             <p>Tell our Arusha team when you’d like to travel.</p>
             <Action href="/inquiry">Ask about dates</Action>
           </div>}

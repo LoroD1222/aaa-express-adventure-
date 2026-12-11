@@ -77,29 +77,30 @@ export function GroupJoinForm({ departure, today, onClose }: {
       onClick={(event) => { if (event.target === dialog.current) close(); }}>
       <div className="group-panel">
         <button className="group-close" type="button" aria-label="Close join group form" disabled={busy} onClick={close}>×</button>
+        <p className="group-kicker">Join a departure</p>
         <h2 id="join-title">{sent ? "Your request was sent" : "Join this group"}</h2>
         <div className="group-selection">
           <strong>{departure.title}</strong><span>{departure.range}</span>
-          <span>{departure.price} per person · Deposit {departure.deposit}</span>
-          <small>Minimum {departure.minimumParticipants} confirmed participants.</small>
+          <b>{departure.price} per person · Deposit {departure.deposit}</b>
+          <small>{departure.example && "Sample departure. Our team will confirm dates and prices. "}Minimum {departure.minimumParticipants} confirmed participants.</small>
         </div>
         {sent ? <div role="status"><p>Our Arusha team will contact you to confirm availability and booking details.</p>
           <button className="action primary" type="button" onClick={close}>Back to departures</button></div> : (
           <form onSubmit={submit} aria-busy={busy}>
             <label hidden>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
             <div className="group-fields">
-              <label>Full name<input name="name" autoComplete="name" minLength={2} maxLength={100} required /></label>
+              <label>Full name<input name="name" autoComplete="name" placeholder="Your full name" minLength={2} maxLength={100} required /></label>
+              <label>Email<input name="email" type="email" maxLength={254} autoComplete="email" placeholder="you@example.com" aria-describedby="join-contact" /></label>
+              <label>WhatsApp number<input name="phone" type="tel" maxLength={35} autoComplete="tel" placeholder="+255…" aria-describedby="join-contact" /></label>
               <label>Travellers<input name="adults" type="number" defaultValue={1} min={1} max={20} required /></label>
-              <label>Email<input name="email" type="email" maxLength={254} autoComplete="email" aria-describedby="join-contact" /></label>
-              <label>WhatsApp number<input name="phone" type="tel" maxLength={35} autoComplete="tel" aria-describedby="join-contact" /></label>
             </div>
             <small id="join-contact">Enter an email address or WhatsApp number so we can reply.</small>
             <div className="group-fields">
-              <label>Preferred travel date<input name="preferredDate" type="date" min={today} defaultValue={departure.dateTime} /></label>
-              <label>Country (optional)<input name="country" maxLength={85} autoComplete="country-name" /></label>
+              <label>Preferred travel date<input name="preferredDate" type="date" min={today} defaultValue={departure.dateTime >= today ? departure.dateTime : ""} /></label>
+              <label className="group-flexible"><input name="flexible" type="checkbox" /> My dates are flexible</label>
             </div>
-            <label className="group-flexible"><input name="flexible" type="checkbox" /> My dates are flexible</label>
-            <label>Anything we should know? (optional)<textarea name="notes" rows={3} maxLength={2500} /></label>
+            <label>Country (optional)<input name="country" maxLength={85} autoComplete="country-name" placeholder="Where are you travelling from?" /></label>
+            <label>Anything we should know? (optional)<textarea name="notes" rows={3} placeholder="Experience, questions or dietary needs…" maxLength={2500} /></label>
             <small>By sending this enquiry, you agree that our team may contact you about this departure.</small>
             {error && <p className="field-error" role="alert">{error}</p>}
             <button className="action primary" disabled={busy}>{busy ? "Sending…" : "Request to join"}</button>

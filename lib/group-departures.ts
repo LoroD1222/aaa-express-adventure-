@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { parseBookingDay, todayInArusha } from "./booking-date";
+import { exampleDepartures } from "./group-departure-examples";
 import { queryPublishedSanity } from "./sanity-query";
 
 const query = `*[_type == "groupDeparture" && bookingStatus == "scheduled" && startDate >= $today]
@@ -25,13 +26,14 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC", day: "numeric", month: "short", year: "numeric",
 });
 
-function presentDeparture(row: z.infer<typeof departureSchema>) {
+function presentDeparture(row: z.infer<typeof departureSchema>, example = false) {
   const start = parseBookingDay(row.startDate)!;
   const end = parseBookingDay(row.endDate)!;
   const route = row.routeName.replace(/\s*(?:-|–|—)?\s*\d+\s*days?\s*$/i, "").trim() || row.routeName;
   const original = row.promotionStatus === "discounted" ? row.originalPrice?.amount : undefined;
   const discounted = original !== undefined && original > row.price.amount;
   return {
+    example,
     id: row._id, title: `${route} — ${row.durationDays} ${row.durationDays === 1 ? "day" : "days"}`,
     dateTime: row.startDate, year: row.startDate.slice(0, 4), day: row.startDate.slice(8),
     month: start.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }),
@@ -47,7 +49,18 @@ function presentDeparture(row: z.infer<typeof departureSchema>) {
 
 export type GroupDeparture = ReturnType<typeof presentDeparture>;
 
-// An empty schedule and a failed read have different messages on the public page.
+const examples = exampleDepartures.map((row) => presentDeparture({
+  ...row,
+  _id: `example-${row.startDate}`,
+  minimumParticipants: 4,
+  price: { amount: row.price },
+  deposit: { amount: row.deposit },
+}, true));
+
+export function scheduleDepartures(published: GroupDeparture[] | null) {
+  return published?.length ? published : examples;
+}
+
 export async function getGroupDepartures(): Promise<GroupDeparture[] | null> {
   const projectId = process.env.SANITY_PROJECT_ID;
   if (!projectId) return null;

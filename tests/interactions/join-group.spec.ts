@@ -18,3 +18,13 @@ test("group enquiries require email or WhatsApp", async ({ request, baseURL }) =
   expect(response.status()).toBe(422);
   expect((await response.json()).fields.email).toBeTruthy();
 });
+
+test("Join Group exposes its canonical URL and shares the page's trek photo", async ({ page }) => {
+  await page.goto("/join-group");
+  await expect(page).toHaveTitle(/Kilimanjaro Climbs & Safaris/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.aaaexpressadventure.com/join-group");
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /marangu-trekkers\.webp$/);
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+  await page.getByRole("link", { name: "View group dates" }).click();
+  await expect(page).toHaveURL(/#group-departures$/);
+});

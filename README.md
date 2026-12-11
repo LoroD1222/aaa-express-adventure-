@@ -30,4 +30,6 @@ When using another Studio port, add its exact `http://localhost:<port>` origin w
 
 Choose **Group Departures → Create** in the AAA Studio. Fill in the route, duration, dates, highlights and minimum group size under **Departure**. Add the per-person price and deposit under **Pricing**. Use **Status** for booking availability and any rain-season label, then publish. Upcoming scheduled departures appear at `/join-group` and can be filtered by year and month. Full, cancelled, completed and past departures drop out of the schedule.
 
+When there are no upcoming published departures, visitors see six sample Kilimanjaro groups. These allow date enquiries and are labelled as examples on the page and in emails. Publishing a scheduled group replaces the entire sample schedule.
+
 Each request to join is delivered through the site's existing Resend configuration. The Arusha team receives the selected route and dates, pricing, party size and contact details. Staff confirm the booking with the traveller.

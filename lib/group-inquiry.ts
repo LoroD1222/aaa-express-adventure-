@@ -22,7 +22,7 @@ export const groupInquirySchema = z.object({
 
 export function groupInquiryText(input: z.infer<typeof groupInquirySchema>, trip: GroupDeparture) {
   return [
-    "Request to join an AAA Express Adventure group",
+    trip.example ? "Enquiry about a sample departure. Please confirm dates, price and availability." : "Request to join an AAA Express Adventure group",
     trip.title, trip.range, "Departure ID: " + trip.id,
     "Price per person: " + trip.price, "Deposit: " + trip.deposit,
     "Minimum participants: " + trip.minimumParticipants,
