@@ -1,9 +1,10 @@
 {
   "10-day-empakai-and-olmoti-crater-serengeti-and-ngorongoro": {
-    "src": "/itinerary-photos/129952978.webp",
-    "alt": "Forested slopes framing the lake in Empakai Crater",
-    "highQuality": true,
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Empakaii_Crater,_Ngorongoro_District.jpg"
+    "src": "/itinerary-photos/2fc012fc381c.webp",
+    "alt": "The volcanic crater at the summit of Ol Doinyo Lengai",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:MLY07753_Mount_Ol_Doinyo_Lengai_0821.jpg",
+    "position": "53% center",
+    "highQuality": true
   },
   "11-day-tanzania-safari-and-ol-doinyo-lengai-climb": {
     "src": "/itinerary-photos/146610795.webp",
@@ -47,10 +48,10 @@
     "highQuality": true
   },
   "3-days-tented-camps-safari-tanzania": {
-    "src": "/itinerary-photos/033737831752.webp",
-    "alt": "An elephant and calf on a track in Lake Manyara National Park",
-    "highQuality": true,
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Elephants,_Lake_Manyara_National_Park_(2015).jpg"
+    "src": "/itinerary-photos/136916022.webp",
+    "alt": "Pelicans gathering on the shore of Lake Manyara",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pelicans_by_the_Lake_(48001493651).jpg",
+    "highQuality": true
   },
   "4-day-ngorongoro-crater-rim-trekking-and-game-drive": {
     "src": "/itinerary-photos/legacy/ngorongoro-rim-giraffes.webp",
@@ -59,16 +60,18 @@
     "highQuality": true
   },
   "4-days-maasai-bushland-trekking": {
-    "src": "/itinerary-photos/90116a54e472.webp",
-    "alt": "Mount Longido's rocky summit seen from the ascent trail",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mount_Longido_-_view_of_the_summit.JPG",
+    "src": "/itinerary-photos/0fa93c82e55d.webp",
+    "alt": "A gathering at a Maasai village in northern Tanzania",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maasai_Village_(1).jpg",
+    "position": "56% center",
     "highQuality": true
   },
   "4-days-tented-camps-safari-tanzania": {
-    "src": "/itinerary-photos/location/tarangire-elephant.webp",
-    "alt": "An elephant under an acacia in Tarangire National Park",
-    "highQuality": true,
-    "sourceUrl": "https://app.envato.com/library/downloads/photos/bac9ffbe-fd31-4db0-85e7-1a58ee95beb8"
+    "src": "/itinerary-photos/436e4e1b4182.webp",
+    "alt": "Two giraffes walking through the grass in Tarangire National Park",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Giraffe_-_Tarangire_National_Park_-_Tanzania-4_(35071795026).jpg",
+    "position": "25% center",
+    "highQuality": true
   },
   "5-days-lake-natron-and-oldoinyo-lengai-safari": {
     "src": "/itinerary-photos/146610798.webp",
@@ -77,10 +80,10 @@
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flamingos_at_Lake_Natron,_Tanzania.jpg"
   },
   "5-days-tarangire-serengeti-ngorongoro-camping-safari": {
-    "src": "/itinerary-photos/61f18fa4a5dd.webp",
-    "alt": "A campsite among the kopjes at Lobo in the Serengeti",
-    "highQuality": true,
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Serengeti_camp_Lobo_JF.jpg"
+    "src": "/itinerary-photos/2a500cdeca6a.webp",
+    "alt": "A male lion resting on a rock in Serengeti National Park",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:020_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg",
+    "highQuality": true
   },
   "5-days-tented-camps-safari-tanzania": {
     "src": "/itinerary-photos/6b60a8e6c98f.webp",
@@ -90,11 +93,9 @@
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lakeshore_and_wildlife,_Lake_Manyara_National_Park_(2015).jpg"
   },
   "6-days-luxury-honeymoon-safari-tanzania": {
-    "src": "/itinerary-photos/envato/grumeti-safari-table.webp",
-    "alt": "A table for two looking out over the Grumeti Game Reserve",
-    "position": "40% 58%",
-    "highQuality": true,
-    "sourceUrl": "https://app.envato.com/library/downloads/photos/2cdbdccc-8cf3-4072-9ba8-21df64b9fc80"
+    "src": "/live-trips/stays/farm-of-dreams-pool.webp",
+    "alt": "The pool and thatched buildings at Farm of Dreams Lodge in Karatu",
+    "highQuality": true
   },
   "6-days-tanzania-lodge-safari": {
     "src": "/itinerary-photos/da56c820ba8b.webp",
@@ -130,8 +131,10 @@
     "highQuality": true
   },
   "7-day-tarangire-serengeti-ngorongoro-safari": {
-    "src": "/live-trips/places/olmoti-waterfalls.webp",
-    "alt": "A waterfall tumbling through the green slopes of Olmoti Crater",
+    "src": "/itinerary-photos/3cb42c504be3.webp",
+    "alt": "A hiker and guide looking into Empakai Crater in the Ngorongoro Highlands",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Empakai_Crater_in_Ngorongoro_Crater.jpg",
+    "position": "4% center",
     "highQuality": true
   },
   "7-days-budget-camp-safaris-tanzania": {
@@ -166,10 +169,10 @@
     "highQuality": true
   },
   "9-day-night-game-drive-canoeing-walking-safari": {
-    "src": "/itinerary-photos/4db34c5d1b3d.webp",
-    "alt": "Safari vehicle on a track above the lakes of Arusha National Park",
-    "highQuality": true,
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tourist_Car_at_Arusha_National_Camp.jpg"
+    "src": "/itinerary-photos/location/momella-lake-flamingos.webp",
+    "alt": "Flamingos wading and taking flight at Momella Lake in Arusha National Park",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Arusha_National_Park-_Flamingos_at_Momella_Lake.jpg",
+    "highQuality": true
   },
   "9-days-maasai-land-adventure-trek-with-maasai-warriors-to-mountain-of-god": {
     "src": "/kilimanjaro/cards/9-days-maasai-land-adventure-trek-with-maasai-warriors-to-mountain-of-god.webp",
@@ -207,9 +210,10 @@
     "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/09/7-days-machame-route.webp"
   },
   "kilimanjaro-marangu-5-day": {
-    "src": "/itinerary-photos/location/horombo-huts-trail.webp",
-    "alt": "Kilimanjaro above the grassland along the trail from Horombo Huts",
-    "sourceUrl": "https://app.envato.com/library/downloads/photos/ce280f94-e30b-4bfa-ad2d-cc4f7512133a",
+    "src": "/itinerary-photos/a075d85335e2.webp",
+    "alt": "Trekkers resting outside Mandara Hut on Kilimanjaro’s Marangu Route",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mandara_hut_2012_Mt-Krimanjaro.jpg",
+    "position": "43% center",
     "highQuality": true
   },
   "kilimanjaro-marangu-6-day": {
@@ -224,9 +228,10 @@
     "highQuality": true
   },
   "kilimanjaro-shira": {
-    "src": "/itinerary-photos/legacy/shira-trekkers.webp",
-    "alt": "Trekkers gathered among rocks below Mount Kilimanjaro",
-    "sourceUrl": "https://www.aaaexpressadventure.com/wp-content/uploads/2024/08/Kilimanjaro-Trekking-Shira-Route-7-Days.jpg",
+    "src": "/live-trips/places/shira-route.webp",
+    "alt": "A hiker on the Shira Plateau below Mount Kilimanjaro",
+    "sourceUrl": "https://www.aaaexpressadventure.com/mount-kilimanjaro-climbing-tours/7-days-kilimanjaro-trekking-shira-route/",
+    "position": "55% center",
     "highQuality": true
   },
   "kilimanjaro-umbwe": {
@@ -265,11 +270,10 @@
     "sourceUrl": "https://app.envato.com/library/downloads/photos/390ab410-8e56-4d73-9016-c6878c93c3d2"
   },
   "manyara-serengeti-ngorongoro": {
-    "src": "/itinerary-photos/envato/serengeti-elephant-family.webp",
-    "alt": "Elephants in Serengeti National Park",
-    "position": "56% 53%",
-    "highQuality": true,
-    "sourceUrl": "https://app.envato.com/library/downloads/photos/6a5fea9d-4e05-45b3-8460-021bf1f0d36d"
+    "src": "/itinerary-photos/bb9c13a47982.webp",
+    "alt": "A cheetah walking through the grass in the Serengeti’s Seronera Valley",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cheetah,_Seronera_Valley,_Serengeti,_Tanzania_(33293491753).jpg",
+    "highQuality": true
   },
   "materuni-day-trip": {
     "src": "/itinerary-photos/legacy/materuni-falls.webp",
@@ -314,10 +318,11 @@
     "highQuality": true
   },
   "ngorongoro-crater-trekking-adventure": {
-    "src": "/itinerary-photos/a0b36050f41c.webp",
-    "alt": "Ol Doinyo Lengai rising behind Lake Empakai",
-    "highQuality": true,
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ol_Doinyo_Lengai_and_Lake_Empakaai.jpg"
+    "src": "/itinerary-photos/54996280.webp",
+    "alt": "Hadzabe dancers in northern Tanzania",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hadzabe_singing_and_Dance.jpg",
+    "position": "45% center",
+    "highQuality": true
   },
   "northern-circuit-camping": {
     "src": "/itinerary-photos/location/serengeti-giraffes.webp",

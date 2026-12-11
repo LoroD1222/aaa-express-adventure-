@@ -43,6 +43,7 @@ export function DestinationTile({
       <Photo
         src={image || destinationImage(d)}
         alt=""
+        position={home && d.slug === "ngorongoro" ? "75% center" : undefined}
         sizes={
           sizes ?? (feature
             ? "(max-width: 660px) 100vw, 50vw"
@@ -69,11 +70,11 @@ export function DestinationTile({
   );
 }
 const homeParks = [
-  [0, "imgDestinationSerengeti"],
-  [1, "imgDestinationNgorongoroCrater"],
-  [5, "imgDestinationMountKilimanjaro"],
-  [6, "imgDestinationZanzibar"],
-  [8, "imgDestinationNyerereMikumi"],
+  [0, asset("18:212", "imgDestinationSerengeti")],
+  [1, "/itinerary-photos/envato/ngorongoro-zebras-in-green-grass.webp"],
+  [5, asset("18:212", "imgDestinationMountKilimanjaro")],
+  [6, asset("18:212", "imgDestinationZanzibar")],
+  [8, asset("18:212", "imgDestinationNyerereMikumi")],
 ] as const;
 
 const directoryTileSizes = {
@@ -86,7 +87,7 @@ export function DestinationGrid({ home = false }: { home?: boolean }) {
   const [filter, setFilter] = useState("All");
   const list = (
     home
-      ? homeParks.map(([i, name]) => ({
+      ? homeParks.map(([i, image]) => ({
           destination:
             i === 8
               ? {
@@ -95,7 +96,7 @@ export function DestinationGrid({ home = false }: { home?: boolean }) {
                   description: "Mikumi flying safaris and the wild south.",
                 }
               : destinations[i],
-          image: asset("18:212", name),
+          image,
         }))
       : destinations.map((destination) => ({
           destination,
