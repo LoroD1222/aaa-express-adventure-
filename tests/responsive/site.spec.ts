@@ -11,8 +11,10 @@ test("homepage planning banner centers its content and background", async ({ pag
   const contentBounds = (await content.boundingBox())!;
   const imageBounds = (await image.boundingBox())!;
 
-  expect(contentBounds.x + contentBounds.width / 2)
-    .toBeCloseTo(bannerBounds.x + bannerBounds.width / 2);
+  const contentCenter = contentBounds.x + contentBounds.width / 2;
+  const bannerCenter = bannerBounds.x + bannerBounds.width / 2;
+  // Percentage widths can round to different fractional CSS pixels.
+  expect(Math.abs(contentCenter - bannerCenter)).toBeLessThanOrEqual(0.5);
   expect(imageBounds).toEqual(bannerBounds);
   await expect(image).toHaveCSS("object-fit", "cover");
 });
