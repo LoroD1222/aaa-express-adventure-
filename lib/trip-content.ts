@@ -1,4 +1,5 @@
 import "server-only";
+import { queryPublishedSanity } from "./sanity-query";
 import { connection } from "next/server";
 import { cache } from "react";
 import { z } from "zod";
@@ -21,7 +22,6 @@ const query = `*[_type == "aaaTrip" && slug.current in $slugs && _id == ("aaaTri
 }`;
 
 const bundledFeatured = [...featured, riverTrip, trips[7]];
-const slugs = JSON.stringify(trips.map(({ slug }) => slug));
 
 const listingPhotos: Record<string, [string, string]> = {
   "tarangire-serengeti-ngorongoro": ["imgPhotoTour", "Lion resting in dry grass"],
@@ -45,26 +45,13 @@ export function withListingPhotos(list: Trip[], records: ReadonlyMap<string, San
 }
 
 async function readTrips(projectId: string, detailsFor?: string | true) {
-  const dataset = process.env.SANITY_DATASET || "production";
-  if (!/^[a-z0-9]+$/.test(projectId) || !/^[a-z0-9][a-z0-9_-]*$/.test(dataset)) {
-    throw new Error("Invalid SANITY_PROJECT_ID or SANITY_DATASET");
-  }
-
-  const url = new URL(`https://${projectId}.api.sanity.io/v2025-02-19/data/query/${dataset}`);
-  url.searchParams.set("perspective", "published");
-  url.searchParams.set("query", query);
-  url.searchParams.set("$slugs", slugs);
-  url.searchParams.set("$allDetails", JSON.stringify(detailsFor === true));
-  url.searchParams.set("$detailSlug", JSON.stringify(typeof detailsFor === "string" ? detailsFor : null));
-  const token = process.env.SANITY_READ_TOKEN;
-  const response = await fetch(url, {
-    cache: "no-store",
-    signal: AbortSignal.timeout(4000),
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  const data = await queryPublishedSanity(projectId, query, {
+    slugs: trips.map(({ slug }) => slug),
+    allDetails: detailsFor === true,
+    detailSlug: typeof detailsFor === "string" ? detailsFor : null,
   });
-  if (!response.ok) throw new Error(`Sanity trip query returned ${response.status}`);
 
-  const { result } = z.object({ result: z.array(z.unknown()) }).parse(await response.json());
+  const { result } = z.object({ result: z.array(z.unknown()) }).parse(data);
   const records = new Map<string, SanityTripSummary>();
   const details = new Map<string, SanityTrip>();
   for (const row of result) {

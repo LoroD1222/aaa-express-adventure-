@@ -14,6 +14,7 @@ export const allRoutes = [
   ...figmaRoutes.map((p) => p.route),
   "/kilimanjaro",
   "/day-trips",
+  "/join-group",
   "/privacy",
   ...trips.filter((t) => t.slug !== riverTrip.slug).map(tripPath),
   ...destinations

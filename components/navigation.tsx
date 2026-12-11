@@ -29,6 +29,7 @@ const nav = [
     ],
   },
   { href: "/day-trips", label: "Day trips" },
+  { href: "/join-group", label: "Join Group" },
   {
     href: "/about",
     label: "About",
@@ -125,7 +126,7 @@ export function Navigation() {
         setMenu(null);
       }
     }
-    const compact = window.matchMedia("(max-width: 960px)");
+    const compact = window.matchMedia("(max-width: 1100px)");
     function alignToViewport() {
       clearTimeout(hoverClose.current);
       setMenu(null);

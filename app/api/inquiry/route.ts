@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { inquirySchema, inquiryText } from "@/lib/inquiry";
+import { groupInquirySchema, groupInquiryText } from "@/lib/group-inquiry";
+import { getGroupDepartures } from "@/lib/group-departures";
 import { email } from "@/lib/site";
 
 const requests = new Map<string, { count: number; until: number }>();
@@ -48,7 +50,10 @@ async function readPayload(request: Request) {
 
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
-  if (origin && new URL(request.url).origin !== origin)
+  // Next can normalize a loopback hostname internally. Use the public Host for browser submissions.
+  const requestUrl = new URL(request.url);
+  const host = request.headers.get("host") || requestUrl.host;
+  if (origin && origin !== requestUrl.protocol + "//" + host)
     return fail("Open the inquiry page and submit again.", 403);
   if (
     request.headers.get("content-type")?.split(";")[0].trim() !==
@@ -64,7 +69,8 @@ export async function POST(request: Request) {
     return fail("The inquiry could not be read.", 400);
   }
   if (payload === null) return fail("The inquiry is too long.", 413);
-  const parsed = inquirySchema.safeParse(payload);
+  const isGroup = payload !== null && typeof payload === "object" && "kind" in payload && payload.kind === "group";
+  const parsed = isGroup ? groupInquirySchema.safeParse(payload) : inquirySchema.safeParse(payload);
   if (!parsed.success)
     return NextResponse.json(
       {
@@ -90,6 +96,19 @@ export async function POST(request: Request) {
     .trim();
   if (client && !attemptAllowed(client, Date.now()))
     return fail("Too many attempts. Wait an hour or contact us directly.", 429);
+  const input = parsed.data;
+  let subject = "New Tanzania trip inquiry";
+  let text: string;
+  if ("kind" in input) {
+    const departures = await getGroupDepartures();
+    if (!departures) return fail("We could not check the departure. Please try again.", 503);
+    const departure = departures.find(({ id }) => id === input.departureId);
+    if (!departure) return fail("This departure is no longer open. Please choose another date.", 409);
+    subject = "Group departure enquiry: " + departure.title;
+    text = groupInquiryText(input, departure);
+  } else {
+    text = inquiryText(input);
+  }
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -101,9 +120,9 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         from,
         to: [process.env.INQUIRY_TO || email],
-        reply_to: parsed.data.email,
-        subject: "New Tanzania trip inquiry",
-        text: inquiryText(parsed.data),
+        reply_to: input.email || undefined,
+        subject,
+        text,
       }),
       signal: AbortSignal.timeout(12_000),
     });

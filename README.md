@@ -25,3 +25,9 @@ Open **Itineraries → Day by day** to edit days, meals, route stops, and overni
 The public site reads published changes on new requests. Existing safari URLs and redirects come from the website. Bundled itinerary content serves as a fallback for an unavailable dataset or for a trip without a published document, except for the two original pilot trips, which retain their unpublish behavior. The advertised duration is separate from the number of itinerary entries, so arrival and departure can have their own entries.
 
 When using another Studio port, add its exact `http://localhost:<port>` origin with credentials enabled in the AAA project’s Sanity CORS settings. Sign in to Studio with an account that has access to the AAA project.
+
+## Group departures
+
+Choose **Group Departures → Create** in the AAA Studio. Fill in the route, duration, dates, highlights and minimum group size under **Departure**. Add the per-person price and deposit under **Pricing**. Use **Status** for booking availability and any rain-season label, then publish. Upcoming scheduled departures appear at `/join-group` and can be filtered by year and month. Full, cancelled, completed and past departures drop out of the schedule.
+
+Each request to join is delivered through the site's existing Resend configuration. The Arusha team receives the selected route and dates, pricing, party size and contact details. Staff confirm the booking with the traveller.

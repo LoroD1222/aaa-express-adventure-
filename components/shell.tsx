@@ -111,6 +111,7 @@ const columns = [
       ["Kilimanjaro routes", "/kilimanjaro"],
       ["Beach holidays", "/destinations/zanzibar"],
       ["Day trips", "/day-trips"],
+      ["Join Group", "/join-group"],
     ],
   ],
   [

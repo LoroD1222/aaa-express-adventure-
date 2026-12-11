@@ -11,6 +11,7 @@ export default defineConfig({
     structure: (S) => S.list().title("AAA Express Adventure").items([
       S.documentTypeListItem("aaaTrip").title("Itineraries"),
       S.documentTypeListItem("aaaAccommodation").title("Accommodations"),
+      S.documentTypeListItem("groupDeparture").title("Group Departures"),
     ]),
   })],
   document: {
