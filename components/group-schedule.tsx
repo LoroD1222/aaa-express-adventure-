@@ -2,58 +2,59 @@
 
 import { useState } from "react";
 import type { GroupDeparture } from "@/lib/group-departures";
-import { Action } from "./ui";
+import { Action, Arrow, Photo } from "./ui";
 import { GroupJoinForm } from "./group-join-form";
 
 const months = ["All months", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export function GroupSchedule({ departures, today }: { departures: GroupDeparture[]; today: string }) {
-  const trips = departures;
-  const years = Array.from(new Set(trips.map((trip) => trip.year))).sort();
+  const years = Array.from(new Set(departures.map(trip => trip.year))).sort();
   const [year, setYear] = useState(years[0]);
   const [month, setMonth] = useState("All months");
   const [selected, setSelected] = useState<GroupDeparture | null>(null);
   const currentYear = years.includes(year) ? year : years[0];
-  const thisYear = trips.filter((trip) => trip.year === currentYear);
-  const visible = thisYear.filter((trip) => month === "All months" || trip.month === month);
+  const thisYear = departures.filter(trip => trip.year === currentYear);
+  const visible = thisYear.filter(trip => month === "All months" || trip.month === month);
 
   return (
-    <section id="group-departures" className="section group-schedule" aria-labelledby="schedule-title">
+    <section id="group-departures" className="group-schedule" aria-labelledby="schedule-title">
       <div className="wrap">
         <header className="group-schedule-header">
-          <p className="group-kicker">Departure calendar</p>
-          <h2 id="schedule-title">Upcoming group departures</h2>
-          <p className="group-terms">{trips[0]?.example
-            ? <><strong>Sample departures.</strong> These dates, prices and deposits are examples. Ask our Arusha team to confirm availability and pricing.</>
-            : <>Prices are per person. Each departure lists its minimum group size. Our Arusha team will confirm availability when you enquire.</>}</p>
+          <div>
+            <h2 id="schedule-title">Upcoming group departures</h2>
+            <p className="group-terms">{departures[0]?.example
+              ? <><strong>Sample departures.</strong> Our team will confirm dates, prices and availability.</>
+              : <>Choose a departure to ask our Arusha team about availability.</>}</p>
+          </div>
+          {years.length > 0 && <div className="group-filter-bar">
+            <div className="group-year" role="group" aria-label="Departure year">
+              {years.map(value => <button type="button" key={value} aria-pressed={currentYear === value}
+                onClick={() => { setYear(value); setMonth("All months"); }}>{value}</button>)}
+            </div>
+            <select aria-label="Departure month" value={month} onChange={event => setMonth(event.target.value)}>
+              {months.map(value => <option key={value} value={value}>{value}{thisYear.some(trip => trip.month === value && trip.seasonLabel) ? " · rain season" : ""}</option>)}
+            </select>
+          </div>}
         </header>
-        {years.length > 0 && <>
-          <div className="group-filters" role="group" aria-label="Departure year">
-            {years.map((value) => <button type="button" key={value} aria-pressed={currentYear === value}
-              onClick={() => { setYear(value); setMonth("All months"); }}>{value}</button>)}
-          </div>
-          <div className="group-filters months" role="group" aria-label="Departure month">
-            {months.map((value) => <button type="button" key={value} aria-pressed={month === value} onClick={() => setMonth(value)}>
-              {value}{thisYear.some((trip) => trip.month === value && trip.seasonLabel) && <span aria-label="Rain season"> ☔</span>}
-            </button>)}
-          </div>
-        </>}
         <div className="group-list" aria-live="polite">
-          {visible.map((trip) => (
-            <article key={trip.id}>
-              <time dateTime={trip.dateTime}><strong>{trip.day}</strong>{trip.month}</time>
-              <div className="group-title"><h3>{trip.title}</h3><p>{trip.range}</p>
+          {visible.map(trip => (
+            <article className="group-card" key={trip.id}>
+              <div className="group-card-photo">
+                {trip.cover && <Photo src={trip.cover.src} alt={trip.cover.alt} sizes="(max-width: 680px) 28vw, 235px" />}
+                <time dateTime={trip.dateTime}><strong>{trip.day}</strong>{trip.month}</time>
+              </div>
+              <div className="group-title">
+                <p className="group-date">{trip.range} <span>·</span> {trip.durationDays} {trip.durationDays === 1 ? "day" : "days"}</p>
+                <h3>{trip.route}</h3>
+                <ul>{trip.highlights.map((item,i) => <li key={i}>{item}</li>)}</ul>
                 {trip.seasonLabel && <small className="group-season">{trip.seasonLabel}</small>}
               </div>
-              <ul>{trip.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
-              <div className="group-price">
-                {trip.originalPrice && <del>{trip.originalPrice}</del>}
-                <strong>{trip.price}</strong><small>per person</small>
-                {!!trip.discountPercent && <span>{trip.discountPercent}% off</span>}
-              </div>
               <div className="group-book">
-                <button type="button" className="action primary" aria-label={`Join group for ${trip.title}, ${trip.range}`} onClick={() => setSelected(trip)}>Join Group</button>
-                <small>Deposit {trip.deposit}</small><small>Minimum {trip.minimumParticipants} participants</small>
+                {trip.originalPrice && <del>{trip.originalPrice}</del>}
+                <div className="group-price"><strong>{trip.price}</strong> <small>per person</small></div>
+                {!!trip.discountPercent && <span className="group-season">{trip.discountPercent}% off</span>}
+                <p>Deposit {trip.deposit} <span>·</span> Min. {trip.minimumParticipants} guests</p>
+                <button type="button" className="action primary" aria-label={`Join group for ${trip.title}, ${trip.range}`} onClick={() => setSelected(trip)}>Join Group <Arrow /></button>
               </div>
             </article>
           ))}

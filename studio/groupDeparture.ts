@@ -26,6 +26,7 @@ export const groupDeparture = defineType({
       group: 'departure',
       validation: (rule) => rule.required(),
     }),
+    defineField({name: 'cover', title: 'Departure photo', type: 'tripImage', group: 'departure'}),
     defineField({
       name: 'durationDays',
       title: 'Duration in Days',

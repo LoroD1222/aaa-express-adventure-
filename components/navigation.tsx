@@ -37,6 +37,7 @@ const nav = [
       ["About us", "/about"],
       ["Our guides", "/about#guides"],
       ["Guest reviews", "/reviews"],
+      ["Travel blog", "/blog"],
     ],
   },
 ];

@@ -33,3 +33,9 @@ Choose **Group Departures → Create** in the AAA Studio. Fill in the route, dur
 When there are no upcoming published departures, visitors see six sample Kilimanjaro groups. These allow date enquiries and are labelled as examples on the page and in emails. Publishing a scheduled group replaces the entire sample schedule.
 
 Each request to join is delivered through the site's existing Resend configuration. The Arusha team receives the selected route and dates, pricing, party size and contact details. Staff confirm the booking with the traveller.
+
+## Travel blog
+
+The three published WordPress articles are bundled for feature-branch review at `/blog`. The old archive and individual permalinks redirect to the matching pages. Dates, SEO descriptions, original photography, tables and inline links are preserved.
+
+Editors can manage articles in **Blog articles** in the branch Studio. To validate the import, run `node --import tsx scripts/import-blog.ts` from `studio/`. At editorial cutover, run `npx sanity exec scripts/import-blog.ts --with-user-token -- --apply` from the same directory. The import checks the project and dataset and creates all three articles in one transaction. Once imported, unpublishing an article removes it from the blog and sitemap.

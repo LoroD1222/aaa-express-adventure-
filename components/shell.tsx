@@ -118,6 +118,7 @@ const columns = [
     "Company",
     [
       ["About us", "/about"],
+      ["Travel blog", "/blog"],
       ["Our guides", "/about#guides"],
       ["Reviews", "/reviews"],
       ["FAQs", "/#faq"],

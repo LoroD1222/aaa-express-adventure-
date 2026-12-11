@@ -1,6 +1,10 @@
 import publishedTrips from "./live-trips.json" with { type: "json" };
 
 export const legacyRedirects: Record<string, string> = {
+  "/category/blog": "/blog",
+  "/how-many-days-tanzania-safari": "/blog/how-many-days-tanzania-safari",
+  "/how-to-get-from-zanzibar-to-mikumi": "/blog/how-to-get-from-zanzibar-to-mikumi",
+  "/mikumi-safari-from-zanzibar": "/blog/mikumi-safari-from-zanzibar",
   "/book-now": "/inquiry",
   "/contact": "/inquiry",
   "/contact-tanzania-safari-tours": "/inquiry",

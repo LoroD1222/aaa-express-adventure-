@@ -15,6 +15,7 @@ export const allRoutes = [
   "/kilimanjaro",
   "/day-trips",
   "/join-group",
+  "/blog",
   "/privacy",
   ...trips.filter((t) => t.slug !== riverTrip.slug).map(tripPath),
   ...destinations

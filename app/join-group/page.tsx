@@ -3,7 +3,7 @@ import { HomeStories } from "@/components/catalog";
 import { GroupSchedule } from "@/components/group-schedule";
 import { Navigation } from "@/components/navigation";
 import { SiteMain } from "@/components/shell";
-import { Action, Icon, LineIcon, Photo } from "@/components/ui";
+import { Action, Photo } from "@/components/ui";
 import { todayInArusha } from "@/lib/booking-date";
 import { getGroupDepartures, scheduleDepartures } from "@/lib/group-departures";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
@@ -30,18 +30,13 @@ export default async function JoinGroupPage() {
         <div className="group-hero-overlay" />
         <Navigation />
         <div className="wrap group-hero-content">
-          <p className="group-kicker">Climb together</p>
-          <h1 id="group-heading">Join a group.<br />Explore Tanzania together.</h1>
-          <p className="group-intro">Find fellow travellers for a Kilimanjaro climb or a Tanzania safari. Choose your dates and our local team will help you join the group.</p>
+          <p className="group-kicker">Scheduled safaris &amp; treks</p>
+          <h1 id="group-heading">Join a group<br /><em>in Tanzania.</em></h1>
+          <p className="group-intro">Find a departure that fits your dates. Travel with a small group and a local guiding team from Arusha.</p>
           <div className="actions">
             <Action href="#group-departures">View group dates</Action>
             <Action href="/inquiry" variant="glass">Ask about a trip</Action>
           </div>
-          <ul className="group-benefits">
-            <li><Icon node="84:668" name="card-group" size={28} /><span><b>Small groups</b>Shared pace, personal support</span></li>
-            <li><LineIcon name="compass" size={28} /><span><b>Local guiding team</b>Based in Arusha, Tanzania</span></li>
-            <li><LineIcon name="clock" size={28} /><span><b>Scheduled departures</b>Choose a route and travel date</span></li>
-          </ul>
         </div>
       </section>
       <GroupSchedule departures={departures} today={todayInArusha()} />

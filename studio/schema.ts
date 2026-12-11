@@ -1,3 +1,4 @@
+import { article } from "./blogPost";
 import { groupDeparture } from "./groupDeparture";
 import { money } from "./money";
 import { defineArrayMember, defineField, defineType } from "sanity";
@@ -109,4 +110,4 @@ const trip = defineType({
   preview: { select: { title: "title", subtitle: "type", media: "cover.image" } },
 });
 
-export const schemaTypes = [image, stop, day, trip, accommodation, money, groupDeparture];
+export const schemaTypes = [image, stop, day, trip, accommodation, money, groupDeparture, article];
