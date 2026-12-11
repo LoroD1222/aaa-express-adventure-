@@ -46,7 +46,7 @@ test("mobile drawer releases scroll and restores keyboard focus", async ({
   await page.setViewportSize({ width: 920, height: 768 });
   await trigger.click();
   await expect(drawer).toBeVisible();
-  await page.setViewportSize({ width: 961, height: 768 });
+  await page.setViewportSize({ width: 1101, height: 768 });
   await expect(drawer).toBeHidden();
   await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
 });

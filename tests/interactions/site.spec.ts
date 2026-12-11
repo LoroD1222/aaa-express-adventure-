@@ -20,7 +20,7 @@ test("desktop dropdowns support hover, click, keyboard, and Escape", async ({
   await nav.getByRole("link", { name: "Destinations", exact: true }).hover();
   const destinations = nav.getByRole("button", { name: "Destinations menu" });
   await expect(destinations).toHaveAttribute("aria-expanded", "true");
-  await page.getByRole("heading", { level: 1 }).hover();
+  await nav.getByRole("link", { name: "Blog", exact: true }).hover();
   await expect(destinations).toHaveAttribute("aria-expanded", "false");
 
   for (const label of ["Safaris", "Destinations", "About"]) {

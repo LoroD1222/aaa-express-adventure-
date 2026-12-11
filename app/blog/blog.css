@@ -16,7 +16,24 @@
 .journal-card-copy time,.journal-byline { color:var(--muted); font-size:14px; }
 .journal-card h2 { margin:10px 0; font-size:clamp(27px,2.4vw,38px); line-height:1.13; }
 .journal-card p { color:var(--muted); }
-.journal-read { display:inline-flex; gap:14px; margin-top:19px; color:var(--forest); font-weight:600; }
+.journal-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  margin-top: 16px;
+  color: var(--forest);
+  font-size: 14px;
+  font-weight: 600;
+}
+.journal-card:is(:hover, :focus-visible) .journal-read {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .journal-read > .arrow { transition: translate 180ms ease-out; }
+  .journal-card:hover:not(:active) .journal-read > .arrow { translate: 2px -2px; }
+}
 .journal-card:hover h2,.journal-back:hover,.journal-related>a:not(.action):hover { text-decoration:underline; text-underline-offset:4px; }
 .journal-article header { max-width:950px; }
 .journal-byline { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }

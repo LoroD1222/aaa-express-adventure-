@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Photo } from "@/components/ui";
+import { Arrow, Photo } from "@/components/ui";
 import { getBlogPosts, publicationDate } from "@/lib/blog";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 
@@ -18,7 +18,7 @@ export default async function BlogPage() {
             <div className="journal-card-copy">
               <time dateTime={post.publishedAt}>{publicationDate(post.publishedAt)}</time>
               <h2>{post.title}</h2><p>{post.description}</p>
-              <span className="journal-read">Read article <span aria-hidden="true">↗</span></span>
+              <span className="journal-read">Read article <Arrow diagonal /></span>
             </div>
           </Link>
         </article>)}
