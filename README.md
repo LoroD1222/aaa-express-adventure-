@@ -30,12 +30,16 @@ When using another Studio port, add its exact `http://localhost:<port>` origin w
 
 Choose **Group Departures → Create** in the AAA Studio. Fill in the route, duration, dates, highlights and minimum group size under **Departure**. Add the per-person price and deposit under **Pricing**. Use **Status** for booking availability and any rain-season label, then publish. Upcoming scheduled departures appear at `/join-group` and can be filtered by year and month. Full, cancelled, completed and past departures drop out of the schedule.
 
-When there are no upcoming published departures, visitors see six sample Kilimanjaro groups. These allow date enquiries and are labelled as examples on the page and in emails. Publishing a scheduled group replaces the entire sample schedule.
+When there are no upcoming published departures, visitors see upcoming sample Kilimanjaro groups. These allow date enquiries and are labelled as examples on the page and in emails. Publishing a scheduled group replaces the entire sample schedule.
+
+Use **Join Group page** to edit the heading, introduction, hero photo and featured packages. Drag the packages into display order or clear the list to hide the section.
 
 Each request to join is delivered through the site's existing Resend configuration. The Arusha team receives the selected route and dates, pricing, party size and contact details. Staff confirm the booking with the traveller.
 
 ## Travel blog
 
 The three published WordPress articles are bundled for feature-branch review at `/blog`. The old archive and individual permalinks redirect to the matching pages. Dates, SEO descriptions, original photography, tables and inline links are preserved.
+
+Use **Blog page** to change the blog heading and the text above it. The **Search and sharing** tab on both landing pages, articles and itineraries lets editors override the search title, description and share photo. The website generates the canonical URL from the public route.
 
 Editors can manage articles in **Blog articles** in the branch Studio. To validate the import, run `node --import tsx scripts/import-blog.ts` from `studio/`. At editorial cutover, run `npx sanity exec scripts/import-blog.ts --with-user-token -- --apply` from the same directory. The import checks the project and dataset and creates all three articles in one transaction. Once imported, unpublishing an article removes it from the blog and sitemap.

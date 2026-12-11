@@ -50,10 +50,10 @@ const inclusionIcons = new Map([
 export const generateStaticParams = () => trips.map((t) => ({ slug: t.slug }));
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const { bySlug } = await getTripContent(slug);
+  const { bySlug, records } = await getTripContent(slug);
   const t = bySlug.get(slug);
   if (!t) return {};
-  return seo(t.title, t.description, tripPath(t), tripImage(t), t.alt);
+  return seo(t.title, t.description, tripPath(t), tripImage(t), t.alt, records.get(slug));
 }
 function TripPrice({ price, inHero = false }: {
   price?: { amount: number; currency: string } | null;

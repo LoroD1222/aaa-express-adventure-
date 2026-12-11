@@ -11,6 +11,7 @@
 .journal-card { display:grid; height:100%; }
 .journal-thumb,.journal-cover { position:relative; overflow:hidden; border-radius:var(--radius); }
 .journal-thumb { aspect-ratio:1.85; }
+.journal-thumb img { display:block; width:100%; height:100%; }
 .journal-thumb img,.journal-cover img { object-fit:cover; }
 .journal-card-copy { padding-block:20px; }
 .journal-card-copy time,.journal-byline { color:var(--muted); font-size:14px; }
@@ -38,6 +39,7 @@
 .journal-article header { max-width:950px; }
 .journal-byline { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
 .journal-cover { margin-block:clamp(25px,3vw,46px); aspect-ratio:2.6; }
+.journal-cover-caption { margin-top:calc(-1 * clamp(25px,3vw,46px) + 8px); margin-bottom:24px; color:var(--muted); font-size:14px; }
 .journal-columns { display:grid; grid-template-columns:minmax(0,740px) minmax(210px,320px); justify-content:space-between; gap:clamp(28px,5vw,85px); }
 .journal-body { min-width:0; font-size:clamp(16px,1.2vw,18px); line-height:1.76; }
 .journal-body p,.journal-body li { margin:0 0 .85em; }

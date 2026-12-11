@@ -1,3 +1,4 @@
+import { searchProjection } from "./editorial-model";
 import "server-only";
 import { queryPublishedSanity } from "./sanity-query";
 import { connection } from "next/server";
@@ -9,7 +10,7 @@ import { asset, catalogTrips, featured, riverTrip, trips, type Trip } from "./si
 
 const imageFields = `"src": coalesce(image.asset->url, bundledPath), alt, caption, credit, sourceUrl, license, licenseUrl`;
 const query = `*[_type == "aaaTrip" && slug.current in $slugs && _id == ("aaaTrip-" + slug.current)]{
-  "slug": slug.current, title, description, durationDays, type, budget, stay, activity, parks, featuredOrder,
+  "slug": slug.current, title, description, durationDays, type, budget, stay, activity, parks, featuredOrder, ${searchProjection},
   cover{${imageFields}},
   ($allDetails || slug.current == $detailSlug) => {
     hero{${imageFields}}, gallery[]{${imageFields}}, overviewTitle, overview, highlights, days[]{

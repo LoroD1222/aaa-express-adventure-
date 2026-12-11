@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { origin } from "@/lib/site";
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: "/api/" },
+    rules: { userAgent: "*", allow: ["/", "/api/images?"], disallow: "/api/" },
     sitemap: origin + "/sitemap.xml",
     host: origin,
   };

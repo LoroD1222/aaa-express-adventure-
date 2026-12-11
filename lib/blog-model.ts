@@ -1,3 +1,4 @@
+import { searchFields } from "./editorial-model";
 import { z } from "zod";
 
 export const blogSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -21,7 +22,7 @@ const paragraph = z.object({
   listItem: z.enum(["bullet", "number"]).optional(),
   level: z.number().optional(),
 });
-export const blogSummary = z.object({
+export const blogSummary = searchFields.extend({
   _id: text,
   slug: z.object({ current: z.string().regex(blogSlug) }),
   title: text,
@@ -29,7 +30,6 @@ export const blogSummary = z.object({
   publishedAt: z.iso.datetime(),
   modifiedAt: z.iso.datetime().nullish(),
   description: text,
-  seoTitle: z.string().nullish(),
   cover: blogImage,
 });
 export const blogPost = blogSummary.extend({

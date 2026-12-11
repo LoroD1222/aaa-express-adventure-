@@ -1,3 +1,5 @@
+import { groupPageDefaults } from "@/lib/editorial-model";
+import { getEditorialPage } from "@/lib/editorial-pages";
 import { connection } from "next/server";
 import { GroupSchedule } from "@/components/group-schedule";
 import { Navigation } from "@/components/navigation";
@@ -10,36 +12,38 @@ import { asset, whatsapp } from "@/lib/site";
 import { getTripContent } from "@/lib/trip-content";
 import "./schedule.css";
 
-const cover = "/itinerary-photos/legacy/marangu-trekkers.webp";
-const coverAlt = "A group of hikers following the rocky trail beneath Mount Kilimanjaro";
-const packageSlugs = [
-  "kilimanjaro-machame",
-  "tarangire-serengeti-ngorongoro",
-  "13-day-tanzania-safari-and-kilimanjaro-climb",
-];
-
-export const metadata = seo(
-  "Join a Group in Tanzania | Kilimanjaro Climbs & Safaris",
-  "Explore Tanzania group departures with AAA Express Adventure. Compare Kilimanjaro routes, dates, prices and deposits, then ask our Arusha team about joining a group.",
-  "/join-group", cover, coverAlt,
-);
+export async function generateMetadata() {
+  const settings = await getEditorialPage("aaaJoinGroupPage");
+  const cover = settings?.cover ?? groupPageDefaults.cover;
+  return seo(
+    "Join a Group in Tanzania | Kilimanjaro Climbs & Safaris",
+    "Explore Tanzania group departures with AAA Express Adventure. Compare Kilimanjaro routes, dates, prices and deposits, then ask our Arusha team about joining a group.",
+    "/join-group", cover.src, cover.alt, settings,
+  );
+}
 
 export default async function JoinGroupPage() {
   await connection();
-  const [publishedDepartures, { bySlug }] = await Promise.all([getGroupDepartures(), getTripContent()]);
+  const [publishedDepartures, { bySlug }, settings] = await Promise.all([
+    getGroupDepartures(), getTripContent(), getEditorialPage("aaaJoinGroupPage"),
+  ]);
+  const cover = settings?.cover ?? groupPageDefaults.cover;
+  const emphasis = settings ? settings.emphasis : groupPageDefaults.emphasis;
+  const intro = settings ? settings.intro : groupPageDefaults.intro;
+  const packageSlugs = settings ? settings.packageSlugs ?? [] : groupPageDefaults.packageSlugs;
   const departures = scheduleDepartures(publishedDepartures);
-  const packages = packageSlugs.flatMap((slug) => bySlug.get(slug) ?? []);
+  const packages = packageSlugs.flatMap((slug) => slug ? bySlug.get(slug) ?? [] : []);
   return (
     <SiteMain>
       <BreadcrumbSchema items={[["Join Group", "/join-group"]]} />
       <section className="group-hero" aria-labelledby="group-heading">
-        <Photo src={cover} alt={coverAlt} sizes="100vw" eager quality={85} />
+        <Photo src={cover.src} alt={cover.alt} sizes="100vw" eager quality={85} />
         <div className="group-hero-overlay" />
         <Navigation />
         <div className="wrap group-hero-content">
           <p className="group-kicker">Scheduled safaris &amp; treks</p>
-          <h1 id="group-heading">Join a group<br /><em>in Tanzania.</em></h1>
-          <p className="group-intro">Find a departure that fits your dates. Travel with a small group and a local guiding team from Arusha.</p>
+          <h1 id="group-heading">{settings?.heading || groupPageDefaults.heading}{emphasis && <><br /><em>{emphasis}</em></>}</h1>
+          {intro && <p className="group-intro">{intro}</p>}
           <div className="actions">
             <Action href="#group-departures">View group dates</Action>
             <Action href="/inquiry" variant="glass">Ask about a trip</Action>
@@ -65,7 +69,7 @@ export default async function JoinGroupPage() {
         <section className="section" id="packages" aria-labelledby="packages-heading">
           <div className="wrap">
             <div className="catalog-heading">
-              <h2 id="packages-heading">Safari and trekking packages</h2>
+              <h2 id="packages-heading">{settings?.packageHeading || groupPageDefaults.packageHeading}</h2>
               <Action href="/safaris" variant="secondary">View all packages</Action>
             </div>
             <div className="trip-grid listing-grid">

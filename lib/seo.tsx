@@ -1,3 +1,4 @@
+import type { SearchFields } from "./editorial-model";
 import type { Metadata } from "next";
 import { asset, company, origin } from "./site";
 
@@ -7,7 +8,12 @@ export function seo(
   path: string,
   image = asset("9:69", "imgHeroImage"),
   imageAlt = "AAA Express Adventure in Tanzania",
+  overrides?: SearchFields | null,
 ): Metadata {
+  title = overrides?.seoTitle || title;
+  description = overrides?.seoDescription || description;
+  image = overrides?.socialImage?.src ?? image;
+  imageAlt = overrides?.socialImage?.alt ?? imageAlt;
   return {
     title,
     description,
@@ -25,7 +31,7 @@ export function seo(
       card: "summary_large_image",
       title,
       description,
-      images: [image],
+      images: [{ url: image, alt: imageAlt }],
     },
   };
 }

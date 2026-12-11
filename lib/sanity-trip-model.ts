@@ -1,3 +1,4 @@
+import { searchFields } from "./editorial-model";
 import { z } from "zod";
 
 export const pilotSlugs = [
@@ -15,7 +16,7 @@ const optionalText = z.string().nullish().transform((value) => value?.trim() || 
 const list = <T extends z.ZodType>(item: T) => z.array(item).nullish().transform((value) => value ?? []);
 const slug = text.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const webUrl = z.url({ protocol: /^https?$/ }).nullish();
-const localImage = /^\/(?:figma|live-trips|itinerary-photos)\/[a-zA-Z0-9_./-]+\.(?:webp|avif|png|jpe?g)$/;
+const localImage = /^\/(?:figma|live-trips|itinerary-photos|kilimanjaro)\/[a-zA-Z0-9_./-]+\.(?:webp|avif|png|jpe?g)$/;
 
 export function isSanityImage(src: string) {
   return src.startsWith("https://cdn.sanity.io/images/");
@@ -47,7 +48,7 @@ export const sanityAccommodation = z.object({
   photos: list(image),
 });
 
-export const sanityTripSummary = z.object({
+export const sanityTripSummary = searchFields.extend({
   slug,
   title: text,
   description: text,

@@ -1,3 +1,4 @@
+import { blogPage, groupPage, searchEditorFields, searchGroup } from "./editorialPages";
 import { article } from "./blogPost";
 import { groupDeparture } from "./groupDeparture";
 import { money } from "./money";
@@ -72,6 +73,7 @@ const trip = defineType({
     { name: "itinerary", title: "Day by day" },
     { name: "details", title: "Inclusions, price & FAQs" },
     { name: "publishing", title: "Publishing" },
+    searchGroup,
   ],
   fields: [
     defineField({ name: "title", type: "string", group: "overview", validation: (rule) => rule.required() }),
@@ -103,6 +105,7 @@ const trip = defineType({
       defineField({ name: "answer", type: "text", rows: 3, validation: (rule) => rule.required() }),
     ] })] }),
     defineField({ name: "slug", title: "Public URL slug", type: "slug", readOnly: true, group: "publishing", validation: (rule) => rule.required() }),
+    ...searchEditorFields,
     defineField({ name: "legacyPaths", title: "Existing redirects", type: "array", of: [defineArrayMember({ type: "string" })], readOnly: true, group: "publishing" }),
     defineField({ name: "featuredOrder", title: "Homepage order", description: "Leave empty to omit this trip from homepage highlights. Lower numbers appear first.", type: "number", group: "publishing", validation: (rule) => rule.integer().min(0) }),
     defineField({ name: "relatedTrips", type: "array", of: [defineArrayMember({ type: "reference", to: [{ type: "aaaTrip" }] })], group: "publishing", validation: (rule) => rule.unique() }),
@@ -110,4 +113,4 @@ const trip = defineType({
   preview: { select: { title: "title", subtitle: "type", media: "cover.image" } },
 });
 
-export const schemaTypes = [image, stop, day, trip, accommodation, money, groupDeparture, article];
+export const schemaTypes = [image, stop, day, trip, accommodation, money, groupDeparture, article, groupPage, blogPage];

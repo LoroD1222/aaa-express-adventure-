@@ -1,3 +1,4 @@
+import { searchEditorFields, searchGroup } from "./editorialPages";
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { blogSlug } from "../lib/blog-model";
 
@@ -5,18 +6,19 @@ export const article = defineType({
   name: "aaaBlogPost",
   title: "Blog article",
   type: "document",
+  groups: [{name: "content", title: "Article", default: true}, searchGroup],
   fields: [
-    defineField({ name: "title", type: "string", validation: r => r.required() }),
-    defineField({ name: "slug", title: "Article URL", type: "slug", options: { source: "title" },
+    defineField({ name: "title", group: "content", type: "string", validation: r => r.required() }),
+    defineField({ name: "slug", group: "content", title: "Article URL", type: "slug", options: { source: "title" },
       readOnly: ({document}) => (document?._id ?? "").replace(/^drafts\./, "").startsWith("aaaBlogPost-wp-"),
       validation: r => r.required().custom(v => !v?.current || blogSlug.test(v.current) || "Use lowercase letters, numbers and hyphens.") }),
-    defineField({ name: "author", type: "string", initialValue: "AAA Express Adventure", validation: r => r.required() }),
-    defineField({ name: "publishedAt", title: "Publication date", type: "datetime", initialValue: () => new Date().toISOString(), validation: r => r.required() }),
-    defineField({ name: "modifiedAt", title: "Last editorial revision", type: "datetime" }),
-    defineField({ name: "description", title: "Summary and search description", type: "text", rows: 3, validation: r => r.required() }),
-    defineField({ name: "seoTitle", title: "Search title", type: "string" }),
-    defineField({ name: "cover", title: "Cover photo", type: "tripImage", validation: r => r.required() }),
-    defineField({ name: "body", type: "array", validation: r => r.required().min(1), of: [
+    defineField({ name: "author", group: "content", type: "string", initialValue: "AAA Express Adventure", validation: r => r.required() }),
+    defineField({ name: "publishedAt", group: "content", title: "Publication date", type: "datetime", initialValue: () => new Date().toISOString(), validation: r => r.required() }),
+    defineField({ name: "modifiedAt", group: "content", title: "Last editorial revision", type: "datetime" }),
+    defineField({ name: "description", group: "content", title: "Article summary", type: "text", rows: 3, validation: r => r.required() }),
+    ...searchEditorFields,
+    defineField({ name: "cover", group: "content", title: "Cover photo", type: "tripImage", validation: r => r.required() }),
+    defineField({ name: "body", group: "content", type: "array", validation: r => r.required().min(1), of: [
       defineArrayMember({ type: "block", styles: [
         {title:"Paragraph", value:"normal"}, {title:"Heading", value:"h2"}, {title:"Subheading", value:"h3"},
         {title:"Small heading", value:"h4"}, {title:"Quote", value:"blockquote"},

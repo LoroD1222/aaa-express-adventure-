@@ -1,3 +1,4 @@
+import { searchProjection } from "./editorial-model";
 import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
@@ -8,7 +9,7 @@ import { queryPublishedSanity } from "./sanity-query";
 
 const originals = blogPost.array().parse(archive);
 const imageFields = '_type, _key, alt, caption, "bundledPath": coalesce(image.asset->url, bundledPath)';
-const summaryFields = `_id, title, slug, author, publishedAt, modifiedAt, description, seoTitle, cover{${imageFields}}`;
+const summaryFields = `_id, title, slug, author, publishedAt, "modifiedAt": coalesce(modifiedAt, _updatedAt), description, ${searchProjection}, cover{${imageFields}}`;
 const bodyFields = `body[]{..., _type == "tripImage" => {${imageFields}}}`;
 const imported = 'defined(*[_id == "aaaBlogImport-wordpress-v1"][0]._id)';
 

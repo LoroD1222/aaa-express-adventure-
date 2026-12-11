@@ -39,7 +39,7 @@ export async function generateMetadata({params}: Props) {
   const {slug} = await params;
   const post = await getBlogPost(slug);
   if (!post) notFound();
-  const base = seo(post.seoTitle || post.title, post.description, "/blog/"+slug, post.cover.bundledPath, post.cover.alt);
+  const base = seo(post.title, post.description, "/blog/"+slug, post.cover.bundledPath, post.cover.alt, post);
   return {...base, openGraph:{...base.openGraph, type:"article" as const, publishedTime:post.publishedAt, modifiedTime:post.modifiedAt ?? undefined, authors:[post.author]}};
 }
 
@@ -53,7 +53,7 @@ export default async function BlogArticle({params}: Props) {
     <JsonLd value={{"@context":"https://schema.org", "@type":"BlogPosting", headline:post.title,
       description:post.description, datePublished:post.publishedAt, dateModified:post.modifiedAt || post.publishedAt,
       image:new URL(post.cover.bundledPath,origin).href, mainEntityOfPage:origin+path,
-      author:{"@type":post.author==="aaaexpressadventure"?"Organization":"Person",name:post.author},
+      author:{"@type":["aaaexpressadventure", company.toLowerCase(), "aaa express adventure"].includes(post.author.toLowerCase())?"Organization":"Person",name:post.author},
       publisher:{"@type":"Organization",name:company,url:origin}}} />
     <article className="wrap journal-article">
       <header>
@@ -62,6 +62,7 @@ export default async function BlogArticle({params}: Props) {
         <p className="journal-byline"><time dateTime={post.publishedAt}>{publicationDate(post.publishedAt)}</time><span aria-hidden="true">·</span>{post.author==="aaaexpressadventure" ? "AAA Express Adventure" : post.author}</p>
       </header>
       <div className="journal-cover"><Photo src={post.cover.bundledPath} alt={post.cover.alt} sizes="(max-width: 1200px) 94vw, 1200px" eager quality={85}/></div>
+      {post.cover.caption && <p className="journal-cover-caption">{post.cover.caption}</p>}
       <div className="journal-columns">
         <div className="journal-body"><PortableText value={post.body} components={components}/></div>
         <aside className="journal-related">

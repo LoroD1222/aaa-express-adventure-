@@ -44,7 +44,7 @@ function presentDeparture(row: z.infer<typeof departureSchema>, example = false)
     dateTime: row.startDate, year: row.startDate.slice(0, 4), day: row.startDate.slice(8),
     month: start.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }),
     range: dateFormat.formatRange(start, end),
-    highlights: row.highlights.map((item) => item.trim()).filter(Boolean).slice(0, 4),
+    highlights: row.highlights.map((item) => item.trim()).filter(Boolean),
     minimumParticipants: row.minimumParticipants, price: priceFormat.format(row.price.amount),
     deposit: priceFormat.format(row.deposit.amount),
     originalPrice: discounted ? priceFormat.format(original) : undefined,
@@ -65,7 +65,7 @@ const examples = exampleDepartures.map((row) => presentDeparture({
 }, true));
 
 export function scheduleDepartures(published: GroupDeparture[] | null) {
-  return published?.length ? published : examples;
+  return published?.length ? published : examples.filter(row => row.dateTime >= todayInArusha());
 }
 
 export async function getGroupDepartures(): Promise<GroupDeparture[] | null> {
