@@ -4,7 +4,7 @@ import { Hero, SiteMain } from "@/components/shell";
 import { Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import { todayInArusha } from "@/lib/booking-date";
-import { asset } from "@/lib/site";
+import { safariVehiclePhoto } from "@/lib/site";
 import { getTripContent, withListingPhotos } from "@/lib/trip-content";
 import "./listing.css";
 
@@ -12,7 +12,7 @@ export const metadata = seo(
   "Tanzania Safari Packages & Adventures",
   "Compare Tanzania safari packages, including northern circuit lodge safaris, southern fly-in trips, budget camping and cultural journeys from Arusha.",
   "/safaris",
-  asset("84:500", "imgHeroImage"),
+  safariVehiclePhoto.src,
 );
 
 export default async function SafarisPage({
@@ -28,6 +28,10 @@ export default async function SafarisPage({
       <BreadcrumbSchema items={[["Safaris", "/safaris"]]} />
       <Hero
         node="84:500"
+        image={safariVehiclePhoto.src}
+        imageAlt={safariVehiclePhoto.alt}
+        imageSizes="(max-width: 1020px) 1000px, 122vw"
+        imageQuality={85}
         title="Tanzania safaris"
         emphasis="& adventures."
         description="Wildlife safaris, Kilimanjaro treks, cultural journeys and day trips, all planned by our local team in Arusha."

@@ -1,3 +1,7 @@
+.safari-listing .listing-hero .page-hero-media > img {
+  object-position: 44% 45%;
+}
+
 .safari-listing .listing-hero .shade {
   background: linear-gradient(180deg, #0a120d99, #0a120d66 45%, #0a120db3);
 }
@@ -406,6 +410,13 @@
 }
 
 @media (min-width: 1021px) {
+  .safari-listing .listing-hero .page-hero-media > img {
+    left: auto !important;
+    width: 122% !important;
+    max-width: none;
+    object-position: center 35%;
+  }
+
   .safari-listing .listing-hero .page-hero-copy {
     justify-content: flex-start;
     gap: 20px;
