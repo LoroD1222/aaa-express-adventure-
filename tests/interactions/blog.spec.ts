@@ -1,23 +1,34 @@
 import { test, expect } from "@playwright/test";
 import archive from "../../lib/blog-archive.json" with { type: "json" };
 
-test("the WordPress archive and each old article open their matching new pages", async ({ page, request }) => {
+test("the original WordPress URLs redirect to their blog routes", async ({ request }) => {
   const index = await request.get("/category/blog", { maxRedirects: 0 });
   expect(index.status()).toBe(308);
   expect(index.headers().location).toBe("/blog");
-  await page.goto("/blog");
-  await expect(page.getByRole("heading", { name: "Tanzania travel blog" })).toBeVisible();
-  for (const post of archive) {
-    const slug = post.slug.current;
-    const legacy = await request.get("/"+slug, { maxRedirects: 0 });
+  for (const { slug } of archive) {
+    const legacy = await request.get("/" + slug.current, { maxRedirects: 0 });
     expect(legacy.status()).toBe(308);
-    expect(legacy.headers().location).toBe("/blog/"+slug);
-    await page.goto("/blog/"+slug);
-    await expect(page.getByRole("heading", { name: post.title, level: 1 })).toBeVisible();
-    await expect(page.locator(".journal-body table")).toHaveCount(post.body.filter(b => b._type==="blogTable").length);
-    await expect(page.locator(".journal-body figure")).toHaveCount(post.body.filter(b => b._type==="tripImage").length);
-    await expect(page.getByRole("heading", { name: "Frequently Asked Questions" })).toBeVisible();
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", post.description);
+    expect(legacy.headers().location).toBe("/blog/" + slug.current);
+  }
+});
+
+test("listed articles open with matching headings, canonical URLs and sitemap entries", async ({ page, request }) => {
+  await page.goto("/blog");
+  const cards = page.locator(".journal-card");
+  const empty = page.getByText("New travel guides will appear here as they’re published.");
+  await expect(cards.first().or(empty)).toBeVisible();
+  const articles = await cards.evaluateAll(links => links.map(link => ({
+    path: link.getAttribute("href")!,
+    title: link.querySelector("h2")!.textContent!,
+  })));
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const { path, title } of articles) {
+    expect((await page.goto(path))?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await expect(page.locator(".journal-body")).toBeVisible();
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+    expect(new URL(canonical!).pathname).toBe(path);
+    expect(sitemap).toContain("<loc>" + canonical + "</loc>");
   }
   expect((await request.get("/blog/no-such-aaa-article")).status()).toBe(404);
 });
@@ -34,9 +45,10 @@ for (const width of [390, 1362]) {
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
         await page.reload();
       }
-      await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+      await expect(page.locator(".journal-index").getByRole("heading", { level: 1 })).toBeInViewport();
       const cards = page.locator(".journal-card");
-      await expect(cards.first()).toBeVisible();
+      const empty = page.getByText("New travel guides will appear here as they’re published.");
+      await expect(cards.first().or(empty)).toBeVisible();
       for (const card of await cards.all()) {
         const frame = card.locator(".journal-thumb");
         const photo = frame.getByRole("img");

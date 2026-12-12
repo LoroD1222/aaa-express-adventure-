@@ -40,8 +40,8 @@ Each request to join is delivered through the site's existing Resend configurati
 
 ## Travel blog
 
-The three published WordPress articles are bundled for feature-branch review at `/blog`. The old archive and individual permalinks redirect to the matching pages. Dates, SEO descriptions, original photography, tables and inline links are preserved.
+The website reads published articles from the configured Sanity dataset on each new request. The three migrated WordPress articles are in AAA’s production dataset. Their old permalinks redirect to the matching blog pages.
 
-Use **Blog page** to change the blog heading and the text above it. The **Search and sharing** tab on both landing pages, articles and itineraries lets editors override the search title, description and share photo. The website generates the canonical URL from the public route.
+Open **Blog articles** in Studio to create an article or edit its text, author, date, images, links and tables. For a new article, generate its URL from the title. Publish to show changes on the blog and article page. Unpublishing removes the article from the listing, related links and sitemap. The original WordPress archive is retained as migration input.
 
-Editors can manage articles in **Blog articles** in the branch Studio. To validate the import, run `node --import tsx scripts/import-blog.ts` from `studio/`. At editorial cutover, run `npx sanity exec scripts/import-blog.ts --with-user-token -- --apply` from the same directory. The import checks the project and dataset and creates all three articles in one transaction. Once imported, unpublishing an article removes it from the blog and sitemap.
+Use **Blog page** to edit the listing heading and the text above it. The **Search and sharing** tab on the blog page and articles controls search titles, descriptions and share photos. The website generates canonical URLs from the article slugs.
