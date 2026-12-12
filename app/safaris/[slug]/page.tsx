@@ -294,7 +294,10 @@ export default async function TripPage({ params }: Props) {
       </section>
       <Promo
         node="77:484"
-        title={detail ? "Your Serengeti story" : "Your Tanzania story"}
+        title={detail || safariLayout ? "Your Serengeti story" : "Your Tanzania story"}
+        text={safariLayout
+          ? "Look for elephants in Tarangire, track big cats across the Serengeti plains and explore the grasslands of Ngorongoro Crater."
+          : undefined}
         emphasis="starts here."
         href={href}
         layout={safariLayout ? "planning" : undefined}
