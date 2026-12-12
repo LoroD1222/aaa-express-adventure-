@@ -707,14 +707,30 @@ body:has(.itinerary-map-dialog[open]) {
   border-radius: 12px;
 }
 
-@media (min-width: 861px) and (min-height: 860px) {
+@media (min-width: 861px) {
   .itinerary-aside {
+    --route-top: 16px;
     position: sticky;
-    top: 130px;
+    top: var(--route-top);
+    max-height: calc(100dvh - var(--route-top) - 16px);
+    grid-auto-rows: max-content;
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
 
-  .itinerary-route-list ol {
-    max-height: 182px;
+  .itinerary-aside .itinerary-map-canvas {
+    height: clamp(180px, 30dvh, min(24vw, 360px));
+  }
+
+  .itinerary-aside .itinerary-route-list ol {
+    max-height: min(18dvh, 182px);
+  }
+}
+
+@media (min-width: 1021px) {
+  .itinerary-aside {
+    /* Leave room for the sticky trip navigation and a gap below it. */
+    --route-top: 116px;
   }
 }
 

@@ -1,5 +1,32 @@
 import { expect, test } from "@playwright/test";
 
+for (const size of [{ width: 1380, height: 1065 }, { width: 1366, height: 768 }, { width: 900, height: 720 }]) {
+  test(`the route stays in view while reading itinerary days at ${size.width}×${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto("/safaris/tarangire-serengeti-ngorongoro#itinerary");
+    const route = page.getByRole("complementary", { name: "Trip route" });
+    const layout = page.locator(".itinerary-layout");
+    await page.getByRole("button", { name: "Show all days" }).click();
+    const layoutTop = await layout.evaluate(el => el.getBoundingClientRect().top + window.scrollY);
+    for (const distance of [300, 850]) {
+      await page.evaluate(y => window.scrollTo({ top: y, behavior: "instant" }), layoutTop + distance);
+      const tabs = page.locator(".trip-tabs");
+      const navBottom = await tabs.evaluate(el =>
+        getComputedStyle(el).position === "sticky" ? el.getBoundingClientRect().bottom : 0);
+      const box = (await route.boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(navBottom);
+      expect(box.y - navBottom).toBeLessThanOrEqual(20);
+      expect(box.y + box.height).toBeLessThanOrEqual(size.height);
+      await expect(route.getByRole("heading", { name: "Your route" })).toBeInViewport();
+    }
+    const quote = route.getByRole("link", { name: "WhatsApp us" });
+    await quote.scrollIntoViewIfNeeded();
+    await expect(quote).toBeInViewport({ ratio: 1 });
+    await page.locator("#inclusions").evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+    await expect(route).not.toBeInViewport();
+  });
+}
+
 test("the safari map, route list and day panels share a selected stop", async ({ page }) => {
   await page.goto("/safaris/tarangire-serengeti-ngorongoro#itinerary");
   const itinerary = page.locator("#itinerary");
