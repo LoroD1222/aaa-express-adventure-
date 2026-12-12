@@ -1,5 +1,28 @@
 import { expect, test } from "@playwright/test";
 
+test("the route sidebar stays below the trip navigation while scrolling the itinerary", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/safaris/kilimanjaro-lemosho#itinerary");
+  const sidebar = page.getByRole("complementary", { name: "Trip route" });
+  await page.locator(".itinerary-layout").evaluate((layout) => {
+    window.scrollBy(0, layout.getBoundingClientRect().top + 80);
+  });
+
+  const initial = (await sidebar.boundingBox())!;
+  const tabs = (await page.locator(".trip-tabs").boundingBox())!;
+  expect(initial.y).toBeGreaterThanOrEqual(tabs.y + tabs.height);
+  expect(initial.y + initial.height).toBeLessThanOrEqual(800);
+
+  await page.evaluate(() => window.scrollBy(0, 160));
+  expect((await sidebar.boundingBox())!.y).toBeCloseTo(initial.y);
+
+  await page.locator("#inclusions").evaluate((section) => {
+    section.scrollIntoView({ block: "start" });
+  });
+  const afterItinerary = (await sidebar.boundingBox())!;
+  expect(afterItinerary.y + afterItinerary.height).toBeLessThanOrEqual(tabs.y + tabs.height);
+});
+
 test("the safari map, route list and day panels share a selected stop", async ({ page }) => {
   await page.goto("/safaris/tarangire-serengeti-ngorongoro#itinerary");
   const itinerary = page.locator("#itinerary");

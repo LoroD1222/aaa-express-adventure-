@@ -3,16 +3,15 @@ import { Catalog } from "@/components/catalog";
 import { Hero, SiteMain } from "@/components/shell";
 import { Arrow, Eyebrow, Icon, Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
+import { safariVehiclePhoto } from "@/lib/site";
 import { getTripContent } from "@/lib/trip-content";
 import "./day-trips.css";
-
-const heroImage = "/day-trips/safari-vehicle.webp";
 
 export const metadata = seo(
   "Arusha Day Trips & Tanzania Cultural Tours",
   "Plan an Arusha National Park outing, a coffee and waterfall visit or a Tanzania cultural tour. Ask AAA Express Adventure about pickup and one-day itineraries.",
   "/day-trips",
-  heroImage,
+  safariVehiclePhoto.src,
 );
 
 const ideas = [
@@ -47,8 +46,8 @@ export default async function DayTripsPage() {
       <BreadcrumbSchema items={[["Day trips", "/day-trips"]]} />
       <Hero
         node="84:500"
-        image={heroImage}
-        imageAlt="Two people standing beside an AAA Express Adventure safari vehicle"
+        image={safariVehiclePhoto.src}
+        imageAlt={safariVehiclePhoto.alt}
         imageSizes="(max-width: 900px) 920px, 100vw"
         imageQuality={85}
         title="Tanzania"

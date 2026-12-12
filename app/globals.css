@@ -356,6 +356,9 @@ img {
   text-transform: uppercase;
   font-weight: 600;
 }
+:is(.footer-brand, .inquiry-header) .brand small {
+  color: var(--forest);
+}
 .site-header {
   position: relative;
   z-index: 4;
@@ -1255,7 +1258,6 @@ summary::-webkit-details-marker {
 }
 .footer-brand .brand small {
   display: block;
-  color: var(--forest);
   font-size: 12px;
   line-height: 16px;
   letter-spacing: 0.12em;
@@ -3981,14 +3983,6 @@ body:has(.booking-calendar[open]) {
   }
   .page-hero[data-hero="84-500"] .hero-frame {
     min-height: 560px;
-  }
-  .safari-listing .page-hero[data-hero="84-500"] .page-hero-media > img {
-    left: -21.95% !important;
-    top: -68.6% !important;
-    width: 121.95% !important;
-    height: 228.66% !important;
-    max-width: none;
-    object-fit: fill;
   }
   .page-hero.trip-hero .hero-frame {
     min-height: 740px;

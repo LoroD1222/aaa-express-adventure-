@@ -30,6 +30,10 @@ export function asset(node: string, name: string, extension = "webp") {
 }
 export const logo = asset("9:69", "imgAaaLogo");
 export const tripadvisorLogo = asset("9:69", "imgLogoTripadvisor");
+export const safariVehiclePhoto = {
+  src: "/day-trips/safari-vehicle.webp",
+  alt: "Two people standing beside an AAA Express Adventure safari vehicle",
+};
 
 export const circuits = [
   "Northern circuit",

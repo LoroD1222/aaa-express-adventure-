@@ -707,14 +707,25 @@ body:has(.itinerary-map-dialog[open]) {
   border-radius: 12px;
 }
 
-@media (min-width: 861px) and (min-height: 860px) {
+@media (min-width: 861px) {
   .itinerary-aside {
+    --itinerary-sticky-top: 16px;
     position: sticky;
-    top: 130px;
+    top: var(--itinerary-sticky-top);
+    max-height: calc(100dvh - var(--itinerary-sticky-top) - 16px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    grid-auto-rows: max-content;
   }
 
-  .itinerary-route-list ol {
+  .itinerary-aside .itinerary-route-list ol {
     max-height: 182px;
+  }
+}
+
+@media (min-width: 1021px) {
+  .itinerary-aside {
+    --itinerary-sticky-top: 116px;
   }
 }
 
