@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@portabletext/react": "^8.0.2",
+    "@vercel/analytics": "^2.0.1",
     "leaflet": "^1.9.4",
     "libphonenumber-js": "^1.13.17",
     "next": "16.4.6",

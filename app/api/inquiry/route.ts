@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
+import { after, type NextRequest, NextResponse } from "next/server";
 import { inquirySchema, inquiryText } from "@/lib/inquiry";
 import { groupInquirySchema, groupInquiryText } from "@/lib/group-inquiry";
 import { getGroupDepartures, scheduleDepartures } from "@/lib/group-departures";
+import { sendPortalInquiry, type PortalTrip } from "@/lib/portal-inquiry";
 import { email } from "@/lib/site";
 
 const requests = new Map<string, { count: number; until: number }>();
@@ -48,7 +49,7 @@ async function readPayload(request: Request) {
   }
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
   // Next can normalize a loopback hostname internally. Use the public Host for browser submissions.
   const requestUrl = new URL(request.url);
@@ -82,14 +83,6 @@ export async function POST(request: Request) {
   if (parsed.data.website)
     return fail("The inquiry could not be accepted.", 400);
 
-  const key = process.env.RESEND_API_KEY;
-  const from = process.env.INQUIRY_FROM;
-  if (!key || !from)
-    return fail(
-      "Email delivery is unavailable. Please contact our Arusha team directly.",
-      503,
-    );
-
   const client = request.headers
     .get("x-vercel-forwarded-for")
     ?.split(",")[0]
@@ -99,6 +92,7 @@ export async function POST(request: Request) {
   const input = parsed.data;
   let subject = "New Tanzania trip inquiry";
   let text: string;
+  let trip: PortalTrip;
   if ("kind" in input) {
     const departures = await getGroupDepartures();
     const departure = scheduleDepartures(departures).find(({ id }) => id === input.departureId);
@@ -106,9 +100,34 @@ export async function POST(request: Request) {
     if (!departure) return fail("This departure is no longer open. Please choose another date.", 409);
     subject = "Group departure enquiry: " + departure.title;
     text = groupInquiryText(input, departure);
+    trip = {
+      interested_in: departure.title,
+      travel_dates: input.preferredDate || departure.range,
+      travellers: input.adults,
+      message: input.notes,
+    };
   } else {
     text = inquiryText(input);
+    trip = {
+      interested_in: input.packageName || input.planning?.experiences.join(", ") || input.type,
+      travel_dates: [input.arrival, input.planning?.departure].filter(Boolean).join(" to ") || input.planning?.timing,
+      travellers: input.adults + input.children,
+      message: input.message,
+    };
   }
+
+  const key = process.env.RESEND_API_KEY;
+  const from = process.env.INQUIRY_FROM;
+  if (!key || !from) {
+    if (await sendPortalInquiry(request, input, trip))
+      return NextResponse.json({ sent: true }, { status: 201 });
+    return fail(
+      "Email delivery is unavailable. Please contact our Arusha team directly.",
+      503,
+    );
+  }
+
+  after(() => sendPortalInquiry(request, input, trip));
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",

@@ -79,6 +79,7 @@ export default async function InquiryPage({
             ? "Wildlife safari"
             : undefined;
   const initial: Prefill = {
+    packageName: trip?.title,
     type: queryType || tripType,
     days: number("days", 60) || trip?.days,
     adults: number("adults", 30),

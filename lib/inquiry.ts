@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { parseBookingDay, todayInArusha } from "./booking-date";
+import { attributionSchema } from "./inquiry-attribution";
 
 export const tripTypes = [
   "Wildlife safari",
@@ -24,6 +25,8 @@ const optionalDate = z.string().check(
 
 export const inquirySchema = z.object({
   submissionId: z.uuid(),
+  attribution: attributionSchema.optional().catch(undefined),
+  packageName: z.string().trim().max(300).optional().catch(undefined),
   name: z.string().trim().min(2, "Enter your full name.").max(100),
   email: z.email("Enter a valid email address.").max(254),
   phone: z
@@ -87,7 +90,7 @@ export const inquirySchema = z.object({
 });
 export type Inquiry = z.infer<typeof inquirySchema>;
 export type Prefill = Partial<
-  Pick<Inquiry, "type" | "days" | "adults" | "lodge" | "destinations" | "message">
+  Pick<Inquiry, "type" | "days" | "adults" | "lodge" | "destinations" | "message" | "packageName">
 >;
 
 export function inquiryText(input: Inquiry) {

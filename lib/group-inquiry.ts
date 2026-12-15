@@ -1,11 +1,13 @@
 import { z } from "zod";
 import { parseBookingDay, todayInArusha } from "./booking-date";
+import { attributionSchema } from "./inquiry-attribution";
 import type { GroupDeparture } from "./group-departures";
 
 export const groupInquirySchema = z.object({
   kind: z.literal("group"),
   departureId: z.string().min(1).max(128),
   submissionId: z.uuid(),
+  attribution: attributionSchema.optional().catch(undefined),
   name: z.string().trim().min(2, "Enter your full name.").max(100),
   email: z.union([z.email("Enter a valid email.").max(254), z.literal("")]),
   phone: z.string().trim().max(35).refine(

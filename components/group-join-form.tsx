@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { GroupDeparture } from "@/lib/group-departures";
 import { groupInquirySchema } from "@/lib/group-inquiry";
+import { inquiryAttribution } from "@/lib/inquiry-attribution";
 
 export function GroupJoinForm({ departure, today, onClose }: {
   departure: GroupDeparture; today: string; onClose: () => void;
@@ -42,7 +43,9 @@ export function GroupJoinForm({ departure, today, onClose }: {
     };
     const content = JSON.stringify(fields);
     if (submission.current?.content !== content) submission.current = { content, id: crypto.randomUUID() };
-    const parsed = groupInquirySchema.safeParse({ ...fields, submissionId: submission.current.id });
+    const parsed = groupInquirySchema.safeParse({
+      ...fields, submissionId: submission.current.id, attribution: inquiryAttribution(),
+    });
     if (!parsed.success) {
       setError(parsed.error.issues[0].message);
       const field = event.currentTarget.elements.namedItem(String(parsed.error.issues[0].path[0]));

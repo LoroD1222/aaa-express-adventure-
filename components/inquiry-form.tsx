@@ -4,6 +4,7 @@ import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react"
 import Image from "next/image";
 import Link from "next/link";
 import { formatInquiryPhone, type CallingRegion } from "@/lib/calling-codes";
+import { inquiryAttribution } from "@/lib/inquiry-attribution";
 import {
   budgetRanges,
   climbStyles,
@@ -432,7 +433,9 @@ export function InquiryForm({
     };
     const hash = JSON.stringify(values);
     const submissionId = hash === submission.current.hash ? submission.current.id : crypto.randomUUID();
-    const parsed = inquirySchema.safeParse({ ...values, submissionId });
+    const parsed = inquirySchema.safeParse({
+      ...values, submissionId, packageName: initial.packageName, attribution: inquiryAttribution(),
+    });
     if (!parsed.success) {
       showErrors(parsed.error.flatten().fieldErrors);
       return;
