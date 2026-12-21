@@ -703,3 +703,17 @@
     min-height: 44px;
   }
 }
+
+.trip-destination-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  list-style: none;
+  padding: 0;
+}
+
+.trip-destination-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

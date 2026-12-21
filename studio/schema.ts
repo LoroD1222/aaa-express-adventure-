@@ -1,5 +1,6 @@
 import { blogPage, groupPage, searchEditorFields, searchGroup } from "./editorialPages";
 import { article } from "./blogPost";
+import { destinationGuide } from "./destinationGuide";
 import { groupDeparture } from "./groupDeparture";
 import { money } from "./money";
 import { defineArrayMember, defineField, defineType, getPublishedId } from "sanity";
@@ -129,4 +130,4 @@ const trip = defineType({
   preview: { select: { title: "title", subtitle: "type", media: "cover.image" } },
 });
 
-export const schemaTypes = [image, stop, day, trip, accommodation, money, groupDeparture, article, groupPage, blogPage];
+export const schemaTypes = [image, stop, day, trip, accommodation, money, groupDeparture, article, groupPage, blogPage, destinationGuide];

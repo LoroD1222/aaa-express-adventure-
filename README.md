@@ -42,6 +42,12 @@ Each request to join is delivered through the site's existing Resend configurati
 
 The website reads published articles from the configured Sanity dataset on each new request. The three migrated WordPress articles are in AAA’s production dataset. Their old permalinks redirect to the matching blog pages.
 
+### Destination guides
+
+In Studio, open **Destination guides**, pick the destination, then open its main page or one of its three guides. Each opens with the imported copy and links. Edit the article, cover photo, search fields or nearby destinations, then publish the page to make the changes visible. The page addresses stay fixed so links, redirects and search results keep working.
+
+Use **Featured packages** to choose up to three itineraries. The site checks that each trip includes the destination and fills remaining slots from the matching catalog. A destination with fewer matching trips shows the available packages.
+
 Open **Blog articles** in Studio to create an article or edit its text, author, date, images, links and tables. For a new article, generate its URL from the title. Publish to show changes on the blog and article page. Unpublishing removes the article from the listing, related links and sitemap. The original WordPress archive is retained as migration input.
 
 Use **Blog page** to edit the listing heading and the text above it. The **Search and sharing** tab on the blog page and articles controls search titles, descriptions and share photos. The website generates canonical URLs from the article slugs.

@@ -50,6 +50,11 @@
 .journal-body h3 { font-size:clamp(21px,1.9vw,29px); }
 .journal-body a { color:var(--forest); text-decoration:underline; text-underline-offset:3px; }
 .journal-table { overflow-x:auto; margin:24px 0; }
+.journal-body .journal-table-hint { display: none; }
+@media (max-width: 768px) {
+  .journal-body .journal-table-hint { display: block; font-size: 14px; color: var(--muted); }
+  .journal-table-hint + .journal-table { margin-top: 8px; }
+}
 .journal-table table { width:100%; border-collapse:collapse; font-size:.91em; }
 .journal-table th,.journal-table td { text-align:left; vertical-align:top; border-bottom:1px solid var(--border); padding:10px 12px; }
 .journal-table th { color:white; background:var(--forest); }

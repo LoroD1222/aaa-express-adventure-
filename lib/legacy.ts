@@ -1,4 +1,6 @@
 import publishedTrips from "./live-trips.json" with { type: "json" };
+import destinationPages from "./destination-guide-archive.json" with { type: "json" };
+import { destinationGuidePath } from "./destination-editorial-model";
 
 export const legacyRedirects: Record<string, string> = {
   "/category/blog": "/blog",
@@ -76,4 +78,7 @@ export const legacyRedirects: Record<string, string> = {
       [source, ...aliases].map((path) => [path, "/safaris/" + slug]),
     ),
   ),
+  ...Object.fromEntries(destinationPages.map(page =>
+    [page.sourcePath, destinationGuidePath(page.destination, page.slug)],
+  )),
 };

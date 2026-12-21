@@ -22,6 +22,7 @@ import { riverExclusions, riverGalleryLabels, riverHighlights, riverInclusions, 
 import { BreadcrumbSchema, JsonLd, seo } from "@/lib/seo";
 import {
   asset,
+  destinations,
   featured,
   galleryPhotos,
   origin,
@@ -119,6 +120,7 @@ export default async function TripPage({ params }: Props) {
   const related = [...new Set(relatedSlugs)]
     .flatMap((relatedSlug) => relatedSlug === slug ? [] : bySlug.get(relatedSlug) ?? [])
     .slice(0, 5);
+  const destinationLinks = destinations.filter(destination => t.parks.includes(destination.slug));
   return (
     <SiteMain className={safariLayout ? "safari-detail" : undefined}>
       <BreadcrumbSchema
@@ -203,6 +205,16 @@ export default async function TripPage({ params }: Props) {
             <p>{t.description}</p>
             {(content ? content.overview : [detail ? riverOverview : standardOverview])
               .map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+            {destinationLinks.length > 0 && (
+              <nav className="related-feature trip-destination-links" aria-label="Destination guides">
+                <p>Destination guides</p>
+                <ul>
+                  {destinationLinks.map(destination => (
+                    <li key={destination.slug}><Link href={"/destinations/" + destination.slug}>{destination.short}</Link></li>
+                  ))}
+                </ul>
+              </nav>
+            )}
             <Action href={href} variant="secondary">
               Ask about this itinerary
             </Action>

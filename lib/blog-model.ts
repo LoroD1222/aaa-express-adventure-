@@ -32,8 +32,11 @@ export const blogSummary = searchFields.extend({
   description: text,
   cover: blogImage,
 });
+export const editorialBody = z.array(
+  z.discriminatedUnion("_type", [paragraph, blogTable, blogImage]).and(z.object({ _key: text })),
+).min(1);
 export const blogPost = blogSummary.extend({
-  body: z.array(z.discriminatedUnion("_type", [paragraph, blogTable, blogImage]).and(z.object({ _key: text }))).min(1),
+  body: editorialBody,
 });
 export type BlogSummary = z.infer<typeof blogSummary>;
 export type BlogPost = z.infer<typeof blogPost>;

@@ -1,6 +1,6 @@
 import { Catalog } from "@/components/catalog";
 import { Hero, SiteMain } from "@/components/shell";
-import { Faq, Photo, Promo } from "@/components/ui";
+import { Action, Faq, Photo, Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import { getTripContent } from "@/lib/trip-content";
 import "./kilimanjaro.css";
@@ -28,7 +28,11 @@ export default async function KilimanjaroPage() {
         emphasis="Kilimanjaro."
         description="Compare Lemosho and Machame itineraries with our local mountain team, or ask us about trekking Mount Meru."
         crumb="Kilimanjaro"
-      />
+      >
+        <div className="actions">
+          <Action href="/destinations/kilimanjaro#destination-guides" variant="secondary">Explore climbing guides</Action>
+        </div>
+      </Hero>
       <Catalog
         allowed={trips.filter(
           (t) => t.type === "Kilimanjaro" || t.type === "Trekking",

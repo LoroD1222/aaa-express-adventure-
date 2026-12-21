@@ -2,6 +2,10 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import "./destination-guide.css";
 import { DestinationGuide } from "@/components/destination-guide";
+import { DestinationGuideCards, DestinationHubArticle } from "@/components/destination-articles";
+import { DestinationArticleSchema } from "@/components/destination-article-schema";
+import { getDestinationEditorial } from "@/lib/destination-editorial";
+import { matchingGuidePackages } from "@/lib/destination-guide-packages";
 import { destinationProfiles } from "@/lib/destination-guides";
 import { serengetiFaq } from "@/lib/serengeti-guide";
 import { Hero, SiteMain } from "@/components/shell";
@@ -34,15 +38,17 @@ export const generateStaticParams = () =>
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const d = destinations.find((x) => x.slug === slug);
-  return d
-    ? seo(
-        d.name +
-          (slug === "kilimanjaro" || slug === "zanzibar" ? " Travel Guide" : " Safari & Travel Guide"),
-        d.description + " " + d.detail.split(". ")[0] + ".",
-        "/destinations/" + slug,
-        destinationImage(d),
-      )
-    : {};
+  if (!d) return {};
+  const hub = (await getDestinationEditorial(slug)).find(page => !page.slug);
+  const metadata = seo(
+    hub?.title ?? d.name + (slug === "kilimanjaro" || slug === "zanzibar" ? " Travel Guide" : " Safari & Travel Guide"),
+    hub?.description ?? d.description + " " + d.detail.split(". ")[0] + ".",
+    "/destinations/" + slug,
+    hub?.cover?.bundledPath ?? destinationImage(d),
+    hub?.cover?.alt ?? d.name,
+    hub,
+  );
+  return hub?.seoTitle ? { ...metadata, title: { absolute: hub.seoTitle } } : metadata;
 }
 export default async function DestinationPage({ params }: Props) {
   const { slug } = await params;
@@ -61,9 +67,13 @@ export default async function DestinationPage({ params }: Props) {
     "/inquiry?parks=" +
     encodeURIComponent(d.name) +
     (trek ? "&type=Kilimanjaro%20trek" : beach ? "&type=Beach%20holiday" : "");
-  const { trips: publicTrips, catalog, records, bySlug } = await getTripContent();
+  const [{ trips: publicTrips, catalog, records, bySlug }, editorial] = await Promise.all([
+    getTripContent(),
+    getDestinationEditorial(slug),
+  ]);
+  const hub = editorial.find(page => !page.slug);
   const publishedRiverTrip = bySlug.get(riverTrip.slug);
-  const related = (serengeti ? catalog : publicTrips)
+  const related = hub ? matchingGuidePackages(hub, publicTrips) : (serengeti ? catalog : publicTrips)
     .filter(t => t.parks.includes(slug) && (!trek || t.type === "Kilimanjaro"))
     .slice(0, 3);
   return (
@@ -84,14 +94,15 @@ export default async function DestinationPage({ params }: Props) {
           image: origin + destinationImage(d),
         }}
       />
+      {hub && <DestinationArticleSchema page={hub} path={path} image={hub.cover?.bundledPath ?? destinationImage(d)} />}
       <Hero
         node="97:1138"
-        image={serengeti ? undefined : destinationImage(d)}
+        image={serengeti ? undefined : hub?.cover?.bundledPath ?? destinationImage(d)}
         title={profile?.hero[0] ?? "Serengeti"}
         emphasis={profile?.hero[1] ?? "National Park Safari."}
         description={serengeti
           ? "Experience one of Tanzania’s most iconic wildlife destinations, where vast savannas, abundant wildlife and dramatic landscapes create an unforgettable African adventure."
-          : d.description}
+          : hub?.description ?? d.description}
         crumb={d.short}
         parent={["Destinations", "/destinations"]}
         size="destination-hero"
@@ -104,6 +115,7 @@ export default async function DestinationPage({ params }: Props) {
           </Action>
         </div>
       </Hero>
+      <DestinationGuideCards guides={editorial.filter(page => page.slug)} heading={`${d.short} travel guides`} />
       <DestinationGuide destination={d} profile={profile} inquiryHref={href} />
       <section
         className="section destination-trips"
@@ -149,7 +161,9 @@ export default async function DestinationPage({ params }: Props) {
           )}
         </div>
       </section>
-      <Faq items={profile ? [...profile.faq, planningFaq[1]] : serengetiFaq} eyebrow="FAQ" compact />
+      {hub
+        ? <DestinationHubArticle guide={hub} />
+        : <Faq items={profile ? [...profile.faq, planningFaq[1]] : serengetiFaq} eyebrow="FAQ" compact />}
       <Promo
         node="97:1585"
         image={profile?.promoPhoto?.src ?? profile?.feature.photo.src}

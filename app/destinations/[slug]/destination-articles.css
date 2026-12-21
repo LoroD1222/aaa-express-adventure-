@@ -1,0 +1,214 @@
+.destination-article-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.destination-article-breadcrumb a,
+.destination-package-jump {
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.destination-article .destination-article-description {
+  max-width: 710px;
+  font-size: clamp(16px, 1.45vw, 20px);
+  color: var(--muted);
+}
+
+.destination-article-cover {
+  position: relative;
+  aspect-ratio: 2.5;
+  margin-block: clamp(28px, 4vw, 52px);
+  overflow: hidden;
+  border-radius: var(--radius-large);
+  background: var(--cream);
+}
+
+.destination-article-cover img,
+.destination-article-card-photo img {
+  object-fit: cover;
+}
+
+.destination-article-sidebar,
+.destination-route-links {
+  align-self: start;
+  display: grid;
+  gap: 14px;
+  padding: clamp(20px, 2.2vw, 28px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--cream);
+}
+
+.destination-article-sidebar {
+  position: sticky;
+  top: 24px;
+  justify-items: start;
+}
+
+.destination-article-sidebar h2,
+.destination-route-links h2 {
+  font-size: 26px;
+}
+
+.destination-article-sidebar .action {
+  justify-content: space-between;
+  width: 100%;
+}
+
+.destination-package-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+}
+
+.destination-article-cards,
+.destination-article-packages {
+  padding-block: clamp(32px, 5vw, 72px);
+}
+
+.destination-article-cards > h2,
+.destination-article-packages > h2,
+.destination-hub-article #destination-article-heading {
+  margin: 0 0 24px;
+  font-size: clamp(30px, 3.5vw, 52px);
+}
+
+.destination-article-packages > p {
+  margin-bottom: 22px;
+  color: var(--muted);
+}
+
+.destination-article-packages > p a {
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.destination-article-cards > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 28px);
+}
+
+.destination-article-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.destination-article-card-photo {
+  position: relative;
+  aspect-ratio: 1.85;
+  background: var(--cream);
+}
+
+.destination-article-card-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: clamp(16px, 2vw, 26px);
+}
+
+.destination-article-card-copy h3 {
+  font-size: clamp(22px, 2.1vw, 32px);
+}
+
+.destination-article-card-copy p {
+  margin-bottom: auto;
+  color: var(--muted);
+}
+
+.destination-article-card-copy span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--forest);
+  font-weight: 600;
+}
+
+.destination-article-card:is(:hover, :focus-visible) .destination-article-card-copy span {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.destination-route-links ul {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+}
+
+.destination-route-links a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--forest);
+}
+
+.destination-route-links a .arrow {
+  flex: none;
+}
+
+.destination-article-next {
+  padding-bottom: clamp(48px, 6vw, 90px);
+}
+
+.destination-article :is(.journal-body blockquote, .journal-table),
+.destination-hub-article :is(.journal-body blockquote, .journal-table) {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: auto;
+}
+
+.destination-article .journal-body blockquote,
+.destination-hub-article .journal-body blockquote {
+  padding: 16px 20px;
+  margin-block: 16px 26px;
+  background: var(--cream);
+}
+
+@media (max-width: 860px) {
+  .destination-article-sidebar {
+    position: static;
+    grid-row: 1;
+  }
+
+  .destination-article .journal-columns,
+  .destination-hub-article .journal-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .destination-article-cards > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .destination-article-cover {
+    aspect-ratio: 1.65;
+    border-radius: 22px;
+  }
+
+  .destination-article-cards > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .destination-article .journal-table table {
+    min-width: max(100%, 340px);
+  }
+}
