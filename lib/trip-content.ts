@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { cache } from "react";
 import { z } from "zod";
 import { itineraryPhotography, type ItineraryPlan, type ItineraryStop } from "./itinerary";
+import { itineraryLinkFields } from "./itinerary-links";
 import { isSanityImage, pilotSlugs, sanityTrip, sanityTripSummary, type SanityTrip, type SanityTripSummary } from "./sanity-trip-model";
 import { asset, catalogTrips, destinations, featured, riverTrip, trips, type Trip } from "./site";
 
@@ -17,10 +18,10 @@ const query = `*[_type == "aaaTrip" && defined(slug.current)
   "slug": slug.current, title, description, durationDays, type, budget, stay, activity, parks, featuredOrder, ${searchProjection},
   cover{${imageFields}},
   ($allDetails || slug.current == $detailSlug) => {
-    hero{${imageFields}}, gallery[]{${imageFields}}, overviewTitle, overview, highlights, days[]{
+    hero{${imageFields}}, gallery[]{${imageFields}}, overviewTitle, overview, highlights, relatedPages[]{${itineraryLinkFields}}, days[]{
       label, title, description, meals, stay, image{${imageFields}}, stayPhotos[]{${imageFields}},
       accommodations[]->{name, kind, description, photos[]{${imageFields}}},
-      stops[]{name, description, destination, coordinates}
+      stops[]{name, description, destination, coordinates}, relatedPages[]{${itineraryLinkFields}}
     }, inclusions[]{title, items}, exclusions, faqs[]{question, answer}, price{amount, currency},
     "relatedTripSlugs": (relatedTrips[]->)[defined(slug.current)].slug.current
   }

@@ -612,6 +612,10 @@ body:has(.itinerary-map-dialog[open]) {
   margin-top: 8px;
 }
 
+.itinerary-related-pages {
+  margin-bottom: 20px;
+}
+
 .itinerary-day h4 {
   margin: 0 0 5px;
   color: var(--forest);

@@ -1,4 +1,5 @@
 import type { ItineraryPlan, ItineraryStop } from "./itinerary";
+import { uniqueItineraryLinks } from "./itinerary-links";
 import { travelGuides as guide, type TravelGuideLink } from "./travel-guide-links";
 
 function linksForDay(title: string, stops: ItineraryStop[]) {
@@ -51,14 +52,15 @@ function linksForDay(title: string, stops: ItineraryStop[]) {
   return links;
 }
 
-export function itineraryGuideLinks(plan: ItineraryPlan) {
+export function itineraryGuideLinks(plan: ItineraryPlan, relatedPages: readonly (readonly TravelGuideLink[])[] = [], currentTrip?: string) {
   const stopsByDay = Map.groupBy(plan.stops, stop => stop.dayIndex);
   const shown = new Set<string>();
   return plan.days.map((day, index) => {
-    const links = linksForDay(day.title, stopsByDay.get(index) ?? [])
-      .filter(link => !shown.has(link.href))
+    const manual = uniqueItineraryLinks(relatedPages[index] ?? [], currentTrip);
+    const automatic = linksForDay(day.title, stopsByDay.get(index) ?? [])
+      .filter(link => !shown.has(link.href) && !manual.some(item => item.href === link.href))
       .slice(0, 2);
-    for (const link of links) shown.add(link.href);
-    return links;
+    for (const link of [...manual, ...automatic]) shown.add(link.href);
+    return [...manual, ...automatic];
   });
 }

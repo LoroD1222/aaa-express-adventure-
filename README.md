@@ -19,6 +19,8 @@ Choose **Itineraries → Create**, enter the trip details and at least one itine
 
 Open **Itineraries → Day by day** to edit days, meals, route stops, and overnight stays. Create or update reusable stays under **Accommodations**, then link them to an itinerary day. Publishing an accommodation updates its details on every linked itinerary. [Open the AAA Express Adventure Studio](https://aaa-express-adventure.sanity.studio/)
 
+Use **Related pages** in the **Day by day** tab to add links above the itinerary. Open an individual day and use its **Related pages** field to add links beside that day's description. Enter the link text, then choose a website page, reference a Studio document, or paste a site address. Drag links to reorder them and publish the itinerary when you're ready.
+
 1. Install the website and Studio dependencies with `npm ci` and `npm --prefix studio ci`.
 2. Copy `studio/.env.example` to `studio/.env.local`. The hosted Studio uses project `5grwsjtg` and dataset `production`. Run `npm --prefix studio run dev` and open `http://localhost:3333`.
 3. Run `npm --prefix studio run import:content` to validate the bundled content. To import, sign in using `sanity login` and run `npx sanity exec scripts/import-content.ts --with-user-token -- --apply` from `studio/`. The import creates missing documents and preserves published documents and drafts. Imported images use existing website assets until an editor uploads a replacement.

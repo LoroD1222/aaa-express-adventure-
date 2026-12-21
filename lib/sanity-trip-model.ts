@@ -1,4 +1,5 @@
 import { searchFields } from "./editorial-model";
+import { itineraryLinkPath } from "./itinerary-links";
 import { z } from "zod";
 
 export const pilotSlugs = [
@@ -14,6 +15,11 @@ export const tripCurrencies = ["USD", "EUR", "GBP", "TZS"] as const;
 const text = z.string().trim().min(1);
 const optionalText = z.string().nullish().transform((value) => value?.trim() || undefined);
 const list = <T extends z.ZodType>(item: T) => z.array(item).nullish().transform((value) => value ?? []);
+const relatedPage = z.object({ label: text.min(2).max(100), href: z.string() }).transform(({ label, href }) => {
+  const path = itineraryLinkPath(href);
+  return path ? { label, href: path } : null;
+}).catch(null);
+const relatedPages = list(relatedPage).transform(items => items.filter(item => item !== null));
 export const tripSlugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const slug = text.regex(tripSlugPattern);
 const webUrl = z.url({ protocol: /^https?$/ }).nullish();
@@ -69,6 +75,7 @@ export const sanityTrip = sanityTripSummary.extend({
   overviewTitle: optionalText,
   overview: list(text),
   highlights: list(text),
+  relatedPages,
   days: z.array(z.object({
     label: text,
     title: text,
@@ -79,6 +86,7 @@ export const sanityTrip = sanityTripSummary.extend({
     accommodations: list(sanityAccommodation.nullable()).transform((items) => items.filter((item) => item !== null)),
     image: image.nullish(),
     stops: list(stop),
+    relatedPages,
   })).min(1).max(70),
   inclusions: list(z.object({ title: text, items: z.array(text).min(1) })),
   exclusions: optionalText,

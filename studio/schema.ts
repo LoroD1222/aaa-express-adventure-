@@ -2,6 +2,7 @@ import { blogPage, groupPage, searchEditorFields, searchGroup } from "./editoria
 import { article } from "./blogPost";
 import { destinationGuide } from "./destinationGuide";
 import { groupDeparture } from "./groupDeparture";
+import { itineraryLink, relatedPagesField } from "./itineraryLink";
 import { money } from "./money";
 import { defineArrayMember, defineField, defineType, getPublishedId } from "sanity";
 import { accommodationKinds, tripBudgets, tripCategories, tripCurrencies, tripDocumentId, tripSlugPattern } from "../lib/sanity-trip-model";
@@ -55,6 +56,7 @@ const day = defineType({
     defineField({ name: "label", description: "For example, Arrival or Day 1. Entries appear in this list’s order.", type: "string", validation: (rule) => rule.required() }),
     defineField({ name: "title", type: "string", validation: (rule) => rule.required() }),
     defineField({ name: "description", type: "text", rows: 5, validation: (rule) => rule.required() }),
+    defineField({ ...relatedPagesField, description: "Add links beside this day's description. Drag items to reorder them." }),
     defineField({ name: "meals", type: "string" }),
     defineField({ name: "stay", title: "Overnight stay note", type: "string" }),
     defineField({
@@ -95,6 +97,7 @@ const trip = defineType({
     defineField({ name: "hero", title: "Trip page hero", type: "tripImage", group: "media" }),
     defineField({ name: "gallery", type: "array", of: [defineArrayMember({ type: "tripImage" })], group: "media" }),
     defineField({ name: "durationDays", title: "Advertised duration in days", description: "Arrival and departure can have separate entries below.", type: "number", group: "itinerary", validation: (rule) => rule.required().integer().min(1).max(60) }),
+    defineField({ ...relatedPagesField, group: "itinerary", description: "Add links that apply to the whole trip. They appear above the day-by-day itinerary." }),
     defineField({ name: "days", type: "array", of: [defineArrayMember({ type: "tripDay" })], group: "itinerary", validation: (rule) => rule.required().min(1).max(70) }),
     defineField({ name: "inclusions", type: "array", group: "details", of: [defineArrayMember({ name: "inclusionGroup", type: "object", fields: [
       defineField({ name: "title", type: "string", validation: (rule) => rule.required() }),
@@ -130,4 +133,4 @@ const trip = defineType({
   preview: { select: { title: "title", subtitle: "type", media: "cover.image" } },
 });
 
-export const schemaTypes = [image, stop, day, trip, accommodation, money, groupDeparture, article, groupPage, blogPage, destinationGuide];
+export const schemaTypes = [image, stop, itineraryLink, day, trip, accommodation, money, groupDeparture, article, groupPage, blogPage, destinationGuide];

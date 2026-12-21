@@ -72,12 +72,14 @@ export function Itinerary({
   whatsappHref,
   plan,
   guideLinks,
+  relatedPages,
 }: {
   title: string;
   quoteHref: string;
   whatsappHref: string;
   plan: ItineraryPlan;
   guideLinks: readonly TravelGuideLink[][];
+  relatedPages: readonly TravelGuideLink[];
 }) {
   const { days, stops, duration, initialDays } = plan;
   const id = useId();
@@ -135,6 +137,7 @@ export function Itinerary({
           <Eyebrow>Day by day</Eyebrow>
           <h2>Itinerary</h2>
         </div>
+        <TravelGuideLinks links={relatedPages} label="Related pages for this itinerary" className="itinerary-related-pages" />
         <div className="itinerary-layout">
           <aside className="itinerary-aside" aria-label="Trip route">
             {selectedStop && (
@@ -206,7 +209,7 @@ export function Itinerary({
                           <p key={i}>{paragraph}</p>
                         ))}
                       </div>
-                      <TravelGuideLinks links={guideLinks[index] ?? []} label={`Planning guides for ${day.label.toLowerCase()}`} />
+                      <TravelGuideLinks links={guideLinks[index] ?? []} label={`Related pages for ${day.label.toLowerCase()}`} />
                       {(day.stay || day.meals || day.stayOptions?.length || day.stayPhotos.length) ? (
                         <ItineraryAccommodation
                           stay={day.stay}
