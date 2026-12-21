@@ -3,7 +3,7 @@ import { blogImage, blogSlug, editorialBody } from "./blog-model";
 import { searchFields } from "./editorial-model";
 
 export const destinationGuideDestinations = [
-  "ngorongoro", "lake-manyara", "arusha-national-park", "mikumi", "nyerere", "zanzibar", "kilimanjaro",
+  "ngorongoro", "lake-manyara", "arusha-national-park", "mikumi", "nyerere", "zanzibar", "kilimanjaro", "serengeti", "tarangire",
 ] as const;
 
 export const internalPath = /^\/(?!\/)[a-z0-9][a-z0-9/#-]*$/;

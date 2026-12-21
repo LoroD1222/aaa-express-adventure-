@@ -1,8 +1,10 @@
 import { Catalog } from "@/components/catalog";
 import { Hero, SiteMain } from "@/components/shell";
+import { TravelGuideLinks } from "@/components/travel-guide-links";
 import { Action, Faq, Photo, Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import { getTripContent } from "@/lib/trip-content";
+import { travelGuides } from "@/lib/travel-guide-links";
 import "./kilimanjaro.css";
 
 const heroImage = "/kilimanjaro/road-to-kilimanjaro.webp";
@@ -39,6 +41,9 @@ export default async function KilimanjaroPage() {
         )}
         compact
       />
+      <div className="wrap">
+        <TravelGuideLinks links={[travelGuides.climbingRoutes, travelGuides.climbingMonths, travelGuides.climbingSafety]} label="Plan your climb" />
+      </div>
       <section className="section tone" aria-labelledby="kilimanjaro-photos">
         <div className="wrap">
           <div className="section-heading">

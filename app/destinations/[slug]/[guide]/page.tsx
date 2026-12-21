@@ -48,14 +48,19 @@ export default async function DestinationArticle(props: Props) {
   ]);
   const hubPath = destinationGuidePath(destination.slug);
   const packages = matchingGuidePackages(page, trips);
+  const tarangireDayTrip = page.slug === "day-trip-from-arusha" && page.destination === "tarangire";
   const inquiry = "/inquiry?" + new URLSearchParams({
     parks: destination.name,
     ...(destination.slug === "kilimanjaro" && { type: "Kilimanjaro trek" }),
     ...(destination.slug === "zanzibar" && { type: "Beach holiday" }),
+    ...(tarangireDayTrip && { type: "Day trip", days: "1" }),
   });
-  const packageTitle = destination.slug === "zanzibar"
-    ? "Safari packages from Zanzibar"
-    : `Packages for ${destination.short}`;
+  let packageTitle = `Packages for ${destination.short}`;
+  if (destination.slug === "zanzibar") packageTitle = "Safari packages from Zanzibar";
+  if (page.slug === "great-migration-month-by-month") packageTitle = "Safaris for the Great Migration";
+  if (tarangireDayTrip) packageTitle = packages.some(trip => trip.days === 1)
+    ? "Tarangire day trip packages"
+    : "Multi-day safaris that visit Tarangire";
   const darTransfer = (page.slug === "from-dar-es-salaam" || page.slug === "from-zanzibar-and-dar")
     && packages.every(trip => trip.parks.includes("zanzibar"));
   const siblings = content.filter(item => item.slug && item.slug !== page.slug);
@@ -93,6 +98,9 @@ export default async function DestinationArticle(props: Props) {
           <h2 id="destination-package-heading">{packageTitle}</h2>
           {darTransfer && <p>The listed flights depart from Zanzibar. <Link href={inquiry}>Ask us about a trip from Dar es Salaam.</Link></p>}
           {page.slug === "boat-safari" && <p><Link href={inquiry}>Ask us to include a Rufiji River boat safari in your itinerary.</Link></p>}
+          {tarangireDayTrip && !packages.some(trip => trip.days === 1) && (
+            <p><Link href={inquiry}>Ask our team to arrange a private Tarangire day trip.</Link></p>
+          )}
           <div className="trip-grid">{packages.map(trip => <TripCard key={trip.slug} trip={trip} />)}</div>
         </section>
       )}

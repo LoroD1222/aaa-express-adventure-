@@ -6,10 +6,11 @@ import { cache } from "react";
 import { z } from "zod";
 import { itineraryPhotography, type ItineraryPlan, type ItineraryStop } from "./itinerary";
 import { isSanityImage, pilotSlugs, sanityTrip, sanityTripSummary, type SanityTrip, type SanityTripSummary } from "./sanity-trip-model";
-import { asset, catalogTrips, featured, riverTrip, trips, type Trip } from "./site";
+import { asset, catalogTrips, destinations, featured, riverTrip, trips, type Trip } from "./site";
 
 const imageFields = `"src": coalesce(image.asset->url, bundledPath), alt, caption, credit, sourceUrl, license, licenseUrl`;
 const bundledSlugs = new Set(trips.map(trip => trip.slug));
+const destinationSlugs = new Set(destinations.map(destination => String(destination.slug)));
 const query = `*[_type == "aaaTrip" && defined(slug.current)
   && (!(slug.current in $bundledSlugs) || _id == ("aaaTrip-" + slug.current))]
   | order(_createdAt desc, _id asc) {
@@ -163,7 +164,7 @@ export function sanityItinerary(content: SanityTrip, riverLayout: boolean): Itin
         description: stop.description ?? day.description.split("\n\n")[0],
         label: day.label,
         dayIndex,
-        href: stop.destination ? `/destinations/${stop.destination}` : undefined,
+        href: stop.destination && destinationSlugs.has(stop.destination) ? `/destinations/${stop.destination}` : undefined,
       });
     }
     return {

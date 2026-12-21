@@ -15,13 +15,23 @@ const featuredByGuide: Record<string, string[]> = {
   "zanzibar/": ["mikumi-fly-in-day-trip", "mikumi-flying-safari", "nyerere-fly-in-day-trip"],
   "kilimanjaro/": ["kilimanjaro-lemosho", "kilimanjaro-machame", "kilimanjaro-marangu-6-day"],
   "kilimanjaro/safety-and-success-rates": ["kilimanjaro-lemosho", "8-day-kilimanjaro-northern-circuit-route", "kilimanjaro-machame"],
+  "serengeti/great-migration-month-by-month": ["northern-serengeti-river-crossing-safari", "15-day-tanzania-budget-safari-off-the-beaten-track"],
+  "tarangire/day-trip-from-arusha": ["manyara-ngorongoro-tarangire", "tarangire-serengeti-ngorongoro"],
 };
 
 export function matchingGuidePackages(page: DestinationEditorial, trips: readonly Trip[]) {
   const preferred = page.packageSlugs?.length ? page.packageSlugs :
     (featuredByGuide[page.destination + "/" + page.slug] ?? featuredByGuide[page.destination + "/"] ?? []);
-  return trips
-    .filter(trip => trip.parks.includes(page.destination))
+  let matches = trips.filter(trip => trip.parks.includes(page.destination));
+  if (page.slug === "great-migration-month-by-month") {
+    matches = matches.filter(trip => preferred.includes(trip.slug) ||
+      /\b(mara river|great migration|calving|ndutu)\b/i.test(trip.title + " " + trip.activity));
+  }
+  if (page.destination === "tarangire" && page.slug === "day-trip-from-arusha") {
+    const dayTrips = matches.filter(trip => trip.days === 1);
+    if (dayTrips.length) matches = dayTrips;
+  }
+  return matches
     .sort((a, b) => {
       const rank = (trip: Trip) => {
         const index = preferred.indexOf(trip.slug);

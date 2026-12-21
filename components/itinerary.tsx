@@ -4,9 +4,11 @@ import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ItineraryPlan, ItineraryStop } from "@/lib/itinerary";
+import type { TravelGuideLink } from "@/lib/travel-guide-links";
 import { ItineraryAccommodation } from "./itinerary-accommodation";
 import { TripPlanIcon } from "./itinerary-icons";
 import { SafariRouteMap } from "./safari-route-map";
+import { TravelGuideLinks } from "./travel-guide-links";
 import { Action, Eyebrow, Photo } from "./ui";
 
 function RouteStops({ stops, selected, onSelect, expanded = false }: {
@@ -69,11 +71,13 @@ export function Itinerary({
   quoteHref,
   whatsappHref,
   plan,
+  guideLinks,
 }: {
   title: string;
   quoteHref: string;
   whatsappHref: string;
   plan: ItineraryPlan;
+  guideLinks: readonly TravelGuideLink[][];
 }) {
   const { days, stops, duration, initialDays } = plan;
   const id = useId();
@@ -202,6 +206,7 @@ export function Itinerary({
                           <p key={i}>{paragraph}</p>
                         ))}
                       </div>
+                      <TravelGuideLinks links={guideLinks[index] ?? []} label={`Planning guides for ${day.label.toLowerCase()}`} />
                       {(day.stay || day.meals || day.stayOptions?.length || day.stayPhotos.length) ? (
                         <ItineraryAccommodation
                           stay={day.stay}

@@ -728,6 +728,11 @@ body:has(.itinerary-map-dialog[open]) {
 }
 
 @media (min-width: 1021px) {
+  #itinerary {
+    /* Clear the sticky route sidebar at the next section's 114px scroll offset. */
+    padding-bottom: max(var(--section), 115px);
+  }
+
   .itinerary-aside {
     /* Leave room for the sticky trip navigation and a gap below it. */
     --route-top: 116px;

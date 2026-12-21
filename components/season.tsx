@@ -3,6 +3,8 @@
 import { useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { asset } from "@/lib/site";
+import { travelGuides } from "@/lib/travel-guide-links";
+import { TravelGuideLinks } from "./travel-guide-links";
 import { Action, Eyebrow, Icon } from "./ui";
 
 const months = [
@@ -164,6 +166,7 @@ export function SeasonPlanner({ initialMonth }: { initialMonth: string }) {
               </p>
             </div>
           </div>
+          <TravelGuideLinks links={[travelGuides.migration]} label="Read the migration guide" />
         </div>
       </div>
     </section>

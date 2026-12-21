@@ -1,0 +1,40 @@
+.travel-guide-links {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.travel-guide-links > p {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.travel-guide-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.travel-guide-links li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.travel-guide-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 2px;
+  color: var(--forest);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.travel-guide-links .arrow {
+  flex: none;
+}

@@ -5,6 +5,7 @@ import { Arrow, Eyebrow, Icon, Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import { safariVehiclePhoto } from "@/lib/site";
 import { getTripContent } from "@/lib/trip-content";
+import { travelGuides } from "@/lib/travel-guide-links";
 import "./day-trips.css";
 
 export const metadata = seo(
@@ -20,6 +21,7 @@ const ideas = [
     text: "Look for giraffes, forest wildlife and birds around the Momella Lakes.",
     href: "/destinations/arusha-national-park",
     action: "Explore the park",
+    guide: travelGuides.arushaDay,
     icon: { node: "94:1094", name: "pin" },
   },
   {
@@ -27,6 +29,7 @@ const ideas = [
     text: "Set out early for baobabs and elephant country on a full-day game drive.",
     href: "/destinations/tarangire",
     action: "Explore Tarangire",
+    guide: travelGuides.tarangire,
     icon: { node: "105:1489", name: "season-wildlife" },
   },
   {
@@ -63,7 +66,7 @@ export default async function DayTripsPage() {
             <h2>Make the most of a free day</h2>
           </div>
           <div className="cards-three">
-            {ideas.map(({ title, text, href, action, icon }) => (
+            {ideas.map(({ title, text, href, action, icon, guide }) => (
               <article className="fact-card" key={href}>
                 <span className="day-trip-idea-icon"><Icon {...icon} size={20} /></span>
                 <h3>{title}</h3>
@@ -71,6 +74,7 @@ export default async function DayTripsPage() {
                 <Link className="day-trip-idea-link" href={href} prefetch={false}>
                   {action} <Arrow />
                 </Link>
+                {guide && <Link className="day-trip-idea-link" href={guide.href} prefetch={false}>{guide.label} <Arrow /></Link>}
               </article>
             ))}
           </div>

@@ -17,6 +17,7 @@ import {
   Promo,
 } from "@/components/ui";
 import { itineraryPhotography, tripItinerary } from "@/lib/itinerary";
+import { itineraryGuideLinks } from "@/lib/itinerary-guide-links";
 import { getTripContent, sanityItinerary } from "@/lib/trip-content";
 import { riverExclusions, riverGalleryLabels, riverHighlights, riverInclusions, riverOverview, riverPrice, standardInclusions, standardOverview } from "@/lib/trip-page-defaults";
 import { BreadcrumbSchema, JsonLd, seo } from "@/lib/seo";
@@ -121,6 +122,7 @@ export default async function TripPage({ params }: Props) {
     .flatMap((relatedSlug) => relatedSlug === slug ? [] : bySlug.get(relatedSlug) ?? [])
     .slice(0, 5);
   const destinationLinks = destinations.filter(destination => t.parks.includes(destination.slug));
+  const plan = content ? sanityItinerary(content, detail) : tripItinerary(t);
   return (
     <SiteMain className={safariLayout ? "safari-detail" : undefined}>
       <BreadcrumbSchema
@@ -242,7 +244,8 @@ export default async function TripPage({ params }: Props) {
         title={t.title}
         quoteHref={href}
         whatsappHref={whatsapp("Hello AAA Express Adventure, please tell me more about " + t.title + ".")}
-        plan={content ? sanityItinerary(content, detail) : tripItinerary(t)}
+        plan={plan}
+        guideLinks={itineraryGuideLinks(plan)}
       />
       <section id="inclusions" className="section" data-section="inclusions">
         <div className="wrap split inclusions-layout">

@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Arrow, Eyebrow, LineIcon, Photo } from "@/components/ui";
+import { TravelGuideLinks } from "@/components/travel-guide-links";
 import { serengetiPhotos, type DestinationProfile, type GuideStop } from "@/lib/destination-guides";
 import { serengetiGuide as guide } from "@/lib/serengeti-guide";
 import { asset, destinationImage, destinations, riverTrip, tripPath, type Destination } from "@/lib/site";
+import { travelGuides } from "@/lib/travel-guide-links";
 
 const artwork = (name: string) => "/figma/serengeti-guide/" + name + ".webp";
 const animals = ["Lions", "Elephants", "Giraffes", "Wildebeest", "Hippos", "Zebras"];
@@ -303,6 +305,7 @@ export function DestinationGuide({
                 </>
               )}
             </details>
+            {!profile && <TravelGuideLinks links={[travelGuides.migration]} label="Plan around the herds" />}
           </div>
         </div>
       </section>

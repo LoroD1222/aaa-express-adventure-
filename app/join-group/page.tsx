@@ -5,11 +5,13 @@ import { GroupSchedule } from "@/components/group-schedule";
 import { Navigation } from "@/components/navigation";
 import { SiteMain } from "@/components/shell";
 import { Action, Photo, TripCard } from "@/components/ui";
+import { TravelGuideLinks } from "@/components/travel-guide-links";
 import { todayInArusha } from "@/lib/booking-date";
 import { getGroupDepartures, scheduleDepartures } from "@/lib/group-departures";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import { asset, whatsapp } from "@/lib/site";
 import { getTripContent } from "@/lib/trip-content";
+import { travelGuides } from "@/lib/travel-guide-links";
 import "./schedule.css";
 
 export async function generateMetadata() {
@@ -51,6 +53,9 @@ export default async function JoinGroupPage() {
         </div>
       </section>
       <GroupSchedule departures={departures} today={todayInArusha()} />
+      <div className="wrap">
+        <TravelGuideLinks links={[travelGuides.climbingRoutes, travelGuides.climbingMonths, travelGuides.climbingSafety]} label="Choosing a Kilimanjaro departure" />
+      </div>
       <section className="wrap group-advisor" aria-labelledby="group-advisor-heading">
         <div className="group-advisor-photo">
           <Photo src={asset("93:1025", "imgPhoto")} alt="AAA Express Adventure guides beside their safari vehicle" sizes="(max-width: 700px) 90vw, 280px" />

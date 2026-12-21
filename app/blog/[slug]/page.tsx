@@ -1,10 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EditorialBody } from "@/components/editorial-body";
+import { TravelGuideLinks } from "@/components/travel-guide-links";
 import { Action, Arrow, Photo } from "@/components/ui";
 import { getBlogPost, getBlogPosts, publicationDate } from "@/lib/blog";
 import { BreadcrumbSchema, JsonLd, seo } from "@/lib/seo";
 import { company, origin } from "@/lib/site";
+import { travelGuides, type TravelGuideLink } from "@/lib/travel-guide-links";
+
+const articleGuides: Record<string, TravelGuideLink[]> = {
+  "how-to-get-from-zanzibar-to-mikumi": [travelGuides.mikumiZanzibar, travelGuides.mikumiDar],
+  "mikumi-safari-from-zanzibar": [travelGuides.mikumiZanzibar, travelGuides.mikumiSeasons, travelGuides.zanzibarSafari],
+  "how-many-days-tanzania-safari": [travelGuides.tarangire, travelGuides.craterDay, travelGuides.migration],
+};
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -40,7 +48,10 @@ export default async function BlogArticle({params}: Props) {
       <div className="journal-cover"><Photo src={post.cover.bundledPath} alt={post.cover.alt} sizes="(max-width: 1200px) 94vw, 1200px" eager quality={85}/></div>
       {post.cover.caption && <p className="journal-cover-caption">{post.cover.caption}</p>}
       <div className="journal-columns">
-        <div className="journal-body"><EditorialBody body={post.body} /></div>
+        <div className="journal-body">
+          <EditorialBody body={post.body} />
+          <TravelGuideLinks links={articleGuides[slug] ?? []} label="Related travel guides" />
+        </div>
         <aside className="journal-related">
           <h2>More from the blog</h2>
           {all.filter(other => other._id !== post._id).slice(0, 3).map(other => (
