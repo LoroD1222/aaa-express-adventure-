@@ -560,6 +560,7 @@
   }
 
   .promo-home {
+    width: min(92%, 1320px);
     min-height: clamp(720px, 64.444vw, 928px);
     padding-bottom: clamp(40px, 4.167vw, 60px);
   }

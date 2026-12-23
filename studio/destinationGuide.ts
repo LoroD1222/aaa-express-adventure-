@@ -29,6 +29,20 @@ export const destinationGuide = defineType({
     defineField({ name: "cover", title: "Cover photo", type: "tripImage", group: "content" }),
     defineField({ ...editorialBodyField, group: "content" }),
     defineField({
+      name: "sightDetails", title: "What to see", type: "array", group: "content",
+      description: "Add up to three highlights about the wildlife, landscapes or experiences visitors may encounter. Leave empty to use the website’s descriptions.",
+      hidden: ({ document }) => Boolean(document?.slug),
+      of: [defineArrayMember({
+        name: "destinationSight", type: "object",
+        fields: [
+          defineField({ name: "title", type: "string", validation: r => r.required().max(65) }),
+          defineField({ name: "description", type: "text", rows: 3, validation: r => r.required().max(250) }),
+        ],
+        preview: { select: { title: "title", subtitle: "description" } },
+      })],
+      validation: r => r.max(3),
+    }),
+    defineField({
       name: "nearby", title: "Continue your route", type: "array", group: "content",
       of: [defineArrayMember({
         name: "guideLink", type: "object",

@@ -13,6 +13,7 @@ import {
 } from "@/components/catalog";
 import { GuideGrid } from "@/components/guides";
 import { Planner } from "@/components/planner";
+import { TravelGuideLinks } from "@/components/travel-guide-links";
 import {
   asset,
   planningFaq,
@@ -23,6 +24,7 @@ import {
 } from "@/lib/site";
 import { seo } from "@/lib/seo";
 import { getTripContent } from "@/lib/trip-content";
+import { itineraryCollectionsPath } from "@/lib/itinerary-collections";
 import {
   bundledDesktopHeroPoster,
   bundledDesktopHeroVideo,
@@ -245,6 +247,10 @@ export default async function Home() {
                 </div>
               </div>
             </div>
+            <TravelGuideLinks
+              label="Plan with our travel guides"
+              links={[{ href: itineraryCollectionsPath, label: "Compare itineraries by length" }]}
+            />
           </div>
           <Planner initialMonth={month} />
         </div>

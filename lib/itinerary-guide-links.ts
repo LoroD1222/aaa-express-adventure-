@@ -2,7 +2,7 @@ import type { ItineraryPlan, ItineraryStop } from "./itinerary";
 import { uniqueItineraryLinks } from "./itinerary-links";
 import { travelGuides as guide, type TravelGuideLink } from "./travel-guide-links";
 
-function linksForDay(title: string, stops: ItineraryStop[]) {
+function linksForDay(title: string, stops: ItineraryStop[], singleDay: boolean) {
   const places = [title, ...stops.map(stop => stop.name)].join(" ");
   const hasStop = (destination: string) => stops.some(stop => stop.href === "/destinations/" + destination);
   const links: TravelGuideLink[] = [];
@@ -20,7 +20,9 @@ function linksForDay(title: string, stops: ItineraryStop[]) {
   if (/\bmto wa mbu\b/i.test(places)) links.push(guide.mtoWaMbu);
   else if (/\blake manyara\b/i.test(places) || hasStop("lake-manyara")) links.push(guide.manyaraActivities);
 
-  if (/\btarangire\b/i.test(places) || hasStop("tarangire")) links.push(guide.tarangire);
+  if (/\btarangire\b/i.test(places) || hasStop("tarangire")) {
+    links.push(singleDay ? guide.tarangire : guide.tarangireWildlife);
+  }
 
   if (/\b(arusha national park|momella|ngurdoto|mount meru)\b/i.test(places) || hasStop("arusha-national-park")) {
     links.push(/\b(canoe|canoeing|walk|walking|hike|hiking)\b/i.test(title) ? guide.arushaWalking : guide.arushaDay);
@@ -49,6 +51,10 @@ function linksForDay(title: string, stops: ItineraryStop[]) {
     else links.push(guide.climbingRoutes);
   }
 
+  if (!links.includes(guide.migration) && (/\bserengeti\b/i.test(places) || hasStop("serengeti"))) {
+    links.push(guide.serengetiWildlife);
+  }
+
   return links;
 }
 
@@ -57,7 +63,7 @@ export function itineraryGuideLinks(plan: ItineraryPlan, relatedPages: readonly 
   const shown = new Set<string>();
   return plan.days.map((day, index) => {
     const manual = uniqueItineraryLinks(relatedPages[index] ?? [], currentTrip);
-    const automatic = linksForDay(day.title, stopsByDay.get(index) ?? [])
+    const automatic = linksForDay(day.title, stopsByDay.get(index) ?? [], plan.days.length === 1)
       .filter(link => !shown.has(link.href) && !manual.some(item => item.href === link.href))
       .slice(0, 2);
     for (const link of [...manual, ...automatic]) shown.add(link.href);

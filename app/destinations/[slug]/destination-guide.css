@@ -47,9 +47,27 @@
 .destination-guide-fact-section {
   padding-top: clamp(24px, 2.778vw, 40px);
 }
-.destination-guide-fact-section h2 {
+.destination-guide-fact-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 16px;
+  margin-bottom: 12px;
+}
+.destination-guide-fact-heading h2 {
   font: 600 17px/1.3 Inter, Arial, sans-serif;
-  margin-bottom: 16px;
+}
+.destination-guide-fact-heading a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--forest);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }
 .destination-guide-fact-grid {
   display: grid;
@@ -325,6 +343,29 @@
 .destination-guide-wildlife {
   padding-top: 0;
   padding-bottom: clamp(32px, 3.333vw, 48px);
+}
+.destination-guide-sight-details {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin: 22px 0 0;
+}
+.destination-guide-sight-details > div {
+  padding: clamp(16px, 2vw, 24px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--cream);
+  overflow-wrap: anywhere;
+}
+.destination-guide-sight-details dt {
+  color: var(--ink);
+  font: 600 21px/1.25 Fraunces, Georgia, serif;
+}
+.destination-guide-sight-details dd {
+  margin: 8px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
 }
 .destination-guide :is(.destination-guide-location, .destination-guide-wildlife, #best-time) h2 {
   letter-spacing: -0.02em;
@@ -874,6 +915,9 @@
   }
 }
 @media (max-width: 680px) {
+  .destination-guide-sight-details {
+    grid-auto-flow: row;
+  }
   .destination-guide-pair,
   .destination-guide-location .destination-guide-pair,
   .destination-guide-experience .destination-guide-pair,

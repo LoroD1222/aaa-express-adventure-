@@ -198,7 +198,7 @@ export function tripItinerary(trip: Trip) {
       stopIndex: points.length ? firstStop + Math.max(destinationStop, 0) : -1,
     };
   });
-  return { days, stops, duration: trip.days, initialDays: isRiverTrip ? [0, 3] : [0] };
+  return { days, stops, duration: trip.days };
 }
 
 export type ItineraryPlan = ReturnType<typeof tripItinerary>;

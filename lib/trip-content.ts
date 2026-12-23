@@ -150,7 +150,7 @@ export const getTripContent = cache(async (detailsFor?: string | true) => {
   };
 });
 
-export function sanityItinerary(content: SanityTrip, riverLayout: boolean): ItineraryPlan {
+export function sanityItinerary(content: SanityTrip): ItineraryPlan {
   const stops: ItineraryStop[] = [];
   const updatedPhotos = new Map(itineraryPhotography[content.slug]?.days?.flatMap((photo) =>
     photo?.replacesBundledImage ? [[photo.replacesBundledImage, photo] as const] : [],
@@ -182,5 +182,5 @@ export function sanityItinerary(content: SanityTrip, riverLayout: boolean): Itin
       stopIndex: day.stops.length ? firstStop + Math.max(destinationStop, 0) : -1,
     };
   });
-  return { days, stops, duration: content.durationDays, initialDays: riverLayout && days.length > 3 ? [0, 3] : [0] };
+  return { days, stops, duration: content.durationDays };
 }

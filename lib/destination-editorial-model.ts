@@ -19,6 +19,10 @@ export const destinationEditorial = searchFields.extend({
     href: z.string().regex(internalPath),
     label: z.string().trim().min(1),
   })).nullish(),
+  sightDetails: z.array(z.object({
+    title: z.string().trim().min(1).max(65),
+    description: z.string().trim().min(1).max(250),
+  })).max(3).nullish(),
   packageSlugs: z.array(z.string().regex(blogSlug)).nullish(),
   modifiedAt: z.iso.datetime().nullish(),
 });

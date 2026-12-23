@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EditorialBody } from "@/components/editorial-body";
-import { TravelGuideLinks } from "@/components/travel-guide-links";
+import { TravelGuideLinks, TravelGuidePill } from "@/components/travel-guide-links";
 import { Action, Arrow, Photo } from "@/components/ui";
 import { getBlogPost, getBlogPosts, publicationDate } from "@/lib/blog";
+import { itineraryCollectionsPath } from "@/lib/itinerary-collections";
 import { BreadcrumbSchema, JsonLd, seo } from "@/lib/seo";
 import { company, origin } from "@/lib/site";
 import { travelGuides, type TravelGuideLink } from "@/lib/travel-guide-links";
@@ -50,16 +51,20 @@ export default async function BlogArticle({params}: Props) {
       <div className="journal-columns">
         <div className="journal-body">
           <EditorialBody body={post.body} />
+          {slug === "how-many-days-tanzania-safari" && (
+            <p>When you know how much time you have,{" "}
+              <Link href={itineraryCollectionsPath} prefetch={false}>compare Tanzania itineraries by length</Link>.
+            </p>
+          )}
           <TravelGuideLinks links={articleGuides[slug] ?? []} label="Related travel guides" />
         </div>
         <aside className="journal-related">
           <h2>More from the blog</h2>
-          {all.filter(other => other._id !== post._id).slice(0, 3).map(other => (
-            <Link key={other._id} href={"/blog/" + other.slug.current} className="journal-related-link">
-              <span>{other.title}</span>
-              <Arrow diagonal />
-            </Link>
-          ))}
+          <ul className="journal-related-posts">
+            {all.filter(other => other._id !== post._id).slice(0, 3).map(other => (
+              <li key={other._id}><TravelGuidePill href={"/blog/" + other.slug.current} label={other.title} /></li>
+            ))}
+          </ul>
           <Action href="/inquiry">Plan my trip</Action>
         </aside>
       </div>

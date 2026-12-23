@@ -5,6 +5,7 @@ import { DestinationArticleSchema } from "@/components/destination-article-schem
 import { EditorialBody } from "@/components/editorial-body";
 import { Navigation } from "@/components/navigation";
 import { SiteMain } from "@/components/shell";
+import { TravelGuidePill } from "@/components/travel-guide-links";
 import { Action, Arrow, Photo, TripCard } from "@/components/ui";
 import { getDestinationEditorial, guideStaticParams } from "@/lib/destination-editorial";
 import { destinationGuidePath } from "@/lib/destination-editorial-model";
@@ -36,7 +37,6 @@ export async function generateMetadata(props: Props) {
   const metadata = seo(page.title, page.description, path, photo.src, photo.alt, page);
   return {
     ...metadata,
-    title: { absolute: page.seoTitle || page.title },
     openGraph: { ...metadata.openGraph, type: "article" as const, modifiedTime: page.modifiedAt ?? undefined },
   };
 }
@@ -87,6 +87,7 @@ export default async function DestinationArticle(props: Props) {
           <aside className="destination-article-sidebar" aria-label="Plan your trip">
             <h2>Plan your trip</h2>
             {packages.length > 0 && <Link className="destination-package-jump" href="#trips-here">{packageTitle}</Link>}
+            <TravelGuidePill href={hubPath + "#what-to-see"} label="What to see" />
             <Action href={inquiry}>Ask our Arusha team</Action>
             <Action href={whatsapp()} variant="secondary">WhatsApp us</Action>
             <Link className="destination-package-jump" href={hubPath}><Arrow back /> {destination.short} guide</Link>

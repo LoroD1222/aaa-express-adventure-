@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ItineraryPlan, ItineraryStop } from "@/lib/itinerary";
+import type { ItineraryReadingNote } from "@/lib/trip-page-defaults";
 import type { TravelGuideLink } from "@/lib/travel-guide-links";
 import { ItineraryAccommodation } from "./itinerary-accommodation";
 import { TripPlanIcon } from "./itinerary-icons";
@@ -73,6 +74,7 @@ export function Itinerary({
   plan,
   guideLinks,
   relatedPages,
+  readingNote,
 }: {
   title: string;
   quoteHref: string;
@@ -80,14 +82,15 @@ export function Itinerary({
   plan: ItineraryPlan;
   guideLinks: readonly TravelGuideLink[][];
   relatedPages: readonly TravelGuideLink[];
+  readingNote?: ItineraryReadingNote;
 }) {
-  const { days, stops, duration, initialDays } = plan;
+  const { days, stops, duration } = plan;
   const id = useId();
   const mapDialog = useRef<HTMLDialogElement>(null);
   const closeDialogButton = useRef<HTMLButtonElement>(null);
   const [selection, setSelection] = useState({ index: Math.max(days[0]?.stopIndex ?? 0, 0), openPopup: false });
   const [fullRouteSelection, setFullRouteSelection] = useState<typeof selection>();
-  const [opened, setOpened] = useState(() => new Set(initialDays));
+  const [opened, setOpened] = useState(() => new Set(days.keys()));
   const selectedStop = stops[selection.index];
   const fullRouteStop = fullRouteSelection && stops[fullRouteSelection.index];
   const allOpen = opened.size === days.length;
@@ -174,7 +177,7 @@ export function Itinerary({
                   className="pill-button"
                   onClick={() => setOpened(allOpen ? new Set() : new Set(days.keys()))}
                 >
-                  {allOpen ? "Collapse all stops" : "Show all days"}
+                  {allOpen ? "Collapse all days" : "Show all days"}
                 </button>
               </div>
               <div className="itinerary-list">
@@ -208,6 +211,15 @@ export function Itinerary({
                         {day.description.split("\n\n").map((paragraph, i) => (
                           <p key={i}>{paragraph}</p>
                         ))}
+                        {readingNote?.day === day.label && (
+                          <p>
+                            {readingNote.lead}{" "}
+                            <Link className="inline-guide-link" href={readingNote.link.href} prefetch={false}>
+                              {readingNote.link.label}
+                            </Link>
+                            {readingNote.end ? " " + readingNote.end : ""}.
+                          </p>
+                        )}
                       </div>
                       <TravelGuideLinks links={guideLinks[index] ?? []} label={`Related pages for ${day.label.toLowerCase()}`} />
                       {(day.stay || day.meals || day.stayOptions?.length || day.stayPhotos.length) ? (

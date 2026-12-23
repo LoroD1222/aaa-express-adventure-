@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Catalog } from "@/components/catalog";
 import { Hero, SiteMain } from "@/components/shell";
+import { TravelGuidePill } from "@/components/travel-guide-links";
 import { Arrow, Eyebrow, Icon, Promo } from "@/components/ui";
+import { itineraryCollectionPath } from "@/lib/itinerary-collections";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import { safariVehiclePhoto } from "@/lib/site";
 import { getTripContent } from "@/lib/trip-content";
@@ -64,6 +66,12 @@ export default async function DayTripsPage() {
           <div className="section-heading">
             <Eyebrow>From Arusha</Eyebrow>
             <h2>Make the most of a free day</h2>
+            <p>
+              If you have time for an overnight safari as well,{" "}
+              <Link className="inline-guide-link" href={itineraryCollectionPath("short-trips")} prefetch={false}>
+                compare one- and two-day itineraries
+              </Link>.
+            </p>
           </div>
           <div className="cards-three">
             {ideas.map(({ title, text, href, action, icon, guide }) => (
@@ -74,7 +82,7 @@ export default async function DayTripsPage() {
                 <Link className="day-trip-idea-link" href={href} prefetch={false}>
                   {action} <Arrow />
                 </Link>
-                {guide && <Link className="day-trip-idea-link" href={guide.href} prefetch={false}>{guide.label} <Arrow /></Link>}
+                {guide && <TravelGuidePill {...guide} />}
               </article>
             ))}
           </div>

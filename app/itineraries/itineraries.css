@@ -1,0 +1,88 @@
+.itinerary-collection-index,
+.itinerary-collection-results {
+  padding-block: clamp(40px, 6vw, 86px);
+}
+
+.itinerary-collection-index h2,
+.itinerary-collection-intro {
+  margin-bottom: clamp(24px, 3vw, 42px);
+}
+
+.itinerary-collection-intro {
+  max-width: 72ch;
+}
+
+.itinerary-collection-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 36px);
+}
+
+.itinerary-collection-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--cream);
+}
+
+.itinerary-collection-photo {
+  position: relative;
+  aspect-ratio: 2.05;
+  background: var(--sand);
+}
+
+.itinerary-collection-photo > img {
+  object-fit: cover;
+}
+
+.itinerary-collection-copy {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 10px;
+  padding: clamp(18px, 2.5vw, 32px);
+}
+
+.itinerary-collection-copy h3 {
+  font-size: clamp(24px, 2.6vw, 36px);
+}
+
+.itinerary-collection-copy p {
+  color: var(--muted);
+}
+
+.itinerary-collection-duration,
+.itinerary-collection-action {
+  color: var(--forest);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.itinerary-collection-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.itinerary-collection-card:is(:hover, :focus-visible) .itinerary-collection-action {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.itinerary-collection-grid .trip-summary {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.itinerary-collection-results > .travel-guide-links {
+  margin-top: clamp(30px, 4vw, 56px);
+}
+
+@media (max-width: 660px) {
+  .itinerary-collection-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

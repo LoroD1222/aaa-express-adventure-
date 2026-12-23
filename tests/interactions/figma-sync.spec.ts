@@ -6,6 +6,9 @@ test("Serengeti guide connects the route, seasonal guidance, and inquiry", async
   await page.goto("/destinations/serengeti");
 
   await expect(page.getByRole("heading", { level: 1 })).toContainText("National Park Safari");
+  await page.getByRole("link", { name: "What to see", exact: true }).click();
+  await expect(page).toHaveURL(/#what-to-see$/);
+  await expect(page.getByRole("region", { name: "What to see in Serengeti" }).locator("dt").first()).toBeVisible();
   const comparison = page.getByRole("table", { name: "Serengeti vs other Tanzania safari parks" });
   await expect(comparison.getByRole("row")).toHaveCount(7);
   await expect(comparison.getByRole("link", { name: "Tarangire" })).toHaveAttribute("href", "/destinations/tarangire");
@@ -48,6 +51,9 @@ test("every destination uses the shared guide with its own map, comparison and i
     await expect(guide).toHaveAttribute("data-destination", destination.slug);
     await expect(guide.getByRole("heading", { name: "About " + destination.name })).toBeVisible();
     await expect(guide.getByRole("img", { name: "Illustrated map of Tanzania showing " + destination.name })).toBeVisible();
+    const sights = guide.getByRole("region", { name: /^What to see/ });
+    await expect(sights.locator("dt").first()).toBeVisible();
+    await expect(sights.locator("dd").first()).not.toBeEmpty();
 
     const current = guide.locator("tr[data-current]");
     await expect(current.getByRole("rowheader")).toHaveText(destination.short);

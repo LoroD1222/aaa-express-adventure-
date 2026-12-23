@@ -1,7 +1,8 @@
 import { Catalog } from "@/components/catalog";
 import { SeasonPlanner } from "@/components/season";
 import { Hero, SiteMain } from "@/components/shell";
-import { Promo } from "@/components/ui";
+import { Action, Promo } from "@/components/ui";
+import { itineraryCollectionsPath } from "@/lib/itinerary-collections";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import { todayInArusha } from "@/lib/booking-date";
 import { safariVehiclePhoto } from "@/lib/site";
@@ -37,7 +38,11 @@ export default async function SafarisPage({
         description="Wildlife safaris, Kilimanjaro treks, cultural journeys and day trips, all planned by our local team in Arusha."
         crumb="Safaris & tours"
         size="listing-hero"
-      />
+      >
+        <div className="actions">
+          <Action href={itineraryCollectionsPath} variant="secondary">Compare itineraries by length</Action>
+        </div>
+      </Hero>
       <Catalog key={circuit} initialType={circuit} allowed={listing} />
       <SeasonPlanner initialMonth={todayInArusha().slice(0, 7)} />
       <Promo

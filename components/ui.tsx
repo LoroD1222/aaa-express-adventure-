@@ -152,9 +152,10 @@ export function LineIcon({ name, size = 20 }: { name: keyof typeof lineIcons; si
   );
 }
 
-export function TripCard({ trip, photo, featured = false, catalog = false }: {
+export function TripCard({ trip, photo, summary, featured = false, catalog = false }: {
   trip: Trip;
   photo?: string;
+  summary?: string;
   featured?: boolean;
   catalog?: boolean;
 }) {
@@ -197,6 +198,7 @@ export function TripCard({ trip, photo, featured = false, catalog = false }: {
               ? <Icon node={iconSet} name="imgGroup6" size={16} /> : <LineIcon name="compass" size={16} />} {trip.activity}
           </span>
         </p>
+        {summary && <p className="trip-summary">{summary}</p>}
       </div>
       <div className="trip-bottom">
         <span>

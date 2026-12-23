@@ -150,20 +150,6 @@
   padding: 0;
 }
 
-.destination-route-links a {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font-weight: 600;
-  color: var(--forest);
-}
-
-.destination-route-links a .arrow {
-  flex: none;
-}
-
 .destination-article-next {
   padding-bottom: clamp(48px, 6vw, 90px);
 }

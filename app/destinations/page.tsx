@@ -1,8 +1,10 @@
 import { DestinationGrid } from "@/components/catalog";
 import { Hero, SiteMain } from "@/components/shell";
+import { TravelGuideLinks } from "@/components/travel-guide-links";
 import { Promo } from "@/components/ui";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
 import { asset } from "@/lib/site";
+import { travelGuides } from "@/lib/travel-guide-links";
 import "./destinations.css";
 
 export const metadata = seo(
@@ -23,6 +25,12 @@ export default function DestinationsPage() {
         crumb="Destinations"
       />
       <DestinationGrid />
+      <div className="wrap">
+        <TravelGuideLinks
+          label="Destination travel guides"
+          links={[travelGuides.craterWildlife, travelGuides.nyerereBoat, travelGuides.zanzibarExcursions, travelGuides.climbingRoutes]}
+        />
+      </div>
       <Promo
         node="96:1239"
         title="Your Tanzania story"

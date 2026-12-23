@@ -7,6 +7,7 @@ import { Gallery } from "@/components/gallery";
 import { Itinerary } from "@/components/itinerary";
 import { ReviewList, TripCarousel } from "@/components/catalog";
 import { SafariFaq, SafariReviews, SafariSectionLinks } from "@/components/safari-detail";
+import { TravelGuideLinks } from "@/components/travel-guide-links";
 import { Hero, SiteMain } from "@/components/shell";
 import {
   Action,
@@ -17,10 +18,11 @@ import {
   Promo,
 } from "@/components/ui";
 import { itineraryPhotography, tripItinerary } from "@/lib/itinerary";
+import { itineraryCollectionPath, itineraryCollections } from "@/lib/itinerary-collections";
 import { itineraryGuideLinks } from "@/lib/itinerary-guide-links";
 import { uniqueItineraryLinks } from "@/lib/itinerary-links";
 import { getTripContent, sanityItinerary } from "@/lib/trip-content";
-import { riverExclusions, riverGalleryLabels, riverHighlights, riverInclusions, riverOverview, riverPrice, standardInclusions, standardOverview } from "@/lib/trip-page-defaults";
+import { riverExclusions, riverGalleryLabels, riverHighlights, riverInclusions, riverOverview, riverPrice, standardInclusions, standardOverview, tripReadingNotes } from "@/lib/trip-page-defaults";
 import { BreadcrumbSchema, JsonLd, seo } from "@/lib/seo";
 import {
   asset,
@@ -123,7 +125,10 @@ export default async function TripPage({ params }: Props) {
     .flatMap((relatedSlug) => relatedSlug === slug ? [] : bySlug.get(relatedSlug) ?? [])
     .slice(0, 5);
   const destinationLinks = destinations.filter(destination => t.parks.includes(destination.slug));
-  const plan = content ? sanityItinerary(content, detail) : tripItinerary(t);
+  const collection = itineraryCollections.find(group => group.trips.some(trip => trip.slug === slug));
+  const plan = content ? sanityItinerary(content) : tripItinerary(t);
+  const readingNote = Object.hasOwn(tripReadingNotes, slug) ? tripReadingNotes[slug] : undefined;
+  const noteTarget = readingNote?.link.href.match(/^\/safaris\/(.+)$/)?.[1];
   return (
     <SiteMain className={safariLayout ? "safari-detail" : undefined}>
       <BreadcrumbSchema
@@ -208,16 +213,20 @@ export default async function TripPage({ params }: Props) {
             <p>{t.description}</p>
             {(content ? content.overview : [detail ? riverOverview : standardOverview])
               .map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-            {destinationLinks.length > 0 && (
-              <nav className="related-feature trip-destination-links" aria-label="Destination guides">
-                <p>Destination guides</p>
-                <ul>
-                  {destinationLinks.map(destination => (
-                    <li key={destination.slug}><Link href={"/destinations/" + destination.slug}>{destination.short}</Link></li>
-                  ))}
-                </ul>
-              </nav>
+            {collection && (
+              <p>Compare this trip with other{" "}
+                <Link className="inline-guide-link" href={itineraryCollectionPath(collection.slug)} prefetch={false}>
+                  {collection.title.toLowerCase()}
+                </Link>.
+              </p>
             )}
+            <TravelGuideLinks
+              label="Destination guides"
+              links={destinationLinks.map(destination => ({
+                href: "/destinations/" + destination.slug,
+                label: destination.short,
+              }))}
+            />
             <Action href={href} variant="secondary">
               Ask about this itinerary
             </Action>
@@ -246,6 +255,7 @@ export default async function TripPage({ params }: Props) {
         quoteHref={href}
         whatsappHref={whatsapp("Hello AAA Express Adventure, please tell me more about " + t.title + ".")}
         plan={plan}
+        readingNote={noteTarget && !bySlug.has(noteTarget) ? undefined : readingNote}
         guideLinks={itineraryGuideLinks(plan, content?.days.map(day => day.relatedPages), tripPath(t))}
         relatedPages={uniqueItineraryLinks(content?.relatedPages ?? [], tripPath(t))}
       />

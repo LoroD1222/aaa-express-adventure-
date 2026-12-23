@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Arrow, Photo } from "@/components/ui";
 import { EditorialBody } from "@/components/editorial-body";
+import { TravelGuidePill } from "@/components/travel-guide-links";
 import { destinationGuidePath, type DestinationEditorial } from "@/lib/destination-editorial-model";
 
 export function DestinationGuideCards({ guides, heading }: { guides: DestinationEditorial[]; heading: string }) {
@@ -34,9 +35,7 @@ export function ContinueYourRoute({ nearby }: Pick<DestinationEditorial, "nearby
     <nav className="destination-route-links" aria-label="Continue your route">
       <h2>Continue your route</h2>
       <ul>
-        {nearby.map(({ href, label }) => (
-          <li key={href}><Link href={href}>{label}<Arrow /></Link></li>
-        ))}
+        {nearby.map(link => <li key={link.href}><TravelGuidePill {...link} /></li>)}
       </ul>
     </nav>
   );

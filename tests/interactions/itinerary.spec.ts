@@ -6,7 +6,7 @@ for (const size of [{ width: 1380, height: 1065 }, { width: 1366, height: 768 },
     await page.goto("/safaris/tarangire-serengeti-ngorongoro#itinerary");
     const route = page.getByRole("complementary", { name: "Trip route" });
     const layout = page.locator(".itinerary-layout");
-    await page.getByRole("button", { name: "Show all days" }).click();
+    await expect(page.getByRole("button", { name: "Collapse all days" })).toBeVisible();
     const layoutTop = await layout.evaluate(el => el.getBoundingClientRect().top + window.scrollY);
     for (const distance of [300, 850]) {
       await page.evaluate(y => window.scrollTo({ top: y, behavior: "instant" }), layoutTop + distance);
@@ -60,11 +60,13 @@ test("the safari map, route list and day panels share a selected stop", async ({
   await expect(map.locator(".itinerary-pin")).toHaveCount(4);
   const stops = routeCard.getByRole("list", { name: "Route stops" });
   await expect(stops.getByRole("listitem")).toHaveCount(6);
+  const day2 = itinerary.locator('[data-itinerary-day="2"]');
+  await day2.locator("summary").click();
+  await expect(day2).toHaveJSProperty("open", false);
   await stops.getByRole("button", { name: "Day 2 Serengeti National Park" }).click();
   await expect(map.locator(".leaflet-popup-content strong")).toHaveText("Serengeti National Park");
   await map.getByRole("button", { name: /Explore this stop/ }).click();
 
-  const day2 = itinerary.locator('[data-itinerary-day="2"]');
   await expect(day2).toHaveJSProperty("open", true);
   await expect(day2.locator("summary")).toBeFocused();
   await expect(day2.getByRole("img", { name: "Serengeti Serena Safari Lodge" })).toBeVisible();
@@ -78,7 +80,10 @@ test("the safari map, route list and day panels share a selected stop", async ({
   await expect(day2.getByText(/which tented camps are available/)).toBeVisible();
   await expect(day2.getByRole("img", { name: "Serengeti Heritage Camp" })).toBeVisible();
 
-  await itinerary.locator('[data-itinerary-day="3"] summary').click();
+  const day3 = itinerary.locator('[data-itinerary-day="3"]');
+  await day3.locator("summary").click();
+  await expect(day3).toHaveJSProperty("open", false);
+  await day3.locator("summary").click();
   await expect(stops.getByRole("button", { name: "Day 3 Ngorongoro Crater" })).toHaveAttribute("aria-pressed", "true");
   await expect(map.locator(".itinerary-pin.is-active")).toHaveAttribute("aria-label", /Ngorongoro Crater/);
   await map.getByRole("button", { name: /Map stop 1.*Arusha/ }).click();

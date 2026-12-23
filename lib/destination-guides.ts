@@ -2,6 +2,7 @@ import { placePhotos, tripCoverPhotos, type ItineraryPhoto } from "./itinerary-p
 import { asset, type DestinationSlug } from "./site";
 
 type Photo = ItineraryPhoto;
+export type DestinationSight = { title: string; description: string };
 export type GuideStop = readonly [label: string, slug?: DestinationSlug];
 export type GuideActivity = readonly [icon: string, title: string, description: string, photo: Photo];
 export type GuideTransport = readonly [icon: string, title: string, label: string, description: string];
@@ -66,6 +67,54 @@ export const serengetiPhotos = {
   migration: itineraryPhoto("envato/serengeti-zebras-and-wildebeest-crossing", "Wildebeest and zebras crossing a river in the Serengeti"),
   balloon: itineraryPhoto("envato/serengeti-balloon-at-dawn", "Hot-air balloons above the Serengeti at dawn"),
   longRains: itineraryPhoto("8290a4b870f7", "A zebra and wildebeest grazing in green grass in the Serengeti"),
+};
+
+export const destinationSights: Record<DestinationSlug, readonly DestinationSight[]> = {
+  serengeti: [
+    { title: "Wildebeest and zebra", description: "Look for grazing herds on the open plains. Where you’re most likely to find the migration changes throughout the year." },
+    { title: "Lions and cheetahs", description: "Ask your guide to scan rock outcrops for resting lions and open grassland for cheetahs." },
+    { title: "Hippos and crocodiles", description: "Watch the rivers and pools for hippos, and look along the banks of the Mara or Grumeti for Nile crocodiles." },
+  ],
+  ngorongoro: [
+    { title: "Zebra and wildebeest", description: "Look for herds grazing on the crater floor, with the caldera walls rising in the distance." },
+    { title: "Flamingos and hippos", description: "Flamingos may gather on Lake Magadi as conditions change. Look for hippos in the crater’s freshwater pool." },
+    { title: "Lions and hyenas", description: "Scan the open grasslands and the edges of Lake Magadi for lions and spotted hyenas." },
+  ],
+  tarangire: [
+    { title: "Elephant herds", description: "The Tarangire River draws elephants during the dry months. Watch for family groups coming down to drink." },
+    { title: "Baobabs and giraffes", description: "Look for giraffes browsing in the woodland and the broad trunks of baobabs along the river valleys." },
+    { title: "Birds and seasonal swamps", description: "Look for raptors over open ground and ask your guide about the seasonal wetlands around Silale Swamp." },
+  ],
+  "lake-manyara": [
+    { title: "Monkeys in the forest", description: "Watch the groundwater forest near the park entrance for blue monkeys and baboons." },
+    { title: "Pelicans and flamingos", description: "Scan the lakeshore with binoculars. The species and numbers you may see change with water levels and the season." },
+    { title: "Tree-climbing lions", description: "Lake Manyara is known for this behaviour. Ask your guide to check branches as well as the ground on your game drive." },
+  ],
+  "arusha-national-park": [
+    { title: "Giraffes and zebras", description: "Search the open grassland at the foot of Mount Meru for giraffes, zebras and buffalo." },
+    { title: "Colobus monkeys", description: "Look up into the forest canopy near Ngurdoto for black-and-white colobus monkeys." },
+    { title: "Birdlife at the Momella Lakes", description: "Look for waterbirds along the lakeshore. Flamingos sometimes gather when conditions suit them." },
+  ],
+  mikumi: [
+    { title: "Giraffes and zebras", description: "Scan the Mkata Floodplain for giraffes and zebras, with open views across the grassland." },
+    { title: "Buffalo, elephants and lions", description: "Watch for buffalo herds and elephants on the floodplain. Your guide can also look for signs of lions." },
+    { title: "Hippos and crocodiles", description: "Ask your guide about stops near suitable pools and waterways on your drive." },
+  ],
+  nyerere: [
+    { title: "Hippos and Nile crocodiles", description: "On a Rufiji River boat safari, look for hippo pods in the water and crocodiles along the banks." },
+    { title: "River birds", description: "Watch the sandbanks, channels and wooded river edges for birds during a boat outing." },
+    { title: "Buffalo and African wild dogs", description: "Look for buffalo on game drives through the floodplains and woodland. African wild dogs are an occasional sighting." },
+  ],
+  zanzibar: [
+    { title: "Stone Town", description: "Walk the narrow lanes to see carved doors, historic buildings and the Swahili waterfront." },
+    { title: "Zanzibar red colobus", description: "Visit Jozani Forest to look for Zanzibar red colobus monkeys in the canopy." },
+    { title: "Coast and coral reefs", description: "Sail in a dhow or take a snorkelling trip to look for reef fish when the tide and sea conditions suit." },
+  ],
+  kilimanjaro: [
+    { title: "Montane forest", description: "The lower trails lead through a belt of mountain forest before the vegetation opens up." },
+    { title: "Heath and moorland", description: "Above the forest, the trail gives way to low vegetation and broader views. Some routes cross the Shira Plateau." },
+    { title: "Alpine desert and summit", description: "Higher up, the mountain becomes rocky and sparsely vegetated. Routes to Uhuru Peak climb through the summit zone." },
+  ],
 };
 
 export const destinationProfiles: Record<Exclude<DestinationSlug, "serengeti">, DestinationProfile> = {

@@ -2,9 +2,11 @@ import { blogPageDefaults } from "@/lib/editorial-model";
 import { getEditorialPage } from "@/lib/editorial-pages";
 import Image from "next/image";
 import Link from "next/link";
+import { TravelGuideLinks } from "@/components/travel-guide-links";
 import { Arrow } from "@/components/ui";
 import { getBlogPosts, publicationDate } from "@/lib/blog";
 import { BreadcrumbSchema, seo } from "@/lib/seo";
+import { travelGuides } from "@/lib/travel-guide-links";
 
 export async function generateMetadata() {
   return seo("Tanzania Safari Travel Blog", "Read AAA Express Adventure’s travel guides to Tanzania safari itineraries, flying from Zanzibar and exploring Mikumi National Park.", "/blog", "/blog/game-drive.webp", "A safari vehicle on a grassland track", await getEditorialPage("aaaBlogPage"));
@@ -30,6 +32,10 @@ export default async function BlogPage() {
         </article>)}
         {posts.length === 0 && <p>New travel guides will appear here as they’re published.</p>}
       </div>
+      <TravelGuideLinks
+        label="Related travel guides"
+        links={[travelGuides.migration, travelGuides.craterDay, travelGuides.mikumiZanzibar]}
+      />
     </section>
   </>;
 }

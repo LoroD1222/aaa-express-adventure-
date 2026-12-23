@@ -260,10 +260,11 @@ test("trip tabs, gallery, itinerary and FAQs work", async ({ page }) => {
     .getByRole("link", { name: "Itinerary", exact: true })
     .click();
   await expect(page).toHaveURL(/#itinerary$/);
-  await page.getByRole("button", { name: "Show all days" }).click();
   await expect(page.locator(".itinerary-list details[open]")).toHaveCount(6);
-  await page.getByRole("button", { name: "Collapse all stops" }).click();
+  await page.getByRole("button", { name: "Collapse all days" }).click();
   await expect(page.locator(".itinerary-list details[open]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Show all days" }).press("Enter");
+  await expect(page.locator(".itinerary-list details[open]")).toHaveCount(6);
   await page
     .locator(".faq-list summary")
     .filter({ hasText: "Is airfare included in the package price?" })

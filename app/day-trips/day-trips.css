@@ -35,7 +35,7 @@
   box-shadow: inset 0 0 0 1px var(--day-trip-idea-highlight, transparent);
 }
 
-.day-trip-ideas .fact-card:has(.day-trip-idea-link:focus-visible) {
+.day-trip-ideas .fact-card:has(:is(.day-trip-idea-link, .travel-guide-pill):focus-visible) {
   --day-trip-idea-highlight: #e8f0e3;
 }
 

@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Props) {
   const d = destinations.find((x) => x.slug === slug);
   if (!d) return {};
   const hub = (await getDestinationEditorial(slug)).find(page => !page.slug);
-  const metadata = seo(
+  return seo(
     hub?.title ?? d.name + (slug === "kilimanjaro" || slug === "zanzibar" ? " Travel Guide" : " Safari & Travel Guide"),
     hub?.description ?? d.description + " " + d.detail.split(". ")[0] + ".",
     "/destinations/" + slug,
@@ -48,7 +48,6 @@ export async function generateMetadata({ params }: Props) {
     hub?.cover?.alt ?? d.name,
     hub,
   );
-  return hub?.seoTitle ? { ...metadata, title: { absolute: hub.seoTitle } } : metadata;
 }
 export default async function DestinationPage({ params }: Props) {
   const { slug } = await params;
@@ -116,7 +115,7 @@ export default async function DestinationPage({ params }: Props) {
         </div>
       </Hero>
       <DestinationGuideCards guides={editorial.filter(page => page.slug)} heading={`${d.short} travel guides`} />
-      <DestinationGuide destination={d} profile={profile} inquiryHref={href} />
+      <DestinationGuide destination={d} profile={profile} inquiryHref={href} sightDetails={hub?.sightDetails} />
       <section
         className="section destination-trips"
         id="trips-here"

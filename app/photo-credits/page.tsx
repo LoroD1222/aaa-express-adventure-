@@ -1,10 +1,14 @@
-import type { Metadata } from "next";
 import { Hero, SiteMain } from "@/components/shell";
 import credits from "@/lib/itinerary-photo-credits.json";
+import { seo } from "@/lib/seo";
 import { destinations } from "@/lib/site";
 import { getTripContent } from "@/lib/trip-content";
 
-export const metadata: Metadata = { title: "Photo and video credits" };
+export const metadata = seo(
+  "Photo and video credits",
+  "Photographers, video creators and licence details for AAA Express Adventure’s Tanzania trip and destination images.",
+  "/photo-credits",
+);
 
 type Credit = {
   slug: string;

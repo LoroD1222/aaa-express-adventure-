@@ -11,7 +11,8 @@ const fallback = destinationEditorial.array().parse(archive);
 const imageFields = '_type, _key, alt, caption, "bundledPath": coalesce(image.asset->url, bundledPath)';
 const fields = `_id, destination, "slug": coalesce(slug, ""), title, description,
   ${searchProjection}, cover{${imageFields}}, body[]{..., _type == "tripImage" => {${imageFields}}},
-  nearby[]{href,label}, "packageSlugs": packages[]->slug.current, "modifiedAt": _updatedAt`;
+  nearby[]{href,label}, sightDetails[]{title,description},
+  "packageSlugs": packages[]->slug.current, "modifiedAt": _updatedAt`;
 
 const getPublishedGuides = cache(async (destination?: string) => {
   const project = process.env.SANITY_PROJECT_ID;

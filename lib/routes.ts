@@ -1,4 +1,5 @@
 import { destinations, trips, tripPath, riverTrip } from "./site.ts";
+import { itineraryCollectionPath, itineraryCollections, itineraryCollectionsPath } from "./itinerary-collections.ts";
 
 export const figmaRoutes = [
   { route: "/", reference: "home" },
@@ -14,6 +15,8 @@ export const allRoutes = [
   ...figmaRoutes.map((p) => p.route),
   "/kilimanjaro",
   "/day-trips",
+  itineraryCollectionsPath,
+  ...itineraryCollections.map(collection => itineraryCollectionPath(collection.slug)),
   "/join-group",
   "/blog",
   "/privacy",

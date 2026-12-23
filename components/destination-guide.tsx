@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Arrow, Eyebrow, LineIcon, Photo } from "@/components/ui";
 import { TravelGuideLinks } from "@/components/travel-guide-links";
-import { serengetiPhotos, type DestinationProfile, type GuideStop } from "@/lib/destination-guides";
+import { destinationSights, serengetiPhotos, type DestinationProfile, type DestinationSight, type GuideStop } from "@/lib/destination-guides";
 import { serengetiGuide as guide } from "@/lib/serengeti-guide";
 import { asset, destinationImage, destinations, riverTrip, tripPath, type Destination } from "@/lib/site";
 import { travelGuides } from "@/lib/travel-guide-links";
@@ -23,6 +23,51 @@ const serengetiRoute: readonly GuideStop[] = [
   ["Ngorongoro", "ngorongoro"],
 ];
 const highlightIcons = ["landscapes", "wildlife", "photography"];
+const destinationReading = {
+  serengeti: {
+    lead: "If you’re combining the Serengeti with a crater safari, check",
+    link: { ...travelGuides.craterDay, label: "how to time your Ngorongoro Crater drive" },
+    end: "before you decide where to spend the previous night.",
+  },
+  ngorongoro: {
+    lead: "Before choosing a rim stay or a base in Karatu, read our guide to",
+    link: { ...travelGuides.craterDay, label: "crater entry rules and game-drive timing" },
+  },
+  tarangire: {
+    lead: "If you have one free day from Arusha,",
+    link: { ...travelGuides.compareDayTrips, label: "compare Tarangire with Arusha National Park" },
+    end: "to choose between river game viewing and a forest-and-lakes outing.",
+  },
+  "lake-manyara": {
+    lead: "Leave time for a",
+    link: { ...travelGuides.mtoWaMbu, label: "cultural walk in Mto wa Mbu" },
+    end: "if you want to spend part of the day with a local guide outside the park.",
+  },
+  "arusha-national-park": {
+    lead: "If you’d like to get out of the vehicle, see what to expect from",
+    link: { ...travelGuides.arushaWalking, label: "walking and canoeing in Arusha National Park" },
+  },
+  mikumi: {
+    lead: "Planning a beach stay around your flight to Mikumi?",
+    link: { ...travelGuides.zanzibarBeaches, label: "Compare Zanzibar’s beach areas" },
+    end: "before choosing where to stay on the island.",
+  },
+  nyerere: {
+    lead: "If you’re deciding how to split your time between the river and the woodland, read our guide to",
+    link: { ...travelGuides.nyerereBoat, label: "boat safaris on the Rufiji River" },
+  },
+  zanzibar: {
+    lead: "For time away from the beach, compare",
+    link: { ...travelGuides.zanzibarExcursions, label: "Zanzibar’s Stone Town, forest and boat excursions" },
+    end: "before deciding where to base your stay.",
+  },
+  kilimanjaro: {
+    lead: "When comparing trek durations, read about",
+    link: { ...travelGuides.climbingSafety, label: "acclimatisation and safety on Kilimanjaro" },
+    end: "to see why the pace of the ascent matters.",
+  },
+} satisfies Record<Destination["slug"], { lead: string; link: { href: string; label: string }; end?: string }>;
+
 const trekkingPack = [
   "Waterproof jacket and warm layers",
   "Broken-in hiking boots and warm socks",
@@ -121,12 +166,15 @@ export function DestinationGuide({
   destination,
   profile,
   inquiryHref,
+  sightDetails,
 }: {
   destination: Destination;
   profile: DestinationProfile | undefined;
   inquiryHref: string;
+  sightDetails?: readonly DestinationSight[] | null;
 }) {
   const { name, short, slug } = destination;
+  const reading = destinationReading[slug];
   const trekking = slug === "kilimanjaro";
   const beach = slug === "zanzibar";
   const kind = trekking ? "mountain" : beach ? "islands" : slug === "ngorongoro" ? "crater" : "park";
@@ -154,6 +202,7 @@ export function DestinationGuide({
     animal,
     { src: asset("97:1385", "imgAnimal" + animal), alt: animal + " in Tanzania" },
   ] as const);
+  const sights = sightDetails?.length ? sightDetails : destinationSights[slug];
   const featureId = profile ? "experience" : "migration";
   const activities = profile?.activities ?? guide.activities.map(([photo, title, description, alt]) => [
     photo, title, description, photo === "balloon-safari" ? serengetiPhotos.balloon : { src: artwork(photo), alt },
@@ -180,7 +229,10 @@ export function DestinationGuide({
   return (
     <div className="destination-guide" data-destination={slug}>
       <section className="wrap destination-guide-fact-section" data-section="destination-facts">
-        <h2>Destination overview</h2>
+        <div className="destination-guide-fact-heading">
+          <h2>Destination overview</h2>
+          <a href="#what-to-see">What to see <Arrow /></a>
+        </div>
         <dl className="destination-guide-fact-grid">
           {facts.map(([icon, label, value]) => (
             <div key={label}>
@@ -256,12 +308,19 @@ export function DestinationGuide({
         </div>
       </section>
 
-      <section className="destination-guide-section destination-guide-wildlife" data-section={trekking || beach ? "sights" : "wildlife"}>
+      <section className="destination-guide-section destination-guide-wildlife" id="what-to-see" aria-labelledby="destination-sights-title" data-section={trekking || beach ? "sights" : "wildlife"}>
         <div className="wrap">
           <div className="destination-guide-copy">
-            <Eyebrow>{profile ? "What to see" : "Wildlife to spot"}</Eyebrow>
-            <h2>{profile ? `Sights around ${short}` : "Wildlife on a Serengeti safari"}</h2>
+            <h2 id="destination-sights-title">{`What to see ${trekking ? "on" : slug === "ngorongoro" ? "at" : "in"} ${short}`}</h2>
           </div>
+          <dl className="destination-guide-sight-details">
+            {sights.map(({ title, description }, index) => (
+              <div key={index}>
+                <dt>{title}</dt>
+                <dd>{description}</dd>
+              </div>
+            ))}
+          </dl>
           <div className="destination-guide-animals">
             {gallery.map(([label, photo]) => (
               <figure key={label}>
@@ -290,6 +349,11 @@ export function DestinationGuide({
             <Eyebrow>{profile?.feature.label ?? "The Great Migration"}</Eyebrow>
             <h2>{profile?.feature.title ?? <>Experience the Great<br className="destination-guide-desktop-break" /> Migration in the Serengeti</>}</h2>
             {(profile ? [profile.feature.description] : guide.migration).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            <p>
+              {reading.lead}{" "}
+              <Link className="inline-guide-link" href={reading.link.href} prefetch={false}>{reading.link.label}</Link>
+              {"end" in reading ? " " + reading.end : ""}.
+            </p>
             <details className="destination-guide-disclosure">
               <summary>{profile ? "Planning tips" : "Read our Migration Guide"} <span aria-hidden="true">+</span></summary>
               {profile ? (

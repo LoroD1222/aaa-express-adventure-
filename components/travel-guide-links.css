@@ -10,31 +10,48 @@
   font-weight: 650;
 }
 
-.travel-guide-links ul {
+.travel-guide-links > ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: 8px;
+  margin: 10px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.travel-guide-links li {
+.travel-guide-links > ul > li {
+  margin: 0;
   min-width: 0;
   max-width: 100%;
 }
 
-.travel-guide-links a {
+.travel-guide-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   min-height: 44px;
-  padding-inline: 2px;
-  color: var(--forest);
-  font-size: 14px;
-  text-decoration: underline;
-  text-underline-offset: .2em;
+  max-width: 100%;
+  padding: 7px 15px 7px 8px;
+  border: 1px solid #858d80;
+  border-radius: 999px;
+  background: #535c4d;
+  color: white;
+  font: 550 14px/1.4 Inter, sans-serif;
+  text-decoration: none;
 }
 
-.travel-guide-links .arrow {
-  flex: none;
+.travel-guide-pill:is(:hover, :focus-visible) {
+  background: var(--forest);
+}
+
+.travel-guide-pill > .arrow {
+  inline-size: 27px;
+  block-size: 27px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--forest);
+}
+
+.travel-guide-pill > span:last-child {
+  overflow-wrap: anywhere;
 }

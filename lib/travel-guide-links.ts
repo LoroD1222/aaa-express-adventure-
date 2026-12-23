@@ -6,7 +6,9 @@ function guide(destination: string, slug: string, label: string): TravelGuideLin
 
 export const travelGuides = {
   migration: guide("serengeti", "great-migration-month-by-month", "Great Migration month by month"),
+  serengetiWildlife: { label: "Wildlife to look for in the Serengeti", href: "/destinations/serengeti#what-to-see" },
   tarangire: guide("tarangire", "day-trip-from-arusha", "Tarangire day trip from Arusha"),
+  tarangireWildlife: { label: "What to see in Tarangire", href: "/destinations/tarangire#what-to-see" },
   craterDay: guide("ngorongoro", "crater-day-rules-and-timing", "Ngorongoro crater-day rules and timing"),
   craterWildlife: guide("ngorongoro", "wildlife-guide", "Wildlife on the crater floor"),
   highlands: guide("ngorongoro", "beyond-the-crater", "Empakaai, Olduvai and the Ngorongoro highlands"),
