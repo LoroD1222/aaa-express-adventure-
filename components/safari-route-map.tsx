@@ -6,7 +6,7 @@ import type { FeatureCollection } from "geojson";
 import type { ItineraryStop } from "@/lib/itinerary";
 
 type MapControls = {
-  select: (index: number, showPopup: boolean) => void;
+  select: (index: number, showPopup?: boolean) => void;
   reset: () => void;
   setPanning: (enabled: boolean) => void;
 };
@@ -14,9 +14,9 @@ type MapControls = {
 // Ported from Golden Dream's SafariRouteMap. Keep the route and map available even if base tiles fail.
 export function SafariRouteMap({ stops, selection, onSelect, onExplore, expanded = false, fullRoute }: {
   stops: ItineraryStop[];
-  selection: { index: number; openPopup: boolean };
+  selection: { index: number; openPopup?: boolean };
   onSelect: (index: number) => void;
-  onExplore: (index: number) => void;
+  onExplore?: (index: number) => void;
   expanded?: boolean;
   fullRoute?: { id: string; onOpen: MouseEventHandler<HTMLButtonElement> };
 }) {
@@ -137,11 +137,9 @@ export function SafariRouteMap({ stops, selection, onSelect, onExplore, expanded
       }
       reset();
       const popup = L.popup({
-        maxWidth: 235,
         minWidth: 135,
-        offset: [0, -14],
-        autoPanPadding: expanded ? [12, 12] : [5, 5],
-        autoPanPaddingTopLeft: expanded ? [62, 12] : undefined,
+        autoPanPadding: [12, 12],
+        autoPanPaddingTopLeft: [62, 56],
       });
       const visits = expanded ? coordinates.map((_, index) => [index]) : [...visitsByPoint.values()];
       const markerGroups = visits.map((indices) => {
@@ -172,9 +170,7 @@ export function SafariRouteMap({ stops, selection, onSelect, onExplore, expanded
         return { marker, number, indices };
       });
 
-      function showStop(index: number, showPopup: boolean) {
-        const stop = stops[index];
-        if (!stop) return;
+      function showStop(index: number, showPopup = false) {
         // Return stops can share a pin with the departure. Show the actual selected visit.
         for (const { marker, number, indices } of markerGroups) {
           const element = marker.getElement();
@@ -191,33 +187,26 @@ export function SafariRouteMap({ stops, selection, onSelect, onExplore, expanded
             if (expanded) element.setAttribute("aria-pressed", String(selected));
           }
         }
-        if (!showPopup) {
+        const stop = stops[index];
+        if (!stop || !expanded || !showPopup) {
           instance.closePopup();
           return;
         }
         const content = document.createElement("div");
         const title = document.createElement("strong");
-        const description = document.createElement("p");
         const action = document.createElement("button");
         title.textContent = stop.name;
-        description.textContent = stop.description;
         action.type = "button";
         action.textContent = "Explore this stop →";
         action.addEventListener("click", () => {
           instance.closePopup();
-          callbacks.current.onExplore(index);
+          callbacks.current.onExplore?.(index);
         });
-        if (expanded) {
-          const day = document.createElement("small");
-          day.className = "itinerary-popup-day";
-          day.textContent = stop.label;
-          content.append(day);
-          const iconCenter = instance.latLngToContainerPoint(coordinates[index]).add([offsets[index], 0]);
-          instance.panInside(instance.containerPointToLatLng(iconCenter), { padding: [26, 26], animate: false });
-          popup.options.maxWidth = Math.min(240, surface.clientWidth - 118);
-          popup.options.offset = L.point(offsets[index], -pinSize / 2);
-        }
-        content.append(title, description, action);
+        const iconCenter = instance.latLngToContainerPoint(coordinates[index]).add([offsets[index], 0]);
+        instance.panInside(instance.containerPointToLatLng(iconCenter), { padding: [26, 26], animate: false });
+        popup.options.maxWidth = Math.min(240, surface.clientWidth - 118);
+        popup.options.offset = L.point(offsets[index], -pinSize / 2);
+        content.append(title, action);
         popup.setLatLng(coordinates[index]).setContent(content).openOn(instance);
       }
 
@@ -266,7 +255,7 @@ export function SafariRouteMap({ stops, selection, onSelect, onExplore, expanded
           </button>
         </div>
       )}
-      {offline && !ready && <p className="itinerary-map-unavailable" role="status">Map unavailable. The route stops are listed below.</p>}
+      {offline && !ready && <p className="itinerary-map-unavailable" role="status">Map unavailable. Choose a route stop to explore the itinerary.</p>}
     </div>
   );
 }

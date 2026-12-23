@@ -12,16 +12,15 @@ import { SafariRouteMap } from "./safari-route-map";
 import { TravelGuideLinks } from "./travel-guide-links";
 import { Action, Eyebrow, Photo } from "./ui";
 
-function RouteStops({ stops, selected, onSelect, expanded = false }: {
+function RouteStops({ stops, selected, onSelect }: {
   stops: ItineraryStop[];
   selected: number;
   onSelect: (index: number) => void;
-  expanded?: boolean;
 }) {
   const list = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
-    if (!expanded || !list.current) return;
+    if (!list.current) return;
     const row = list.current.querySelector('[aria-pressed="true"]');
     if (!row) return;
     const viewport = list.current.getBoundingClientRect();
@@ -29,7 +28,7 @@ function RouteStops({ stops, selected, onSelect, expanded = false }: {
     list.current.scrollTop += bounds.top < viewport.top
       ? bounds.top - viewport.top
       : Math.max(0, bounds.bottom - viewport.bottom);
-  }, [expanded, selected]);
+  }, [selected]);
 
   return (
     <ol ref={list} role="list" aria-label="Route stops">
@@ -41,7 +40,7 @@ function RouteStops({ stops, selected, onSelect, expanded = false }: {
             aria-pressed={index === selected}
             onClick={() => onSelect(index)}
           >
-            <span className="itinerary-stop-number" aria-hidden={!expanded}>{index + 1}</span>
+            <span className="itinerary-stop-number">{index + 1}</span>
             <span>
               <small>{stop.label}</small>
               <strong>{stop.name}</strong>
@@ -86,14 +85,28 @@ export function Itinerary({
 }) {
   const { days, stops, duration } = plan;
   const id = useId();
+  const routeSidebar = useRef<HTMLElement>(null);
   const mapDialog = useRef<HTMLDialogElement>(null);
   const closeDialogButton = useRef<HTMLButtonElement>(null);
-  const [selection, setSelection] = useState({ index: Math.max(days[0]?.stopIndex ?? 0, 0), openPopup: false });
-  const [fullRouteSelection, setFullRouteSelection] = useState<typeof selection>();
+  const [selection, setSelection] = useState({ index: days[0]?.stopIndex ?? -1, dayIndex: 0 });
+  const [fullRouteSelection, setFullRouteSelection] = useState<{ index: number; openPopup: boolean }>();
   const [opened, setOpened] = useState(() => new Set(days.keys()));
   const selectedStop = stops[selection.index];
   const fullRouteStop = fullRouteSelection && stops[fullRouteSelection.index];
+  const fullRouteDay = fullRouteStop && days[fullRouteStop.dayIndex];
+  const stopNote = fullRouteStop?.description.trim();
   const allOpen = opened.size === days.length;
+  const hasRoute = stops.length > 0;
+
+  useEffect(() => {
+    const sidebar = routeSidebar.current;
+    if (!sidebar) return;
+    const observer = new ResizeObserver(() => {
+      sidebar.style.setProperty("--route-sidebar-height", `${sidebar.offsetHeight}px`);
+    });
+    observer.observe(sidebar);
+    return () => observer.disconnect();
+  }, []);
 
   function openFullRoute(event: MouseEvent<HTMLButtonElement>) {
     const dialog = mapDialog.current;
@@ -101,7 +114,15 @@ export function Itinerary({
     event.currentTarget.focus({ preventScroll: true });
     dialog.showModal();
     closeDialogButton.current?.focus();
-    setFullRouteSelection({ index: selection.index, openPopup: false });
+    setFullRouteSelection({ index: Math.max(selection.index, 0), openPopup: false });
+  }
+
+  function selectRouteStop(index: number) {
+    setSelection({ index, dayIndex: stops[index].dayIndex });
+  }
+
+  function selectDay(dayIndex: number) {
+    setSelection({ index: days[dayIndex].stopIndex, dayIndex });
   }
 
   function toggleDay(index: number) {
@@ -112,16 +133,13 @@ export function Itinerary({
       else next.add(index);
       return next;
     });
-    if (!isOpen && days[index].stopIndex >= 0) {
-      setSelection({ index: days[index].stopIndex, openPopup: false });
-    }
+    if (!isOpen) selectDay(index);
   }
 
-  function exploreStop(index: number) {
-    const stop = stops[index];
-    setOpened((current) => new Set(current).add(stop.dayIndex));
+  function exploreDay(dayIndex: number) {
+    setOpened((current) => new Set(current).add(dayIndex));
     requestAnimationFrame(() => {
-      const panel = document.getElementById(id + "-day-" + stop.dayIndex);
+      const panel = document.getElementById(id + "-day-" + dayIndex);
       panel?.querySelector("summary")?.focus({ preventScroll: true });
       panel?.scrollIntoView({ block: "start" });
     });
@@ -129,8 +147,8 @@ export function Itinerary({
 
   function exploreFullRouteStop(index: number) {
     mapDialog.current?.close();
-    setSelection({ index, openPopup: false });
-    exploreStop(index);
+    selectRouteStop(index);
+    exploreDay(stops[index].dayIndex);
   }
 
   return (
@@ -142,21 +160,44 @@ export function Itinerary({
         </div>
         <TravelGuideLinks links={relatedPages} label="Related pages for this itinerary" className="itinerary-related-pages" />
         <div className="itinerary-layout">
-          <aside className="itinerary-aside" aria-label="Trip route">
-            {selectedStop && (
+          <aside className="itinerary-aside" aria-label="Trip route" ref={routeSidebar}>
+            {days.length > 0 && (
               <div className="itinerary-route-card">
-                <h3>Your route</h3>
-                <SafariRouteMap
-                  stops={stops}
-                  selection={selection}
-                  onSelect={(index) => setSelection({ index, openPopup: true })}
-                  onExplore={exploreStop}
-                  fullRoute={{ id: id + "-route-map", onOpen: openFullRoute }}
-                />
+                <h3>{hasRoute ? "Your route" : "Itinerary days"}</h3>
+                {hasRoute && (
+                  <SafariRouteMap
+                    stops={stops}
+                    selection={selection}
+                    onSelect={selectRouteStop}
+                    fullRoute={{ id: id + "-route-map", onOpen: openFullRoute }}
+                  />
+                )}
                 <div className="itinerary-route-list">
-                  <p className="itinerary-map-note">Route lines show the order of stops.</p>
-                  <RouteStops stops={stops} selected={selection.index} onSelect={(index) => setSelection({ index, openPopup: true })} />
-                  <RouteStopActions stop={selectedStop} onExplore={() => exploreStop(selection.index)} />
+                  {hasRoute && <p className="itinerary-map-note">Route lines show the order of stops.</p>}
+                  <div className="itinerary-day-links" role="group" aria-label="Itinerary days">
+                    {days.map((day, index) => (
+                      <button
+                        key={index}
+                        type="button"
+                        title={day.title}
+                        aria-controls={id + "-day-" + index}
+                        aria-current={selection.dayIndex === index ? "true" : undefined}
+                        onClick={() => {
+                          if (selection.dayIndex !== index) selectDay(index);
+                          exploreDay(index);
+                        }}
+                      >
+                        {day.label}
+                      </button>
+                    ))}
+                  </div>
+                  {hasRoute && (
+                    <p className="itinerary-route-selection" aria-live="polite">
+                      {selectedStop?.href
+                        ? <Link href={selectedStop.href}>{selectedStop.name}</Link>
+                        : selectedStop?.name ?? days[selection.dayIndex].title}
+                    </p>
+                  )}
                 </div>
               </div>
             )}
@@ -164,8 +205,10 @@ export function Itinerary({
               <TripPlanIcon className="itinerary-plan-icon" />
               <h3>Plan your trip</h3>
               <p>Tell our Arusha team when you want to travel and who’s coming.</p>
-              <Action href={quoteHref} variant="secondary">Request a quote</Action>
-              <Action href={whatsappHref} variant="glass">WhatsApp us</Action>
+              <div className="itinerary-quote-actions">
+                <Action href={quoteHref} variant="secondary">Request a quote</Action>
+                <Action href={whatsappHref} variant="glass">WhatsApp us</Action>
+              </div>
             </div>
           </aside>
           {days.length > 0 && (
@@ -238,7 +281,7 @@ export function Itinerary({
           )}
         </div>
       </div>
-      {selectedStop && (
+      {hasRoute && (
         <dialog
           id={id + "-route-map"}
           ref={mapDialog}
@@ -263,7 +306,7 @@ export function Itinerary({
               <span aria-hidden="true">×</span>
             </button>
           </header>
-          {fullRouteSelection && fullRouteStop && (
+          {fullRouteSelection && fullRouteStop && fullRouteDay && (
             <div className="itinerary-map-layout">
               <SafariRouteMap
                 stops={stops}
@@ -278,12 +321,12 @@ export function Itinerary({
                   stops={stops}
                   selected={fullRouteSelection.index}
                   onSelect={(index) => setFullRouteSelection({ index, openPopup: true })}
-                  expanded
                 />
                 <section className="itinerary-stop-detail" aria-label="Selected stop">
                   <small>{fullRouteStop.label}</small>
                   <h4 aria-live="polite">{fullRouteStop.name}</h4>
-                  {days[fullRouteStop.dayIndex].description.split("\n\n").map((paragraph, index) => (
+                  {stopNote && !fullRouteDay.description.startsWith(stopNote.replace(/…$/, "")) && <p>{stopNote}</p>}
+                  {fullRouteDay.description.split("\n\n").map((paragraph, index) => (
                     <p key={index}>{paragraph}</p>
                   ))}
                   <RouteStopActions stop={fullRouteStop} onExplore={() => exploreFullRouteStop(fullRouteSelection.index)} />

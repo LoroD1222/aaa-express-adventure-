@@ -1,12 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-for (const size of [{ width: 1380, height: 1065 }, { width: 1366, height: 768 }, { width: 900, height: 720 }]) {
+for (const size of [{ width: 1292, height: 1074 }, { width: 1366, height: 768 }, { width: 1292, height: 700 }, { width: 900, height: 720 }]) {
   test(`the route stays in view while reading itinerary days at ${size.width}×${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
     await page.goto("/safaris/tarangire-serengeti-ngorongoro#itinerary");
     const route = page.getByRole("complementary", { name: "Trip route" });
     const layout = page.locator(".itinerary-layout");
     await expect(page.getByRole("button", { name: "Collapse all days" })).toBeVisible();
+    await expect(route).toHaveCSS("overflow-y", "visible");
+    const dayLinks = route.getByRole("group", { name: "Itinerary days" });
+    await expect(dayLinks.getByRole("button")).toHaveText(["Day 1", "Day 2", "Day 3", "Day 4"]);
+    await expect(dayLinks).toHaveCSS("overflow-y", "visible");
+    await expect(route.getByRole("list", { name: "Route stops" })).toHaveCount(0);
     const layoutTop = await layout.evaluate(el => el.getBoundingClientRect().top + window.scrollY);
     for (const distance of [300, 850]) {
       await page.evaluate(y => window.scrollTo({ top: y, behavior: "instant" }), layoutTop + distance);
@@ -50,7 +55,8 @@ test("the route sidebar stays below the trip navigation while scrolling the itin
   expect(afterItinerary.y + afterItinerary.height).toBeLessThanOrEqual(tabs.y + tabs.height);
 });
 
-test("the safari map, route list and day panels share a selected stop", async ({ page }) => {
+test("the safari map, visible day buttons and day panels stay in sync", async ({ page }) => {
+  await page.setViewportSize({ width: 1292, height: 1074 });
   await page.goto("/safaris/tarangire-serengeti-ngorongoro#itinerary");
   const itinerary = page.locator("#itinerary");
   const routeCard = itinerary.locator(".itinerary-route-card");
@@ -58,15 +64,21 @@ test("the safari map, route list and day panels share a selected stop", async ({
   await expect(routeCard.locator('[data-map-ready="true"]')).toBeVisible();
   await expect(itinerary.getByRole("dialog")).toHaveCount(0);
   await expect(map.locator(".itinerary-pin")).toHaveCount(4);
-  const stops = routeCard.getByRole("list", { name: "Route stops" });
-  await expect(stops.getByRole("listitem")).toHaveCount(6);
+  const days = routeCard.getByRole("group", { name: "Itinerary days" });
+  await expect(days.getByRole("button")).toHaveText(["Day 1", "Day 2", "Day 3", "Day 4"]);
   const day2 = itinerary.locator('[data-itinerary-day="2"]');
   await day2.locator("summary").click();
   await expect(day2).toHaveJSProperty("open", false);
-  await stops.getByRole("button", { name: "Day 2 Serengeti National Park" }).click();
-  await expect(map.locator(".leaflet-popup-content strong")).toHaveText("Serengeti National Park");
-  await map.getByRole("button", { name: /Explore this stop/ }).click();
-
+  const pins = map.locator(".itinerary-pin");
+  const positions = await pins.evaluateAll((markers) => markers.map((marker) => (marker as HTMLElement).style.transform));
+  await days.getByRole("button", { name: "Day 2", exact: true }).press("Enter");
+  await expect(days.getByRole("button", { name: "Day 2", exact: true })).toHaveAttribute("aria-current", "true");
+  await expect(map.locator(".itinerary-pin.is-active")).toHaveAttribute("aria-label", /Serengeti National Park/);
+  await expect(routeCard.getByRole("link", { name: "Serengeti National Park" })).toHaveAttribute("href", "/destinations/serengeti");
+  await expect(map.locator(".leaflet-popup")).toHaveCount(0);
+  expect(await pins.evaluateAll((markers) => markers.map((marker) => (marker as HTMLElement).style.transform))).toEqual(positions);
+  await map.getByRole("button", { name: "Zoom in" }).click({ trial: true });
+  await map.getByRole("button", { name: "Zoom out" }).click({ trial: true });
   await expect(day2).toHaveJSProperty("open", true);
   await expect(day2.locator("summary")).toBeFocused();
   await expect(day2.getByRole("img", { name: "Serengeti Serena Safari Lodge" })).toBeVisible();
@@ -84,10 +96,10 @@ test("the safari map, route list and day panels share a selected stop", async ({
   await day3.locator("summary").click();
   await expect(day3).toHaveJSProperty("open", false);
   await day3.locator("summary").click();
-  await expect(stops.getByRole("button", { name: "Day 3 Ngorongoro Crater" })).toHaveAttribute("aria-pressed", "true");
+  await expect(days.getByRole("button", { name: "Day 3", exact: true })).toHaveAttribute("aria-current", "true");
   await expect(map.locator(".itinerary-pin.is-active")).toHaveAttribute("aria-label", /Ngorongoro Crater/);
   await map.getByRole("button", { name: /Map stop 1.*Arusha/ }).click();
-  await expect(stops.getByRole("button", { name: "Day 1 Arusha" })).toHaveAttribute("aria-pressed", "true");
+  await expect(days.getByRole("button", { name: "Day 1", exact: true })).toHaveAttribute("aria-current", "true");
   const showFullRoute = routeCard.getByRole("button", { name: "Show full route" });
   const mapSize = await map.boundingBox();
   await showFullRoute.press("Enter");
@@ -105,10 +117,12 @@ test("the safari map, route list and day panels share a selected stop", async ({
   await fullStops.getByRole("button", { name: /Day 2 Serengeti National Park/ }).click();
   const popup = fullMap.locator(".leaflet-popup-content");
   await expect(popup.locator("strong")).toHaveText("Serengeti National Park");
+  await expect(popup.locator("p")).toHaveCount(0);
+  await expect(popup.getByRole("button", { name: /Explore this stop/ })).toBeVisible();
   await expect(fullMap.locator(".leaflet-popup")).toBeInViewport({ ratio: 1 });
   await expect(fullMap.getByRole("button", { name: /Map stop 3: Serengeti/ })).toHaveAttribute("aria-pressed", "true");
   await expect(detail.getByRole("link", { name: "About the destination" })).toHaveAttribute("href", "/destinations/serengeti");
-  expect((await detail.locator("p").allTextContents()).join(" ").length).toBeGreaterThan((await popup.locator("p").innerText()).length);
+  await expect(detail.locator("p").first()).toContainText(/Serengeti/i);
   await fullMap.getByRole("button", { name: "Map stop 6: Arusha, Day 4" }).press("Space");
   await expect(fullStops.getByRole("button", { name: /Day 4 Arusha/ })).toHaveAttribute("aria-pressed", "true");
   await expect(detail.getByText("Day 4", { exact: true })).toBeVisible();
@@ -119,8 +133,27 @@ test("the safari map, route list and day panels share a selected stop", async ({
   await expect(showFullRoute).toBeFocused();
   expect((await map.boundingBox())?.height).toBe(mapSize?.height);
   await expect(map.locator(".itinerary-pin")).toHaveCount(4);
-  await expect(stops.getByRole("button", { name: "Day 1 Arusha" })).toHaveAttribute("aria-pressed", "true");
+  await expect(days.getByRole("button", { name: "Day 1", exact: true })).toHaveAttribute("aria-current", "true");
   await expect(itinerary.getByRole("link", { name: "Request a quote" })).toHaveAttribute("href", "/inquiry?trip=tarangire-serengeti-ngorongoro");
+});
+
+test("long itineraries show every day including days without a map stop", async ({ page }) => {
+  await page.setViewportSize({ width: 1292, height: 700 });
+  await page.goto("/safaris/17-day-tanzania-safari-and-kilimanjaro-climb#itinerary");
+  const days = page.getByRole("group", { name: "Itinerary days" });
+  await expect(days.getByRole("button")).toHaveCount(17);
+  await expect(days).toHaveCSS("overflow-y", "visible");
+  await days.getByRole("button", { name: "Day 17", exact: true }).click();
+  await expect(page.locator('[data-itinerary-day="17"] summary')).toBeFocused();
+
+  await page.goto("/safaris/14-days-tanzania-trekking-safari#itinerary");
+  await expect(days.getByRole("button")).toHaveCount(14);
+  await days.getByRole("button", { name: "Day 8", exact: true }).click();
+  await expect(page.locator('[data-itinerary-day="8"] summary')).toBeFocused();
+  const map = page.getByRole("region", { name: "Interactive trip route map" });
+  await expect(map.locator(".itinerary-pin.is-active")).toHaveCount(0);
+  await page.getByRole("button", { name: "Show full route" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
 });
 
 test("published stays display matched photos or the available accommodation text", async ({ page }) => {
@@ -180,8 +213,11 @@ test.describe("touch route map", () => {
     await pan.tap();
     await expect(map).not.toHaveClass(/leaflet-touch-drag/);
 
-    await itinerary.getByRole("button", { name: "Day 6 Uhuru Peak" }).tap();
-    await map.getByRole("button", { name: /Explore this stop/ }).tap();
+    const days = routeCard.getByRole("group", { name: "Itinerary days" });
+    await expect(days.getByRole("button")).toHaveCount(7);
+    await days.getByRole("button", { name: "Day 6", exact: true }).tap();
+    await expect(map.locator(".itinerary-pin.is-active")).toHaveAttribute("aria-label", /Uhuru Peak/);
+    await expect(map.locator(".leaflet-popup")).toHaveCount(0);
     await expect(itinerary.locator('[data-itinerary-day="6"]')).toHaveJSProperty("open", true);
     await routeCard.getByRole("button", { name: "Show full route" }).tap();
     const dialog = itinerary.getByRole("dialog");
