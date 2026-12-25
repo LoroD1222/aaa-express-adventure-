@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/next";
+import { WhatsAppWidget } from "@/components/whatsapp-widget";
 import {
   origin,
   company,
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         {children}
         <Analytics />
+        <WhatsAppWidget />
         <JsonLd
           value={{
             "@context": "https://schema.org",

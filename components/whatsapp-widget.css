@@ -1,0 +1,92 @@
+.whatsapp-widget {
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+  pointer-events: none;
+}
+
+.whatsapp-widget a {
+  pointer-events: auto;
+}
+
+.whatsapp-widget-prompt {
+  padding: 9px 14px;
+  border-radius: var(--pill);
+  background: var(--ink);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+  animation: whatsapp-prompt-cycle 7.8s ease both;
+}
+
+.whatsapp-widget-button {
+  --whatsapp-shadow: 0 10px 28px rgb(17 92 49 / 34%);
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #25d366;
+  box-shadow: var(--whatsapp-shadow);
+  animation: whatsapp-pulse 2.2s ease-out infinite;
+}
+
+.whatsapp-widget-button img {
+  width: 32px;
+  height: 32px;
+}
+
+.whatsapp-widget-button:is(:hover, :focus-visible) {
+  background: #20bd5a;
+}
+
+@keyframes whatsapp-prompt-cycle {
+  0%, 10% { visibility: hidden; opacity: 0; transform: translateX(12px); }
+  14%, 86% { visibility: visible; opacity: 1; transform: translateX(0); }
+  100% { visibility: hidden; opacity: 0; transform: translateX(12px); }
+}
+
+@keyframes whatsapp-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(37 211 102 / 45%), var(--whatsapp-shadow); }
+  70% { box-shadow: 0 0 0 16px rgb(37 211 102 / 0%), var(--whatsapp-shadow); }
+  100% { box-shadow: 0 0 0 0 rgb(37 211 102 / 0%), var(--whatsapp-shadow); }
+}
+
+@media (min-width: 761px) {
+  .whatsapp-widget {
+    right: calc(24px + env(safe-area-inset-right, 0px));
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    gap: 12px;
+  }
+
+  .whatsapp-widget-prompt {
+    padding: 11px 17px;
+    font-size: 14px;
+  }
+
+  .whatsapp-widget-button {
+    width: 62px;
+    height: 62px;
+  }
+
+  .whatsapp-widget-button img {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.whatsapp-widget-prompt:focus-visible {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-widget a {
+    animation: none;
+  }
+}
